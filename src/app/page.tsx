@@ -1,4 +1,6 @@
 
+import Link from "next/link";
+
 const professionalAreas = [
   {
     number: "01",
@@ -32,31 +34,31 @@ export default function Home() {
       {/* CABECERA */}
       <header className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <a
+          <Link
             href="/"
             className="text-2xl font-bold tracking-tight text-[var(--primary)]"
           >
             NEXT<span className="text-[var(--secondary)]">VOICE</span>
-          </a>
+          </Link>
 
           <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
-            <a href="#inicio" className="hover:text-[var(--secondary)]">
+            <Link href="#inicio" className="hover:text-[var(--secondary)]">
               Inicio
-            </a>
-            <a href="#explorar" className="hover:text-[var(--secondary)]">
+            </Link>
+            <Link href="#explorar" className="hover:text-[var(--secondary)]">
               Explorar
-            </a>
-            <a href="#ofertas" className="hover:text-[var(--secondary)]">
+            </Link>
+            <Link href="#ofertas" className="hover:text-[var(--secondary)]">
               Ofertas
-            </a>
+            </Link>
           </nav>
 
-          <a
+          <Link
             href="#profesionales"
             className="rounded-lg bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
           >
             Descubrir NextVoice
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -81,19 +83,19 @@ export default function Home() {
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
-              <a
+              <Link
                 href="#explorar"
                 className="rounded-lg bg-[var(--secondary)] px-7 py-4 font-semibold text-white transition hover:opacity-90"
               >
                 Explorar NextVoice
-              </a>
+              </Link>
 
-              <a
+              <Link
                 href="#profesionales"
                 className="rounded-lg border border-slate-500 px-7 py-4 font-semibold text-white transition hover:bg-white/10"
               >
                 Conocer la plataforma
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -162,12 +164,12 @@ export default function Home() {
             </p>
           </div>
 
-          <a
+          <Link
             href="#inicio"
             className="inline-flex w-fit rounded-lg bg-[var(--primary)] px-7 py-4 font-semibold text-white transition hover:opacity-90"
           >
             Conocer NextVoice
-          </a>
+          </Link>
         </div>
       </section>
 
