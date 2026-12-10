@@ -1,69 +1,192 @@
-import Image from "next/image";
+
+const professionalAreas = [
+  {
+    number: "01",
+    title: "Profesionales",
+    description:
+      "Actores de doblaje, locutores y profesionales de la voz. Un espacio para mostrar tu talento y trayectoria.",
+  },
+  {
+    number: "02",
+    title: "Directores",
+    description:
+      "Encuentra talento, descubre nuevas voces y conecta con profesionales del sector.",
+  },
+  {
+    number: "03",
+    title: "Estudios",
+    description:
+      "Gestiona tu presencia profesional y conecta con las personas que forman parte de tus proyectos.",
+  },
+  {
+    number: "04",
+    title: "Comunidad",
+    description:
+      "Comparte experiencias, descubre trabajos y conecta con otras personas apasionadas por la voz.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen">
+      {/* CABECERA */}
+      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+          <a
+            href="/"
+            className="text-2xl font-bold tracking-tight text-[var(--primary)]"
+          >
+            NEXT<span className="text-[var(--secondary)]">VOICE</span>
+          </a>
+
+          <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
+            <a href="#inicio" className="hover:text-[var(--secondary)]">
+              Inicio
+            </a>
+            <a href="#explorar" className="hover:text-[var(--secondary)]">
+              Explorar
+            </a>
+            <a href="#ofertas" className="hover:text-[var(--secondary)]">
+              Ofertas
+            </a>
+          </nav>
+
+          <a
+            href="#profesionales"
+            className="rounded-lg bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            Descubrir NextVoice
+          </a>
+        </div>
+      </header>
+
+      {/* PRESENTACIÓN PRINCIPAL */}
+      <section
+        id="inicio"
+        className="bg-[var(--primary)] px-6 py-28 text-white md:py-36"
+      >
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-3xl">
+            <p className="mb-6 text-sm font-semibold uppercase tracking-[0.25em] text-blue-300">
+              El mundo de la voz, conectado
+            </p>
+
+            <h1 className="text-5xl font-bold leading-tight tracking-tight md:text-7xl">
+              El talento de la voz tiene su lugar.
+            </h1>
+
+            <p className="mt-8 max-w-2xl text-lg leading-8 text-slate-300">
+              Una plataforma que conecta actores, locutores, directores,
+              estudios y personas apasionadas por el mundo de la voz.
+            </p>
+
+            <div className="mt-10 flex flex-wrap gap-4">
+              <a
+                href="#explorar"
+                className="rounded-lg bg-[var(--secondary)] px-7 py-4 font-semibold text-white transition hover:opacity-90"
+              >
+                Explorar NextVoice
+              </a>
+
+              <a
+                href="#profesionales"
+                className="rounded-lg border border-slate-500 px-7 py-4 font-semibold text-white transition hover:bg-white/10"
+              >
+                Conocer la plataforma
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ÁREAS DE LA PLATAFORMA */}
+      <section
+        id="profesionales"
+        className="mx-auto max-w-7xl px-6 py-24"
+      >
+        <div className="mb-14 max-w-2xl">
+          <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[var(--secondary)]">
+            Un mismo espacio
+          </p>
+
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
+            Todo el universo de la voz.
+          </h2>
+
+          <p className="mt-5 leading-7 text-[var(--muted)]">
+            Diferentes perfiles, distintas necesidades y una misma pasión:
+            conectar a las personas que dan vida a las voces.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {professionalAreas.map((area) => (
+            <article
+              key={area.number}
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-7 transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <span className="text-sm font-bold text-[var(--secondary)]">
+                {area.number}
+              </span>
+
+              <h3 className="mt-6 text-xl font-bold">
+                {area.title}
+              </h3>
+
+              <p className="mt-4 text-sm leading-7 text-[var(--muted)]">
+                {area.description}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* OPORTUNIDADES */}
+      <section
+        id="ofertas"
+        className="border-y border-[var(--border)] bg-[var(--surface)] px-6 py-24"
+      >
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 md:flex-row md:items-center">
+          <div className="max-w-2xl">
+            <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[var(--secondary)]">
+              Nuevas oportunidades
+            </p>
+
+            <h2 className="text-3xl font-bold md:text-4xl">
+              Tu próximo proyecto puede empezar aquí.
+            </h2>
+
+            <p className="mt-5 leading-7 text-[var(--muted)]">
+              Un espacio para descubrir proyectos profesionales y conectar
+              con las personas que buscan nuevas voces.
+            </p>
+          </div>
+
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#inicio"
+            className="inline-flex w-fit rounded-lg bg-[var(--primary)] px-7 py-4 font-semibold text-white transition hover:opacity-90"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+            Conocer NextVoice
           </a>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* PIE DE PÁGINA */}
+      <footer className="bg-[var(--primary)] px-6 py-10 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <p className="text-lg font-bold">
+            NEXT<span className="text-blue-300">VOICE</span>
+          </p>
+
+          <p className="text-sm text-slate-400">
+            Conectando el mundo de la voz.
+          </p>
+
+          <p className="text-xs text-slate-500">
+            © 2026 NextVoice
+          </p>
+        </div>
+      </footer>
+    </main>
   );
 }
