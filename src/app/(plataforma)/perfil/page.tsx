@@ -1,124 +1,153 @@
 
-import Link from "next/link";
+const professionalCategories = [
+  "Actor",
+  "Locutor",
+  "Director",
+];
 
-const profileSections = [
+const featuredProjects = [
   {
-    title: "Mi presentación",
-    description:
-      "Cuéntale a la comunidad quién eres y cuál es tu relación con el mundo de la voz.",
-    icon: "◎",
-    status: "Pendiente",
+    title: "Proyecto destacado",
+    category: "Doblaje",
+    year: "Año",
   },
   {
-    title: "Experiencia profesional",
-    description:
-      "Añade tu trayectoria, proyectos y trabajos más destacados.",
-    icon: "▤",
-    status: "Pendiente",
+    title: "Proyecto destacado",
+    category: "Locución",
+    year: "Año",
+  },
+];
+
+const professionalHistory = [
+  {
+    year: "2026",
+    title: "Proyecto o producción",
+    description: "Descripción breve del trabajo realizado.",
   },
   {
-    title: "Demos y muestras de voz",
-    description:
-      "Prepara un espacio para compartir tus trabajos y muestras de audio.",
-    icon: "♫",
-    status: "Pendiente",
+    year: "2025",
+    title: "Proyecto o producción",
+    description: "Descripción breve del trabajo realizado.",
   },
   {
-    title: "Mi perfil público",
-    description:
-      "Descubre cómo se presentará tu perfil al resto de NextVoice.",
-    icon: "◉",
-    status: "Próximamente",
+    year: "2024",
+    title: "Proyecto o producción",
+    description: "Descripción breve del trabajo realizado.",
   },
 ];
 
 export default function PerfilPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-10">
+    <div className="mx-auto w-full max-w-5xl space-y-8">
 
       {/* CABECERA */}
-      <section className="space-y-3">
+      <section className="space-y-2">
         <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
           MI ESPACIO
         </p>
 
         <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-4xl">
-          Tu voz, tu trayectoria.
+          Tu perfil profesional.
         </h1>
 
-        <p className="max-w-2xl text-base leading-relaxed text-[var(--muted)]">
-          Este es tu espacio personal en NextVoice.
-          Aquí podrás construir tu identidad, compartir
-          tu experiencia y preparar tu presentación
-          para conectar con el mundo de la voz.
+        <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
+          Tu identidad, tu trayectoria y tus trabajos.
+          Un espacio para mostrar quién eres dentro
+          del mundo de la voz.
         </p>
       </section>
 
       {/* IDENTIDAD */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
+
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
 
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[var(--background)] text-3xl text-[var(--secondary)]">
-            ◎
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-[var(--background)] text-4xl text-[var(--secondary)]">
+            <span aria-hidden="true">◎</span>
           </div>
 
-          <div className="flex-1 space-y-2">
-            <h2 className="text-xl font-semibold text-[var(--foreground)]">
-              Tu identidad profesional
-            </h2>
+          <div className="min-w-0 flex-1 space-y-2">
 
-            <p className="text-sm leading-relaxed text-[var(--muted)]">
-              Todavía no has configurado tu presentación.
-              Pronto podrás añadir tu nombre artístico,
-              fotografía, especialidad y ubicación.
+            <div>
+              <h2 className="text-xl font-bold text-[var(--foreground)]">
+                Tu nombre profesional
+              </h2>
+
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                <span aria-hidden="true">⌖</span> Tu ciudad · Tu provincia
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {professionalCategories.map((category) => (
+                <span
+                  key={category}
+                  className="rounded-full bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--secondary)]"
+                >
+                  {category}
+                </span>
+              ))}
+            </div>
+
+            <p className="text-xs text-[var(--muted)]">
+              Vista de demostración · Sin datos reales
             </p>
 
-            <div className="pt-1">
-              <span className="inline-flex rounded-full bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--secondary)]">
-                Perfil por configurar
-              </span>
-            </div>
           </div>
-
         </div>
       </section>
 
-      {/* APARTADOS DEL PERFIL */}
-      <section className="space-y-5">
+      {/* PRESENTACIÓN */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-xl font-semibold text-[var(--foreground)]">
+            Presentación
+          </h2>
+
+          <p className="text-sm text-[var(--muted)]">
+            Un espacio para contar tu historia profesional.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <p className="text-sm leading-relaxed text-[var(--muted)]">
+            Aquí podrás escribir una presentación breve
+            sobre ti, tu experiencia y tu relación con
+            el mundo de la voz.
+          </p>
+        </div>
+      </section>
+
+      {/* PROYECTOS DESTACADOS */}
+      <section className="space-y-4">
 
         <div>
           <h2 className="text-xl font-semibold text-[var(--foreground)]">
-            Construye tu perfil
+            Proyectos destacados
           </h2>
 
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Prepara poco a poco tu espacio dentro de NextVoice.
+          <p className="text-sm text-[var(--muted)]">
+            Los trabajos que quieras destacar de tu trayectoria.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-          {profileSections.map((section) => (
+          {featuredProjects.map((project, index) => (
             <article
-              key={section.title}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6"
+              key={index}
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
             >
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--background)] text-2xl text-[var(--secondary)]">
-                {section.icon}
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--background)] text-xl text-[var(--secondary)]">
+                <span aria-hidden="true">✦</span>
               </div>
 
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-semibold text-[var(--foreground)]">
-                  {section.title}
-                </h3>
+              <h3 className="font-semibold text-[var(--foreground)]">
+                {project.title}
+              </h3>
 
-                <span className="shrink-0 rounded-full bg-[var(--background)] px-2 py-1 text-xs text-[var(--muted)]">
-                  {section.status}
-                </span>
-              </div>
-
-              <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
-                {section.description}
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                {project.category} · {project.year}
               </p>
             </article>
           ))}
@@ -126,27 +155,80 @@ export default function PerfilPage() {
         </div>
       </section>
 
-      {/* COMUNIDAD */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* TRAYECTORIA */}
+      <section className="space-y-4">
 
-          <div className="space-y-2">
-            <h2 className="text-lg font-semibold text-[var(--foreground)]">
-              Tu próximo paso está en la comunidad.
-            </h2>
+        <div>
+          <h2 className="text-xl font-semibold text-[var(--foreground)]">
+            Trayectoria profesional
+          </h2>
 
-            <p className="max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-              Descubre profesionales, comparte tu pasión
-              y conecta con otras personas del mundo de la voz.
-            </p>
+          <p className="text-sm text-[var(--muted)]">
+            Tus trabajos organizados cronológicamente.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+
+          <div className="space-y-6">
+
+            {professionalHistory.map((item, index) => (
+              <article
+                key={`${item.year}-${index}`}
+                className="relative border-l-2 border-[var(--border)] pl-5"
+              >
+                <span className="absolute -left-[5px] top-1 h-2 w-2 rounded-full bg-[var(--secondary)]" />
+
+                <p className="text-xs font-semibold text-[var(--secondary)]">
+                  {item.year}
+                </p>
+
+                <h3 className="mt-1 font-semibold text-[var(--foreground)]">
+                  {item.title}
+                </h3>
+
+                <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                  {item.description}
+                </p>
+              </article>
+            ))}
+
+          </div>
+        </div>
+      </section>
+
+      {/* DEMOS */}
+      <section className="space-y-4">
+
+        <div>
+          <h2 className="text-xl font-semibold text-[var(--foreground)]">
+            Demos y muestras de voz
+          </h2>
+
+          <p className="text-sm text-[var(--muted)]">
+            Un espacio para compartir tus muestras de audio.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--background)] text-2xl text-[var(--secondary)]">
+            ♫
           </div>
 
-          <Link
-            href="/explorar"
-            className="inline-flex w-fit items-center justify-center rounded-lg bg-[var(--secondary)] px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
-          >
-            Explorar NextVoice
-          </Link>
+          <h3 className="font-medium text-[var(--foreground)]">
+            Tu voz también tiene su espacio.
+          </h3>
+
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--muted)]">
+            Aquí podrás incorporar demos y muestras
+            de audio para que otros profesionales
+            puedan conocer tu trabajo.
+          </p>
+
+          <p className="mt-3 text-xs text-[var(--muted)]">
+            Funcionalidad pendiente de desarrollo.
+          </p>
 
         </div>
       </section>
