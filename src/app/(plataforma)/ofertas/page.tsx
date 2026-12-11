@@ -1,150 +1,209 @@
 
-const offerSections = [
+import Link from "next/link";
+
+const categories = [
+  "Todas",
+  "Doblaje",
+  "Locución",
+  "Publicidad",
+  "Audiovisual",
+  "Videojuegos",
+];
+
+const exampleOffers = [
   {
-    title: "Convocatorias",
-    description: "Descubre oportunidades profesionales.",
-    active: true,
+    id: "ejemplo-1",
+    category: "Doblaje",
+    title: "Proyecto de doblaje audiovisual",
+    publisher: "Estudio de ejemplo",
+    location: "Madrid",
+    modality: "Presencial",
+    description:
+      "Convocatoria de ejemplo para profesionales de la interpretación de voz en un proyecto audiovisual.",
   },
   {
-    title: "Mis candidaturas",
-    description: "Consulta el estado de tus candidaturas.",
-    active: false,
+    id: "ejemplo-2",
+    category: "Locución",
+    title: "Proyecto de locución comercial",
+    publisher: "Productora de ejemplo",
+    location: "Barcelona",
+    modality: "A distancia",
+    description:
+      "Ejemplo visual de una oportunidad de locución para un proyecto de comunicación comercial.",
   },
 ];
 
 export default function OfertasPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8">
+    <div className="mx-auto w-full max-w-6xl space-y-10">
 
       {/* CABECERA */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
           OPORTUNIDADES PROFESIONALES
         </p>
 
-        <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-4xl">
-          Convocatorias
-        </h1>
+        <div className="max-w-3xl space-y-3">
+          <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-5xl">
+            Encuentra tu próximo proyecto.
+          </h1>
 
-        <p className="max-w-2xl text-base leading-relaxed text-[var(--muted)]">
-          Encuentra proyectos, presenta tu candidatura
-          y conecta con nuevas oportunidades en el mundo
-          de la voz.
-        </p>
+          <p className="max-w-2xl text-base leading-relaxed text-[var(--muted)] md:text-lg">
+            Descubre nuevas oportunidades profesionales
+            y conecta con proyectos del mundo de la voz.
+          </p>
+        </div>
       </section>
 
       {/* PUBLICAR CONVOCATORIA */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
+      <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-
           <div className="max-w-xl space-y-2">
-            <p className="text-sm font-semibold text-[var(--secondary)]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--secondary)]">
               ¿BUSCAS TALENTO?
             </p>
 
-            <h2 className="text-xl font-semibold text-[var(--foreground)]">
-              Publica una convocatoria.
+            <h2 className="text-xl font-semibold text-[var(--foreground)] md:text-2xl">
+              Tu próximo proyecto empieza aquí.
             </h2>
 
             <p className="text-sm leading-relaxed text-[var(--muted)]">
-              Comparte tu proyecto y recibe candidaturas
-              de profesionales interesados.
+              Comparte una oportunidad profesional y
+              conecta con profesionales del sector.
             </p>
           </div>
 
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-3xl text-[var(--secondary)]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--background)] text-3xl text-[var(--secondary)]">
             +
           </div>
-
         </div>
 
         <p className="mt-5 text-xs text-[var(--muted)]">
-          Espacio reservado para directores y estudios.
-          Próximamente.
+          Publicación de convocatorias próximamente.
         </p>
       </section>
 
-      {/* NAVEGACIÓN INTERNA */}
+      {/* BUSCADOR VISUAL */}
       <section className="space-y-4">
+        <div className="relative">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg text-[var(--muted)]">
+            ⌕
+          </span>
 
-        <div className="flex flex-wrap gap-3">
-          {offerSections.map((section) => (
-            <div
-              key={section.title}
-              className={`rounded-xl border px-4 py-3 ${
-                section.active
-                  ? "border-[var(--secondary)] bg-[var(--surface)]"
-                  : "border-[var(--border)] bg-[var(--background)]"
-              }`}
-            >
-              <p className={`text-sm font-semibold ${
-                section.active
-                  ? "text-[var(--foreground)]"
-                  : "text-[var(--muted)]"
-              }`}>
-                {section.title}
-              </p>
-
-              <p className="mt-1 text-xs text-[var(--muted)]">
-                {section.description}
-              </p>
-            </div>
-          ))}
+          <input
+            type="text"
+            disabled
+            placeholder="Buscar proyectos, especialidades o ubicaciones..."
+            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-4 pl-12 pr-4 text-sm text-[var(--foreground)] opacity-70 outline-none placeholder:text-[var(--muted)]"
+          />
         </div>
 
+        {/* CATEGORÍAS */}
+        <div className="flex flex-wrap gap-2">
+          {categories.map((category, index) => (
+            <span
+              key={category}
+              className={`rounded-full border px-4 py-2 text-sm font-medium ${
+                index === 0
+                  ? "border-[var(--secondary)] bg-[var(--secondary)] text-white"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"
+              }`}
+            >
+              {category}
+            </span>
+          ))}
+        </div>
       </section>
 
       {/* LISTADO DE CONVOCATORIAS */}
       <section className="space-y-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--secondary)]">
+              DESCUBRE OPORTUNIDADES
+            </p>
 
-        <div>
-          <h2 className="text-xl font-semibold text-[var(--foreground)]">
-            Oportunidades abiertas
-          </h2>
+            <h2 className="mt-1 text-2xl font-bold text-[var(--foreground)]">
+              Convocatorias
+            </h2>
 
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Proyectos publicados por directores y estudios.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-12 text-center">
-
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--background)] text-3xl text-[var(--secondary)]">
-            ◎
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Proyectos y oportunidades para profesionales.
+            </p>
           </div>
 
-          <h3 className="text-lg font-semibold text-[var(--foreground)]">
-            Aquí comienza tu próxima oportunidad.
-          </h3>
-
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--muted)]">
-            Estamos preparando este espacio para publicar
-            convocatorias y conectar proyectos con
-            profesionales del mundo de la voz.
-          </p>
-
-          <p className="mt-4 text-xs font-medium text-[var(--secondary)]">
-            Convocatorias en preparación
-          </p>
-
+          <span className="text-xs text-[var(--muted)]">
+            Vista de demostración
+          </span>
         </div>
 
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {exampleOffers.map((offer) => (
+            <article
+              key={offer.id}
+              className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--secondary)] md:p-6"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="rounded-full bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--secondary)]">
+                  {offer.category}
+                </span>
+
+                <span className="text-xs text-[var(--muted)]">
+                  Ejemplo
+                </span>
+              </div>
+
+              <div className="mt-5 flex-1 space-y-3">
+                <h3 className="text-lg font-semibold text-[var(--foreground)] md:text-xl">
+                  {offer.title}
+                </h3>
+
+                <p className="text-sm font-medium text-[var(--muted)]">
+                  {offer.publisher}
+                </p>
+
+                <p className="text-sm leading-relaxed text-[var(--muted)]">
+                  {offer.description}
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">
+                <span>⌖ {offer.location}</span>
+                <span>◷ {offer.modality}</span>
+              </div>
+
+              <Link
+                href={`/ofertas/${offer.id}`}
+                className="mt-5 inline-flex items-center justify-center rounded-lg border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--background)]"
+              >
+                Ver convocatoria
+                <span className="ml-2 text-[var(--secondary)]">→</span>
+              </Link>
+            </article>
+          ))}
+        </div>
       </section>
 
-      {/* INFORMACIÓN SOBRE EL FUNCIONAMIENTO */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      {/* INFORMACIÓN */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
+        <div className="flex gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-xl text-[var(--secondary)]">
+            ✓
+          </div>
 
-        <h2 className="font-semibold text-[var(--foreground)]">
-          Un proceso claro y transparente.
-        </h2>
+          <div className="space-y-2">
+            <h2 className="font-semibold text-[var(--foreground)]">
+              Un espacio para oportunidades profesionales.
+            </h2>
 
-        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-          Consulta los requisitos de cada convocatoria,
-          presenta tu candidatura y conoce su evolución.
-          Cada profesional podrá consultar de forma privada
-          el estado de sus procesos.
-        </p>
-
+            <p className="text-sm leading-relaxed text-[var(--muted)]">
+              NextVoice está orientada a conectar proyectos
+              profesionales con talento del mundo de la voz.
+              Las oportunidades deberán contar con remuneración
+              y condiciones económicas definidas.
+            </p>
+          </div>
+        </div>
       </section>
 
     </div>
