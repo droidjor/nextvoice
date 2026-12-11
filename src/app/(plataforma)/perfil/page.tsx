@@ -1,4 +1,3 @@
-
 const professionalCategories = [
   "Actor",
   "Locutor",
