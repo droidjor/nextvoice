@@ -12,11 +12,36 @@ export default function OfertasPage() {
   ];
 
   const [selectedCategory, setSelectedCategory] = useState("Todas");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredOffers =
-    selectedCategory === "Todas"
-      ? offers
-      : offers.filter((offer) => offer.category === selectedCategory);
+  const normalizedQuery = searchQuery.trim().toLocaleLowerCase("es");
+
+  const filteredOffers = offers.filter((offer) => {
+    const matchesCategory =
+      selectedCategory === "Todas" ||
+      offer.category === selectedCategory;
+
+    const searchableText = [
+      offer.title,
+      offer.category,
+      offer.publisher,
+      offer.location,
+      offer.modality,
+      offer.projectType,
+      offer.description,
+      offer.availability,
+      offer.remuneration,
+      ...offer.requirements,
+    ]
+      .join(" ")
+      .toLocaleLowerCase("es");
+
+    const matchesSearch =
+      normalizedQuery === "" ||
+      searchableText.includes(normalizedQuery);
+
+    return matchesCategory && matchesSearch;
+  });
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10">
@@ -76,12 +101,26 @@ export default function OfertasPage() {
 
           <input
             type="text"
-            disabled
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Buscar proyectos, especialidades o ubicaciones..."
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-4 pl-12 pr-4 text-sm text-[var(--foreground)] opacity-70 outline-none placeholder:text-[var(--muted)]"
+            aria-label="Buscar convocatorias"
+            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-4 pl-12 pr-12 text-sm text-[var(--foreground)] outline-none transition-colors focus:border-[var(--secondary)] placeholder:text-[var(--muted)]"
           />
+
+          {searchQuery.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Limpiar búsqueda"
+              className="absolute right-4 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full text-lg text-[var(--muted)] transition-colors hover:bg-[var(--background)] hover:text-[var(--foreground)]"
+            >
+              ×
+            </button>
+          )}
         </div>
 
+        {/* FILTROS POR CATEGORÍA */}
         <div className="flex flex-wrap gap-2">
           {categories.map((category) => {
             const isSelected = selectedCategory === category;
@@ -219,8 +258,23 @@ export default function OfertasPage() {
             </h3>
 
             <p className="mt-2 text-sm text-[var(--muted)]">
-              Actualmente no existen oportunidades en esta categoría.
+              {normalizedQuery
+                ? "No hemos encontrado proyectos que coincidan con tu búsqueda. Prueba con otros términos."
+                : "Actualmente no existen oportunidades en esta categoría."}
             </p>
+
+            {(searchQuery || selectedCategory !== "Todas") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("Todas");
+                }}
+                className="mt-5 rounded-lg border border-[var(--border)] px-5 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--background)]"
+              >
+                Limpiar filtros
+              </button>
+            )}
           </div>
         )}
       </section>
@@ -250,6 +304,3 @@ export default function OfertasPage() {
     </div>
   );
 }
-
-
-
