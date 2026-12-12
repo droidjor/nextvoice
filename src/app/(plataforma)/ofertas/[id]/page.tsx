@@ -1,32 +1,48 @@
 
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getOfferById } from "@/data/offers";
 
-const requirements = [
-  "Experiencia en interpretación de voz.",
-  "Disponibilidad para las fechas del proyecto.",
-  "Portfolio o demo de voz.",
-];
+interface ConvocatoriaDetailPageProps {
+  params: Promise<{
+    id: string;
+  }>;
+}
 
-const projectDetails = [
-  {
-    label: "Tipo de trabajo",
-    value: "Doblaje audiovisual",
-  },
-  {
-    label: "Modalidad",
-    value: "Presencial / Estudio",
-  },
-  {
-    label: "Disponibilidad",
-    value: "Por concretar",
-  },
-  {
-    label: "Fecha límite",
-    value: "Por determinar",
-  },
-];
+export default async function ConvocatoriaDetailPage({
+  params,
+}: ConvocatoriaDetailPageProps) {
+  const { id } = await params;
 
-export default function ConvocatoriaDetailPage() {
+  const offer = getOfferById(id);
+
+  if (!offer) {
+    notFound();
+  }
+
+  const projectDetails = [
+    {
+      label: "Tipo de trabajo",
+      value: offer.projectType,
+    },
+    {
+      label: "Ubicación",
+      value: offer.location,
+    },
+    {
+      label: "Modalidad",
+      value: offer.modality,
+    },
+    {
+      label: "Disponibilidad",
+      value: offer.availability,
+    },
+    {
+      label: "Fecha límite",
+      value: offer.deadline,
+    },
+  ];
+
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8">
 
@@ -43,33 +59,30 @@ export default function ConvocatoriaDetailPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--secondary)]">
-            Doblaje
+            {offer.category}
           </span>
 
           <span className="rounded-full bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--muted)]">
-            Convocatoria abierta
+            Oportunidad profesional
           </span>
 
           <span className="rounded-full border border-[var(--border)] px-3 py-1 text-xs font-medium text-[var(--foreground)]">
-            Trabajo remunerado
+            {offer.remuneration}
           </span>
         </div>
 
         <div className="space-y-3">
           <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-4xl">
-            Proyecto de doblaje
+            {offer.title}
           </h1>
 
           <p className="text-sm text-[var(--muted)]">
-            Publicado por una entidad convocante
+            Publicado por {offer.publisher}
           </p>
         </div>
 
         <p className="max-w-3xl text-base leading-relaxed text-[var(--muted)]">
-          Buscamos profesionales para participar en un nuevo
-          proyecto de doblaje audiovisual. Si tienes experiencia
-          interpretativa y disponibilidad, nos gustaría conocer
-          tu trabajo.
+          {offer.description}
         </p>
 
       </section>
@@ -127,11 +140,11 @@ export default function ConvocatoriaDetailPage() {
 
           <div>
             <p className="text-sm font-semibold text-[var(--foreground)]">
-              Trabajo remunerado
+              {offer.remuneration}
             </p>
 
             <p className="mt-1 text-xs text-[var(--muted)]">
-              Condición profesional de NextVoice.
+              Condiciones económicas de la convocatoria.
             </p>
           </div>
 
@@ -153,7 +166,7 @@ export default function ConvocatoriaDetailPage() {
 
         <ul className="mt-6 space-y-4">
 
-          {requirements.map((requirement) => (
+          {offer.requirements.map((requirement) => (
             <li
               key={requirement}
               className="flex items-start gap-3 text-sm text-[var(--foreground)]"
