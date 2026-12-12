@@ -67,7 +67,7 @@ export default function OfertasPage() {
         </p>
       </section>
 
-      {/* BUSCADOR PENDIENTE */}
+      {/* BUSCADOR Y FILTROS */}
       <section className="space-y-4">
         <div className="relative">
           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg text-[var(--muted)]">
@@ -82,7 +82,6 @@ export default function OfertasPage() {
           />
         </div>
 
-        {/* FILTROS FUNCIONALES */}
         <div className="flex flex-wrap gap-2">
           {categories.map((category) => {
             const isSelected = selectedCategory === category;
@@ -129,47 +128,86 @@ export default function OfertasPage() {
         </div>
 
         {filteredOffers.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {filteredOffers.map((offer) => (
               <article
                 key={offer.id}
-                className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--secondary)] md:p-6"
+                className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--secondary)] hover:shadow-lg md:p-6"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--secondary)]">
+                {/* CATEGORÍA Y REMUNERACIÓN */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="rounded-full bg-[var(--background)] px-3 py-1.5 text-xs font-semibold text-[var(--secondary)]">
                     {offer.category}
                   </span>
 
-                  <span className="text-xs text-[var(--muted)]">
-                    Ejemplo
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)]">
+                    <span className="text-[var(--secondary)]">€</span>
+                    {offer.remuneration}
                   </span>
                 </div>
 
-                <div className="mt-5 flex-1 space-y-3">
-                  <h3 className="text-lg font-semibold text-[var(--foreground)] md:text-xl">
+                {/* INFORMACIÓN PRINCIPAL */}
+                <div className="mt-6 flex-1 space-y-3">
+                  <h3 className="text-xl font-bold leading-snug tracking-tight text-[var(--foreground)] md:text-2xl">
                     {offer.title}
                   </h3>
 
-                  <p className="text-sm font-medium text-[var(--muted)]">
+                  <div className="flex items-center gap-2 text-sm font-medium text-[var(--secondary)]">
+                    <span>▣</span>
                     {offer.publisher}
-                  </p>
+                  </div>
 
                   <p className="text-sm leading-relaxed text-[var(--muted)]">
                     {offer.description}
                   </p>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">
-                  <span>⌖ {offer.location}</span>
-                  <span>◷ {offer.modality}</span>
+                {/* DETALLES DEL PROYECTO */}
+                <div className="mt-6 grid grid-cols-2 gap-4 rounded-xl bg-[var(--background)] p-4">
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+                      Ubicación
+                    </p>
+                    <p className="text-sm font-medium text-[var(--foreground)]">
+                      {offer.location}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+                      Modalidad
+                    </p>
+                    <p className="text-sm font-medium text-[var(--foreground)]">
+                      {offer.modality}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+                      Tipo de proyecto
+                    </p>
+                    <p className="text-sm font-medium text-[var(--foreground)]">
+                      {offer.projectType}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+                      Disponibilidad
+                    </p>
+                    <p className="text-sm font-medium text-[var(--foreground)]">
+                      {offer.availability}
+                    </p>
+                  </div>
                 </div>
 
+                {/* ACCESO A LA CONVOCATORIA */}
                 <Link
                   href={`/ofertas/${offer.id}`}
-                  className="mt-5 inline-flex items-center justify-center rounded-lg border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--background)]"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-4 py-3.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--secondary)] hover:bg-[var(--background)]"
                 >
-                  Ver convocatoria
-                  <span className="ml-2 text-[var(--secondary)]">→</span>
+                  Ver convocatoria completa
+                  <span className="text-[var(--secondary)]">→</span>
                 </Link>
               </article>
             ))}
@@ -212,5 +250,6 @@ export default function OfertasPage() {
     </div>
   );
 }
+
 
 
