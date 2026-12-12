@@ -1,17 +1,23 @@
 
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { offers } from "@/data/offers";
 
-const categories = [
-  "Todas",
-  "Doblaje",
-  "Locución",
-  "Publicidad",
-  "Audiovisual",
-  "Videojuegos",
-];
-
 export default function OfertasPage() {
+  const categories = [
+    "Todas",
+    ...Array.from(new Set(offers.map((offer) => offer.category))),
+  ];
+
+  const [selectedCategory, setSelectedCategory] = useState("Todas");
+
+  const filteredOffers =
+    selectedCategory === "Todas"
+      ? offers
+      : offers.filter((offer) => offer.category === selectedCategory);
+
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10">
 
@@ -61,7 +67,7 @@ export default function OfertasPage() {
         </p>
       </section>
 
-      {/* BUSCADOR VISUAL */}
+      {/* BUSCADOR PENDIENTE */}
       <section className="space-y-4">
         <div className="relative">
           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg text-[var(--muted)]">
@@ -76,20 +82,27 @@ export default function OfertasPage() {
           />
         </div>
 
-        {/* CATEGORÍAS */}
+        {/* FILTROS FUNCIONALES */}
         <div className="flex flex-wrap gap-2">
-          {categories.map((category, index) => (
-            <span
-              key={category}
-              className={`rounded-full border px-4 py-2 text-sm font-medium ${
-                index === 0
-                  ? "border-[var(--secondary)] bg-[var(--secondary)] text-white"
-                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"
-              }`}
-            >
-              {category}
-            </span>
-          ))}
+          {categories.map((category) => {
+            const isSelected = selectedCategory === category;
+
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                aria-pressed={isSelected}
+                className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                  isSelected
+                    ? "border-[var(--secondary)] bg-[var(--secondary)] text-white"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--secondary)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -106,7 +119,7 @@ export default function OfertasPage() {
             </h2>
 
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Proyectos y oportunidades para profesionales.
+              {filteredOffers.length} oportunidades disponibles
             </p>
           </div>
 
@@ -115,51 +128,63 @@ export default function OfertasPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {offers.map((offer) => (
-            <article
-              key={offer.id}
-              className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--secondary)] md:p-6"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--secondary)]">
-                  {offer.category}
-                </span>
-
-                <span className="text-xs text-[var(--muted)]">
-                  Ejemplo
-                </span>
-              </div>
-
-              <div className="mt-5 flex-1 space-y-3">
-                <h3 className="text-lg font-semibold text-[var(--foreground)] md:text-xl">
-                  {offer.title}
-                </h3>
-
-                <p className="text-sm font-medium text-[var(--muted)]">
-                  {offer.publisher}
-                </p>
-
-                <p className="text-sm leading-relaxed text-[var(--muted)]">
-                  {offer.description}
-                </p>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">
-                <span>⌖ {offer.location}</span>
-                <span>◷ {offer.modality}</span>
-              </div>
-
-              <Link
-                href={`/ofertas/${offer.id}`}
-                className="mt-5 inline-flex items-center justify-center rounded-lg border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--background)]"
+        {filteredOffers.length > 0 ? (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {filteredOffers.map((offer) => (
+              <article
+                key={offer.id}
+                className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--secondary)] md:p-6"
               >
-                Ver convocatoria
-                <span className="ml-2 text-[var(--secondary)]">→</span>
-              </Link>
-            </article>
-          ))}
-        </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="rounded-full bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--secondary)]">
+                    {offer.category}
+                  </span>
+
+                  <span className="text-xs text-[var(--muted)]">
+                    Ejemplo
+                  </span>
+                </div>
+
+                <div className="mt-5 flex-1 space-y-3">
+                  <h3 className="text-lg font-semibold text-[var(--foreground)] md:text-xl">
+                    {offer.title}
+                  </h3>
+
+                  <p className="text-sm font-medium text-[var(--muted)]">
+                    {offer.publisher}
+                  </p>
+
+                  <p className="text-sm leading-relaxed text-[var(--muted)]">
+                    {offer.description}
+                  </p>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">
+                  <span>⌖ {offer.location}</span>
+                  <span>◷ {offer.modality}</span>
+                </div>
+
+                <Link
+                  href={`/ofertas/${offer.id}`}
+                  className="mt-5 inline-flex items-center justify-center rounded-lg border border-[var(--border)] px-4 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--background)]"
+                >
+                  Ver convocatoria
+                  <span className="ml-2 text-[var(--secondary)]">→</span>
+                </Link>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+            <h3 className="text-lg font-semibold text-[var(--foreground)]">
+              No hay convocatorias disponibles
+            </h3>
+
+            <p className="mt-2 text-sm text-[var(--muted)]">
+              Actualmente no existen oportunidades en esta categoría.
+            </p>
+          </div>
+        )}
       </section>
 
       {/* INFORMACIÓN */}
@@ -187,3 +212,5 @@ export default function OfertasPage() {
     </div>
   );
 }
+
+
