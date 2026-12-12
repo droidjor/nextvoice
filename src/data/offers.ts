@@ -1,9 +1,21 @@
+export type PublisherType =
+  | "Estudio"
+  | "Productora"
+  | "Director"
+  | "Empresa";
+
+export type OfferStatus =
+  | "Abierta"
+  | "Cerrada"
+  | "Finalizada";
 
 export interface Offer {
   id: string;
   category: string;
   title: string;
   publisher: string;
+  publisherType: PublisherType;
+  status: OfferStatus;
   location: string;
   modality: string;
   description: string;
@@ -11,6 +23,7 @@ export interface Offer {
   availability: string;
   deadline: string;
   remuneration: string;
+  remunerationDetails: string;
   requirements: string[];
 }
 
@@ -20,6 +33,8 @@ export const offers: Offer[] = [
     category: "Doblaje",
     title: "Proyecto de doblaje audiovisual",
     publisher: "Estudio de ejemplo",
+    publisherType: "Estudio",
+    status: "Abierta",
     location: "Madrid",
     modality: "Presencial",
     description:
@@ -28,6 +43,8 @@ export const offers: Offer[] = [
     availability: "Por concretar",
     deadline: "Por determinar",
     remuneration: "Trabajo remunerado",
+    remunerationDetails:
+      "Condiciones económicas pendientes de concretar en este ejemplo.",
     requirements: [
       "Experiencia en interpretación de voz.",
       "Disponibilidad para las fechas del proyecto.",
@@ -39,6 +56,8 @@ export const offers: Offer[] = [
     category: "Locución",
     title: "Proyecto de locución comercial",
     publisher: "Productora de ejemplo",
+    publisherType: "Productora",
+    status: "Abierta",
     location: "Barcelona",
     modality: "A distancia",
     description:
@@ -47,6 +66,8 @@ export const offers: Offer[] = [
     availability: "Por concretar",
     deadline: "Por determinar",
     remuneration: "Trabajo remunerado",
+    remunerationDetails:
+      "Condiciones económicas pendientes de concretar en este ejemplo.",
     requirements: [
       "Experiencia en locución comercial.",
       "Disponibilidad para el proyecto.",
@@ -55,6 +76,8 @@ export const offers: Offer[] = [
   },
 ];
 
-export function getOfferById(id: string): Offer | undefined {
+export function getOfferById(
+  id: string
+): Offer | undefined {
   return offers.find((offer) => offer.id === id);
 }
