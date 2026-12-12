@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { offers } from "@/data/offers";
 
 const categories = [
   "Todas",
@@ -8,29 +9,6 @@ const categories = [
   "Publicidad",
   "Audiovisual",
   "Videojuegos",
-];
-
-const exampleOffers = [
-  {
-    id: "ejemplo-1",
-    category: "Doblaje",
-    title: "Proyecto de doblaje audiovisual",
-    publisher: "Estudio de ejemplo",
-    location: "Madrid",
-    modality: "Presencial",
-    description:
-      "Convocatoria de ejemplo para profesionales de la interpretación de voz en un proyecto audiovisual.",
-  },
-  {
-    id: "ejemplo-2",
-    category: "Locución",
-    title: "Proyecto de locución comercial",
-    publisher: "Productora de ejemplo",
-    location: "Barcelona",
-    modality: "A distancia",
-    description:
-      "Ejemplo visual de una oportunidad de locución para un proyecto de comunicación comercial.",
-  },
 ];
 
 export default function OfertasPage() {
@@ -138,7 +116,7 @@ export default function OfertasPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {exampleOffers.map((offer) => (
+          {offers.map((offer) => (
             <article
               key={offer.id}
               className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--secondary)] md:p-6"
