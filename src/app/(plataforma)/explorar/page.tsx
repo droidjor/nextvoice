@@ -5,7 +5,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 
 const explorationAreas = [
   {
-    title: "Profesionales",
+    title: "Usuarios",
     description:
       "Descubre actores de doblaje, locutores, directores y personas apasionadas por el mundo de la voz.",
     href: "/explorar/profesionales",
