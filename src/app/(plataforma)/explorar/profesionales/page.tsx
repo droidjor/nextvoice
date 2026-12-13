@@ -1,18 +1,25 @@
+
+import PageHeader from "@/components/ui/PageHeader";
+import SectionHeader from "@/components/ui/SectionHeader";
+import FeatureCard from "@/components/ui/FeatureCard";
+import SearchPlaceholder from "@/components/ui/SearchPlaceholder";
+import EmptyState from "@/components/ui/EmptyState";
+
 const professionalCategories = [
   {
-    title: "Actor/Actriz de doblaje",
+    title: "Actores y actrices de doblaje",
     description:
-      "Intérpretes que dan vida a personajes y voces en producciones audiovisuales.",
+      "Intérpretes que dan vida a personajes en películas, series, animación y videojuegos.",
     icon: "◉",
   },
   {
-    title: "Locutor",
+    title: "Locutores y locutoras",
     description:
       "Profesionales de publicidad, narración, audiolibros y comunicación.",
     icon: "◌",
   },
   {
-    title: "Director de doblaje",
+    title: "Dirección de doblaje",
     description:
       "Profesionales que dirigen interpretaciones y proyectos de doblaje.",
     icon: "◎",
@@ -20,7 +27,7 @@ const professionalCategories = [
   {
     title: "Fans del doblaje",
     description:
-      "Personas apasionadas por las voces, los actores y el mundo del doblaje.",
+      "Personas apasionadas por las voces, los actores y la cultura del doblaje.",
     icon: "♡",
   },
 ];
@@ -28,96 +35,48 @@ const professionalCategories = [
 export default function ProfesionalesPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10">
+      <PageHeader
+        eyebrow="EXPLORAR PROFESIONALES"
+        title="Personas que dan voz al mundo."
+        description="Descubre profesionales del doblaje y la locución, conoce sus trabajos y conecta con personas que comparten tu pasión por las voces."
+      />
 
-      {/* CABECERA */}
-      <section className="space-y-3">
-        <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
-          EXPLORAR
-        </p>
+      <SearchPlaceholder
+        title="Encuentra profesionales"
+        description="Estamos preparando un directorio para descubrir personas por nombre, especialidad y ubicación."
+        placeholder="Buscar profesionales..."
+      />
 
-        <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-4xl">
-          Personas que dan voz al mundo.
-        </h1>
-
-        <p className="max-w-2xl text-base leading-relaxed text-[var(--muted)]">
-          Descubre profesionales del doblaje y la locución,
-          conoce sus trabajos y conecta con una comunidad
-          que comparte tu pasión por las voces.
-        </p>
-      </section>
-
-      {/* BÚSQUEDA */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-6">
-        <h2 className="font-semibold text-[var(--foreground)]">
-          Encuentra personas
-        </h2>
-
-        <p className="mt-2 text-sm text-[var(--muted)]">
-          Próximamente podrás buscar por nombre,
-          especialidad y ubicación.
-        </p>
-
-        <div className="mt-5">
-          <div className="flex items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--background)] px-4 py-3 text-sm text-[var(--muted)]">
-            <span aria-hidden="true">⌕</span>
-            <span>Buscar personas...</span>
-          </div>
-        </div>
-      </section>
-
-      {/* CATEGORÍAS */}
       <section className="space-y-5">
-        <div>
-          <h2 className="text-xl font-semibold text-[var(--foreground)]">
-            Descubre nuestra comunidad
-          </h2>
-
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Profesionales y aficionados unidos por el mundo de la voz.
-          </p>
-        </div>
+        <SectionHeader
+          title="Explora por especialidad"
+          description="Cada perfil tiene una historia y una forma diferente de formar parte del mundo de la voz."
+        />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {professionalCategories.map((category) => (
-            <article
+            <FeatureCard
               key={category.title}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--secondary)]"
-            >
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--background)] text-2xl text-[var(--secondary)]">
-                {category.icon}
-              </div>
-
-              <h3 className="font-semibold text-[var(--foreground)]">
-                {category.title}
-              </h3>
-
-              <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-                {category.description}
-              </p>
-            </article>
+              {...category}
+              footer="Próximamente"
+            />
           ))}
         </div>
       </section>
 
-      {/* DIRECTORIO */}
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-[var(--foreground)]">
-          Directorio NextVoice
-        </h2>
+        <SectionHeader
+          title="Directorio NextVoice"
+          description="Un espacio para descubrir perfiles, trayectorias y trabajos."
+        />
 
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
-          <p className="font-medium text-[var(--foreground)]">
-            Cada voz tiene una historia.
-          </p>
-
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-            Aquí podrás descubrir perfiles profesionales,
-            conocer trayectorias, escuchar demos y conectar
-            con personas del mundo del doblaje.
-          </p>
-        </div>
+        <EmptyState
+          icon="◎"
+          title="Cada voz tiene una historia."
+          description="Aquí podrás consultar perfiles profesionales, escuchar demos y conocer la trayectoria de las personas que forman parte de NextVoice."
+          label="Directorio en construcción"
+        />
       </section>
-
     </div>
   );
 }

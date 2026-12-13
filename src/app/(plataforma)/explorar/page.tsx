@@ -1,20 +1,21 @@
-
-
 import Link from "next/link";
+
+import PageHeader from "@/components/ui/PageHeader";
+import SectionHeader from "@/components/ui/SectionHeader";
 
 const explorationAreas = [
   {
     title: "Profesionales",
     description:
-      "Conoce actores, actrices de doblaje, locutores, directores y otros profesionales de la voz.",
+      "Descubre actores de doblaje, locutores, directores y personas apasionadas por el mundo de la voz.",
     href: "/explorar/profesionales",
     icon: "◎",
-    label: "Talento y profesionales",
+    label: "Talento y personas",
   },
   {
     title: "Estudios y empresas",
     description:
-      "Descubre estudios de grabación, productoras y empresas relacionadas con el sector.",
+      "Conoce estudios de doblaje, productoras y empresas relacionadas con el sector.",
     href: "/explorar/estudios",
     icon: "▣",
     label: "El sector profesional",
@@ -33,41 +34,24 @@ export default function ExplorarPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10">
 
-      {/* CABECERA */}
-      <section className="space-y-3">
-        <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
-          DESCUBRE NEXTVOICE
-        </p>
+      <PageHeader
+        eyebrow="BIENVENIDO A NEXTVOICE"
+        title="El mundo de la voz, conectado."
+        description="Descubre profesionales, encuentra estudios y forma parte de una comunidad que comparte tu pasión por la voz."
+      />
 
-        <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-4xl">
-          Explora el mundo de la voz.
-        </h1>
-
-        <p className="max-w-2xl text-base leading-relaxed text-[var(--muted)]">
-          Encuentra profesionales, descubre estudios y forma
-          parte de una comunidad que comparte tu pasión por
-          la voz.
-        </p>
-      </section>
-
-      {/* ÁREAS PRINCIPALES */}
       <section className="space-y-5">
-        <div>
-          <h2 className="text-xl font-semibold text-[var(--foreground)]">
-            ¿Qué quieres descubrir?
-          </h2>
+        <SectionHeader
+          title="Explora NextVoice"
+          description="Todo lo que necesitas para descubrir y conectar con el sector."
+        />
 
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Explora las diferentes áreas de NextVoice.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {explorationAreas.map((area) => (
             <Link
-              key={area.title}
+              key={area.href}
               href={area.href}
-              className="group flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--secondary)] hover:bg-[var(--background)]"
+              className="group flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--secondary)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--secondary)]"
             >
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--background)] text-2xl text-[var(--secondary)]">
                 {area.icon}
@@ -77,9 +61,9 @@ export default function ExplorarPage() {
                 {area.label}
               </p>
 
-              <h3 className="text-lg font-semibold text-[var(--foreground)] group-hover:text-[var(--secondary)]">
+              <h2 className="text-lg font-semibold text-[var(--foreground)] transition-colors group-hover:text-[var(--secondary)]">
                 {area.title}
-              </h3>
+              </h2>
 
               <p className="mt-3 flex-1 text-sm leading-relaxed text-[var(--muted)]">
                 {area.description}
@@ -93,39 +77,20 @@ export default function ExplorarPage() {
         </div>
       </section>
 
-      {/* COMUNIDAD */}
-      <section className="space-y-4">
-        <div>
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
+        <div className="max-w-2xl space-y-3">
+          <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
+            NEXTVOICE
+          </p>
+
           <h2 className="text-xl font-semibold text-[var(--foreground)]">
-            La comunidad NextVoice
+            Cada voz tiene algo que aportar.
           </h2>
 
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Un espacio para compartir y conectar con el sector.
+          <p className="text-sm leading-relaxed text-[var(--muted)]">
+            Un punto de encuentro para profesionales, estudios y
+            apasionados por el doblaje y la locución.
           </p>
-        </div>
-
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-xl space-y-2">
-              <h3 className="text-lg font-semibold text-[var(--foreground)]">
-                El mundo de la voz también se construye en comunidad.
-              </h3>
-
-              <p className="text-sm leading-relaxed text-[var(--muted)]">
-                Comparte conocimientos, descubre experiencias
-                y mantente conectado con las personas que forman
-                parte de esta profesión.
-              </p>
-            </div>
-
-            <Link
-              href="/explorar/comunidad"
-              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--secondary)] px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
-            >
-              Descubrir comunidad →
-            </Link>
-          </div>
         </div>
       </section>
 

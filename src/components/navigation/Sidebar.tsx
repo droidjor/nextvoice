@@ -1,27 +1,12 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const navigationItems = [
-  {
-    label: "Inicio",
-    href: "/inicio",
-  },
-  {
-    label: "Explorar",
-    href: "/explorar",
-  },
-  {
-    label: "Ofertas",
-    href: "/ofertas",
-  },
-  {
-    label: "Perfil",
-    href: "/perfil",
-  },
-];
+import {
+  navigationItems,
+  isNavigationItemActive,
+} from "./navigation.config";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -29,10 +14,9 @@ export default function Sidebar() {
   return (
     <aside className="flex min-h-screen w-64 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] px-5 py-8">
 
-      {/* IDENTIDAD NEXTVOICE */}
       <div className="mb-12 px-3">
         <Link
-          href="/inicio"
+          href="/explorar"
           className="text-2xl font-bold tracking-tight text-[var(--foreground)]"
         >
           NEXT<span className="text-[var(--secondary)]">VOICE</span>
@@ -43,24 +27,21 @@ export default function Sidebar() {
         </p>
       </div>
 
-      {/* NAVEGACIÓN PRINCIPAL */}
-      <nav className="flex flex-col gap-2">
+      <nav aria-label="Navegación principal" className="flex flex-col gap-2">
         <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
-          MENÚ PRINCIPAL
+          NAVEGACIÓN
         </p>
 
         {navigationItems.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            pathname.startsWith(`${item.href}/`);
+          const active = isNavigationItemActive(pathname, item.href);
 
           return (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={isActive ? "page" : undefined}
+              aria-current={active ? "page" : undefined}
               className={`rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
-                isActive
+                active
                   ? "bg-[var(--secondary)] text-white shadow-sm"
                   : "text-[var(--foreground)] hover:bg-[var(--background)] hover:text-[var(--secondary)]"
               }`}
@@ -71,17 +52,12 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* PIE DEL MENÚ */}
       <div className="mt-auto border-t border-[var(--border)] px-3 pt-6">
-        <p className="text-xs text-[var(--muted)]">
-          NEXTVOICE
-        </p>
-
+        <p className="text-xs text-[var(--muted)]">NEXTVOICE</p>
         <p className="mt-1 text-xs text-[var(--muted)]">
           Conectando el mundo de la voz.
         </p>
       </div>
-
     </aside>
   );
 }

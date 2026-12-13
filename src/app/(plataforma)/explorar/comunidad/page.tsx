@@ -1,259 +1,165 @@
 
+import PageHeader from "@/components/ui/PageHeader";
+import SectionHeader from "@/components/ui/SectionHeader";
+import FeatureCard from "@/components/ui/FeatureCard";
+import EmptyState from "@/components/ui/EmptyState";
+
 const communityFeatures = [
   {
-    icon: "✎",
     title: "Experiencias",
     description:
-      "Comparte historias y vivencias del mundo de la voz.",
+      "Comparte historias, vivencias y experiencias del mundo de la voz.",
+    icon: "✎",
   },
   {
-    icon: "♫",
     title: "Audio y vídeo",
     description:
       "Muestra tus trabajos y comparte contenido multimedia.",
+    icon: "♫",
   },
   {
-    icon: "♡",
     title: "Conversaciones",
     description:
-      "Intercambia ideas y conecta con otras personas.",
+      "Intercambia ideas y conecta con otras personas del sector.",
+    icon: "♡",
   },
 ];
 
 const communityActivities = [
   {
-    icon: "▦",
     title: "Eventos",
     description:
       "Encuentros, jornadas y actividades relacionadas con el mundo de la voz.",
+    icon: "▦",
     label: "Próximamente",
   },
   {
-    icon: "✦",
     title: "Retos creativos",
     description:
-      "Propuestas diarias y semanales para poner a prueba nuestra creatividad.",
+      "Propuestas para poner a prueba nuestra creatividad.",
+    icon: "✦",
     label: "Próximamente",
   },
   {
-    icon: "◎",
     title: "Actividades",
     description:
-      "Iniciativas y propuestas para participar y compartir experiencias.",
+      "Iniciativas para participar y compartir experiencias.",
+    icon: "◎",
     label: "Futuro",
   },
   {
-    icon: "♡",
     title: "Encuentros",
     description:
       "Oportunidades para conocernos y conectar con otras personas del sector.",
+    icon: "♡",
     label: "Futuro",
   },
 ];
 
 export default function ComunidadPage() {
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8">
+    <div className="mx-auto w-full max-w-5xl space-y-10">
+      <PageHeader
+        eyebrow="COMUNIDAD NEXTVOICE"
+        title="Un mundo de voces. Una misma pasión."
+        description="Un espacio para compartir, descubrir y conectar con personas que viven y sienten el mundo de la voz."
+      />
 
-      {/* CABECERA */}
-      <section className="space-y-3">
-        <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
-          COMUNIDAD NEXTVOICE
-        </p>
-
-        <h1 className="text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-4xl">
-          Un mundo de voces. Una misma pasión.
-        </h1>
-
-        <p className="max-w-2xl text-base leading-relaxed text-[var(--muted)]">
-          Un espacio para compartir, descubrir y conectar
-          con personas que viven y sienten el mundo de la voz.
-        </p>
-      </section>
-
-      {/* ESPACIO PARA PUBLICAR */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-6">
-
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--background)] text-xl text-[var(--secondary)]">
-            ◎
-          </div>
-
-          <div>
-            <h2 className="font-semibold text-[var(--foreground)]">
-              ¿Qué quieres compartir?
-            </h2>
-
-            <p className="text-sm text-[var(--muted)]">
-              Este espacio también es tuyo.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4">
-          <p className="text-sm text-[var(--muted)]">
-            Comparte una experiencia, un proyecto o algo
-            interesante con la comunidad...
-          </p>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          <span className="flex items-center gap-2 text-xs text-[var(--muted)]">
-            <span className="text-lg text-[var(--secondary)]">▧</span>
-            Fotografía
-          </span>
-
-          <span className="flex items-center gap-2 text-xs text-[var(--muted)]">
-            <span className="text-lg text-[var(--secondary)]">▷</span>
-            Vídeo
-          </span>
-
-          <span className="flex items-center gap-2 text-xs text-[var(--muted)]">
-            <span className="text-lg text-[var(--secondary)]">♫</span>
-            Audio
-          </span>
-
-          <span className="ml-auto rounded-lg bg-[var(--secondary)] px-4 py-2 text-xs font-medium text-white opacity-70">
-            Próximamente
-          </span>
-        </div>
-
-      </section>
-
-      {/* MURO DE PUBLICACIONES */}
+      {/* PUBLICACIONES */}
       <section className="space-y-4">
+        <SectionHeader
+          title="Muro de la comunidad"
+          description="Experiencias, proyectos e historias de nuestro mundo."
+        />
 
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-xl font-semibold text-[var(--foreground)]">
-              Muro de la comunidad
-            </h2>
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--background)] text-xl text-[var(--secondary)]">
+              ◎
+            </div>
 
+            <div>
+              <h3 className="font-semibold text-[var(--foreground)]">
+                ¿Qué quieres compartir?
+              </h3>
+              <p className="text-sm text-[var(--muted)]">
+                Este espacio también es tuyo.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4">
             <p className="text-sm text-[var(--muted)]">
-              Lo que ocurre en nuestro mundo.
+              Comparte una experiencia, un proyecto o algo interesante con la comunidad...
             </p>
           </div>
 
-          <span className="text-xs text-[var(--muted)]">
-            Publicaciones
-          </span>
-        </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-4 text-xs text-[var(--muted)]">
+              <span>▧ Fotografía</span>
+              <span>▷ Vídeo</span>
+              <span>♫ Audio</span>
+            </div>
 
-        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-12 text-center">
-
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--background)] text-3xl text-[var(--secondary)]">
-            ♡
+            <span className="rounded-lg bg-[var(--background)] px-4 py-2 text-xs font-medium text-[var(--muted)]">
+              Publicación próximamente
+            </span>
           </div>
-
-          <h3 className="text-lg font-semibold text-[var(--foreground)]">
-            Aquí empieza nuestra historia.
-          </h3>
-
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--muted)]">
-            Estamos preparando este espacio para que puedas
-            compartir tus experiencias, descubrir publicaciones
-            y conversar con otras personas del mundo de la voz.
-          </p>
-
-          <p className="mt-4 text-xs font-medium text-[var(--secondary)]">
-            Comunidad en construcción
-          </p>
-
         </div>
+
+        <EmptyState
+          icon="♡"
+          title="Aquí empieza nuestra historia."
+          description="Estamos preparando este espacio para compartir experiencias, descubrir publicaciones y conversar con otras personas del mundo de la voz."
+          label="Comunidad en construcción"
+        />
       </section>
 
-      {/* FORMAS DE PARTICIPAR */}
-      <section className="space-y-4">
-
-        <div>
-          <h2 className="text-xl font-semibold text-[var(--foreground)]">
-            Un espacio para todos
-          </h2>
-
-          <p className="text-sm text-[var(--muted)]">
-            Diferentes formas de compartir y participar.
-          </p>
-        </div>
+      {/* PARTICIPACIÓN */}
+      <section className="space-y-5">
+        <SectionHeader
+          title="Un espacio para todos"
+          description="Diferentes formas de compartir y participar en NextVoice."
+        />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-
           {communityFeatures.map((feature) => (
-            <article
+            <FeatureCard
               key={feature.title}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
-            >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--background)] text-xl text-[var(--secondary)]">
-                {feature.icon}
-              </div>
-
-              <h3 className="font-semibold text-[var(--foreground)]">
-                {feature.title}
-              </h3>
-
-              <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-                {feature.description}
-              </p>
-            </article>
+              {...feature}
+              footer=""
+            />
           ))}
-
         </div>
       </section>
 
-      {/* EVENTOS Y ACTIVIDADES */}
+      {/* ACTIVIDADES */}
       <section className="space-y-5">
-
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-[var(--secondary)]">
             MÁS ALLÁ DEL MURO
           </p>
 
-          <h2 className="mt-2 text-xl font-semibold text-[var(--foreground)]">
-            La comunidad también se mueve.
-          </h2>
-
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-            Queremos que NextVoice sea un lugar para compartir,
-            participar, aprender y encontrarnos.
-          </p>
+          <SectionHeader
+            title="La comunidad también se mueve."
+            description="Queremos que NextVoice sea un lugar para compartir, participar, aprender y encontrarnos."
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
           {communityActivities.map((activity) => (
-            <article
+            <FeatureCard
               key={activity.title}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--secondary)]"
-            >
-              <div className="flex items-start justify-between gap-3">
-
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-2xl text-[var(--secondary)]">
-                  {activity.icon}
-                </div>
-
-                <span className="rounded-full bg-[var(--background)] px-3 py-1 text-xs text-[var(--muted)]">
-                  {activity.label}
-                </span>
-
-              </div>
-
-              <h3 className="mt-4 font-semibold text-[var(--foreground)]">
-                {activity.title}
-              </h3>
-
-              <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-                {activity.description}
-              </p>
-            </article>
+              {...activity}
+              footer=""
+            />
           ))}
-
         </div>
       </section>
 
       {/* CIERRE */}
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
-
         <div className="flex items-start gap-4">
-
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-xl text-[var(--secondary)]">
             ✦
           </div>
@@ -269,11 +175,8 @@ export default function ComunidadPage() {
               experiencias y disfrutar de su pasión.
             </p>
           </div>
-
         </div>
-
       </section>
-
     </div>
   );
 }

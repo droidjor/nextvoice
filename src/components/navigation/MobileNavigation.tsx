@@ -1,31 +1,12 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const navigationItems = [
-  {
-    label: "Inicio",
-    href: "/inicio",
-    icon: "⌂",
-  },
-  {
-    label: "Explorar",
-    href: "/explorar",
-    icon: "⌕",
-  },
-  {
-    label: "Ofertas",
-    href: "/ofertas",
-    icon: "▤",
-  },
-  {
-    label: "Perfil",
-    href: "/perfil",
-    icon: "○",
-  },
-];
+import {
+  navigationItems,
+  isNavigationItemActive,
+} from "./navigation.config";
 
 export default function MobileNavigation() {
   const pathname = usePathname();
@@ -37,17 +18,15 @@ export default function MobileNavigation() {
     >
       <div className="mx-auto flex max-w-lg items-center justify-around">
         {navigationItems.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            pathname.startsWith(`${item.href}/`);
+          const active = isNavigationItemActive(pathname, item.href);
 
           return (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={isActive ? "page" : undefined}
+              aria-current={active ? "page" : undefined}
               className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-2 text-xs font-medium transition-colors ${
-                isActive
+                active
                   ? "text-[var(--secondary)]"
                   : "text-[var(--muted)]"
               }`}
@@ -55,7 +34,6 @@ export default function MobileNavigation() {
               <span aria-hidden="true" className="text-xl leading-none">
                 {item.icon}
               </span>
-
               <span>{item.label}</span>
             </Link>
           );
