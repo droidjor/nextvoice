@@ -7,25 +7,25 @@ import EmptyState from "@/components/ui/EmptyState";
 
 const professionalCategories = [
   {
-    title: "Actores y actrices de doblaje",
+    title: "Actor/Actriz de doblaje",
     description:
       "Intérpretes que dan vida a personajes en películas, series, animación y videojuegos.",
     icon: "◉",
   },
   {
-    title: "Locutores y locutoras",
+    title: "Locutor",
     description:
       "Profesionales de publicidad, narración, audiolibros y comunicación.",
     icon: "◌",
   },
   {
-    title: "Dirección de doblaje",
+    title: "Director",
     description:
       "Profesionales que dirigen interpretaciones y proyectos de doblaje.",
     icon: "◎",
   },
   {
-    title: "Fans del doblaje",
+    title: "Aficionado/Fan",
     description:
       "Personas apasionadas por las voces, los actores y la cultura del doblaje.",
     icon: "♡",
