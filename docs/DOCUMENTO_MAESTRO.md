@@ -71,3 +71,16 @@ La migración 002 usa is_public y tablas especializadas. La interfaz utiliza pro
 4. Iniciar sesión y comprobar el acceso al tablón, a ambos grupos de usuarios, a las tres organizaciones y al perfil sin editar datos.
 5. Verificar /explorar/profesionales y /explorar/estudios. Deben abrir los directorios correspondientes. /ofertas debe devolver 404.
 6. Comprobar la navegación inferior en móvil y la superior en escritorio. Revisar los cambios antes de confirmar en develop.
+
+## Experiencia y filtros · Paquete 05
+
+Base de referencia a02cef7. Comprobados los permisos básicos de 005 y la edición propia. La migración 006 está preparada, pendiente de verificar en Supabase. No repetir 002–005. Ejecutar node --test tests/experience.mjs con Node 24, lint y build antes de probar 006 en un entorno de pruebas con 005 aplicada.
+
+El nivel se calcula por año natural de inicio declarado, sin verificación profesional ni relación con Premium. Emergente cubre 0–4 años, Profesional 5–19 y Consolidado desde 20. Si falta el año, se omite la insignia. La vista del directorio devuelve solo el nivel, junto a los filtros aplicables. Al guardar tras retirar una especialidad se vacían sus campos exclusivos.
+
+Pruebas pendientes con cuentas ficticias independientes y sesiones separadas
+
+1. Registrar un profesional y un aficionado. Verificar que el perfil privado no figura en el directorio y que el aficionado carece de campos profesionales.
+2. Publicar el profesional de prueba con ubicación oculta y dos especialidades. Desde la otra cuenta, comprobar filtros, nivel y ausencia del año y la ubicación en la respuesta del directorio. Confirmar que no se puede leer o modificar la fila ajena en profiles.
+3. Volver a privado y recargar la otra sesión. Comprobar que desaparece el perfil y que sin sesión no se obtiene el directorio.
+4. En móvil comprobar nombres largos, año vacío, tema claro y oscuro, y cambio de filtros entre profesiones. El filtrado opera sobre las filas descargadas. Preparar paginación en servidor antes de crecer.

@@ -6,12 +6,15 @@ import { createClient } from "@/lib/supabase/client";
 
 import { professionalCategories, categoryLabel, type Category } from "@/features/profiles/categories";
 
+import { CareerFilters, ExperienceBadge } from "@/features/profiles/CareerFields";
+import { fieldsFor, matchesCareer, type DirectoryCareer, type Filters } from "@/features/profiles/career";
+
 const categories = [
   { id: "all", label: "Todos" },
   ...professionalCategories.map(({ id, filter }) => ({ id, label: filter })),
 ];
 
-type Professional = {
+type Professional = DirectoryCareer & {
   id: string;
   username: string | null;
   full_name: string | null;
@@ -29,6 +32,8 @@ export default function ProfesionalesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [filters, setFilters] = useState<Filters>({});
+
   useEffect(() => {
     async function loadProfessionals() {
       try {
@@ -45,7 +50,7 @@ export default function ProfesionalesPage() {
 
         const { data, error: profilesError } = await supabase
           .from("nv_professional_directory")
-          .select("id, username, full_name, avatar_url, bio, location, categories")
+          .select("id, username, full_name, avatar_url, bio, location, categories, experience, availability, languages, voice_sex, voice_tones, voice_ages, accents, source_languages, target_languages, sound_skills")
           .order("full_name", { ascending: true });
 
         if (profilesError) throw profilesError;
@@ -89,9 +94,9 @@ export default function ProfesionalesPage() {
       const matchesSearch =
         !normalizedSearch || normalize(searchableText).includes(normalizedSearch);
 
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesSearch && matchesCareer(professional, filters);
     });
-  }, [professionals, search, selectedCategory]);
+  }, [professionals, search, selectedCategory, filters]);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10">
@@ -156,7 +161,12 @@ export default function ProfesionalesPage() {
                 <button
                   key={category.id}
                   type="button"
-                  onClick={() => setSelectedCategory(category.id)}
+                  onClick={() => {
+                    setSelectedCategory(category.id);
+                    const next: Filters = { experience: filters.experience };
+                    for (const field of fieldsFor([category.id])) next[field] = filters[field];
+                    setFilters(next);
+                  }}
                   aria-pressed={active}
                   className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
                     active
@@ -171,6 +181,7 @@ export default function ProfesionalesPage() {
           </div>
         </div>
 
+        <CareerFilters filters={filters} role={selectedCategory} change={setFilters} />
       </section>
 
       {/* DIRECTORIO */}
@@ -240,10 +251,11 @@ export default function ProfesionalesPage() {
               return (
                 <article
                   key={professional.id}
-                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition hover:-translate-y-1 hover:border-[var(--secondary)]"
+                  className="nv-level-host overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition hover:-translate-y-1 hover:border-[var(--secondary)]"
                 >
 
-                  <div className="flex flex-col items-center p-6 text-center">
+                  <ExperienceBadge level={professional.experience} />
+                  <div className="nv-card-body flex flex-col items-center p-6 text-center">
 
                     {professional.avatar_url ? (
                       <Image width={96} height={96} unoptimized referrerPolicy="no-referrer"
@@ -287,6 +299,17 @@ export default function ProfesionalesPage() {
                       </div>
                     )}
 
+                    <div className="nv-card-info">
+                      {professional.availability && <p>{professional.availability}</p>}
+                      {professional.languages && <p>{professional.languages}</p>}
+                      {professional.voice_tones.length > 0 && <p>Tono · {professional.voice_tones.join(", ")}</p>}
+                      {professional.voice_ages.length > 0 && <p>Voz · {professional.voice_ages.join(", ")}</p>}
+                      {professional.accents && <p>Acentos · {professional.accents}</p>}
+                      {professional.sound_skills.length > 0 && <p>{professional.sound_skills.join(" · ")}</p>}
+                      {professional.source_languages && <p>Origen · {professional.source_languages}</p>}
+                      {professional.target_languages && <p>Destino · {professional.target_languages}</p>}
+                    </div>
+
                     {professional.bio ? (
                       <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-[var(--muted)]">
                         {professional.bio}
@@ -301,7 +324,7 @@ export default function ProfesionalesPage() {
 
                   <div className="border-t border-[var(--border)] px-6 py-3 text-center">
                     <span className="text-xs font-semibold text-[var(--secondary)]">
-                      PROFESIONAL NEXTVOICE
+                      NEXTVOICE
                     </span>
                   </div>
 
@@ -331,12 +354,13 @@ export default function ProfesionalesPage() {
                 : "Prueba con otro nombre o selecciona una especialidad diferente."}
             </p>
 
-            {(search || selectedCategory !== "all") && (
+            {(search || selectedCategory !== "all" || Object.values(filters).some(Boolean)) && (
               <button
                 type="button"
                 onClick={() => {
                   setSearch("");
                   setSelectedCategory("all");
+                  setFilters({});
                 }}
                 className="mt-5 rounded-xl bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-white hover:opacity-90"
               >

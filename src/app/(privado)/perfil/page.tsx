@@ -8,7 +8,10 @@ import Image from "next/image";
 import Icon from "@/components/ui/Icon";
 import { professionalCategories as availableCategories, categoryLabel, type Category } from "@/features/profiles/categories";
 
-type Profile = {
+import { CareerEditor, ExperienceBadge } from "@/features/profiles/CareerFields";
+import { careerValues, experience, type Career } from "@/features/profiles/career";
+
+type Profile = Career & {
   id: string;
   username: string | null;
   full_name: string | null;
@@ -49,7 +52,7 @@ export default function PerfilPage() {
         const [profileResult, categoriesResult] = await Promise.all([
           supabase
             .from("profiles")
-            .select("*")
+            .select("id, username, full_name, avatar_url, user_type, bio, location, profile_visibility, show_location, allow_messages, start_year, availability, languages, voice_sex, voice_tones, voice_ages, accents, source_languages, target_languages, sound_skills")
             .eq("id", user.id)
             .single(),
 
@@ -90,6 +93,8 @@ export default function PerfilPage() {
     loadProfile();
   }, []);
 
+  const year = new Date().getUTCFullYear();
+
   function updateField<K extends keyof Profile>(
     field: K,
     value: Profile[K]
@@ -110,7 +115,7 @@ export default function PerfilPage() {
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!profile) return;
+    if (!profile || saving) return;
 
     setSaving(true);
     setMessage("");
@@ -126,6 +131,9 @@ export default function PerfilPage() {
 
       if (authError || !user) {
         throw new Error("Tu sesión no es válida.");
+      }
+      if (profile.id !== user.id) {
+        throw new Error("La sesión ha cambiado. Recarga el perfil antes de guardar.");
       }
 
       if (
@@ -146,6 +154,7 @@ export default function PerfilPage() {
       const { error: profileError } = await supabase
         .from("profiles")
         .update({
+          ...(profile.user_type === "professional" ? careerValues(profile, categories) : {}),
           username: profile.username?.trim() || null,
           full_name: profile.full_name?.trim() || null,
           bio: profile.bio?.trim() || null,
@@ -155,7 +164,9 @@ export default function PerfilPage() {
           show_location: profile.show_location,
           allow_messages: profile.allow_messages,
         })
-        .eq("id", user.id);
+        .eq("id", user.id)
+        .select("id")
+        .single();
 
       if (profileError) throw profileError;
 
@@ -194,6 +205,9 @@ export default function PerfilPage() {
         if (error) throw error;
       }
 
+      if (profile.user_type === "professional") {
+        setProfile({ ...profile, ...careerValues(profile, categories) });
+      }
       setOriginalCategories([...categories]);
 
       setMessage("¡Tu perfil se ha actualizado correctamente!");
@@ -235,6 +249,9 @@ export default function PerfilPage() {
     <div className="mx-auto w-full max-w-5xl space-y-8">
 
       <header className="nv-cover nv-profile">
+        {profile.user_type === "professional" && (
+          <ExperienceBadge level={experience(profile.start_year, year)} />
+        )}
         {profile.avatar_url?.trim() && (
           <Image
             className="nv-portrait"
@@ -260,7 +277,8 @@ export default function PerfilPage() {
         </div>
       </header>
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave}>
+        <fieldset disabled={saving} className="min-w-0 space-y-6">
 
         {/* IDENTIDAD */}
 
@@ -422,6 +440,11 @@ export default function PerfilPage() {
           </section>
         )}
 
+        {profile.user_type === "professional" && (
+          <CareerEditor data={profile} year={year} categories={categories}
+            change={values => setProfile(current => current ? { ...current, ...values } : current)} />
+        )}
+
         {/* PRIVACIDAD */}
 
         <section id="privacidad" className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
@@ -534,6 +557,7 @@ export default function PerfilPage() {
           {saving ? "Guardando cambios..." : "Guardar mi perfil"}
         </button>
 
+        </fieldset>
       </form>
     </div>
   );
