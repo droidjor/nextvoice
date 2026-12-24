@@ -6,9 +6,13 @@
 
 Este documento describe la arquitectura. [Producto](PRODUCTO.md) recoge las decisiones sobre Comunidad, Archivo, Mi perfil, planes y experiencia móvil. Los documentos de [histórico](historico/) describen fases anteriores. El código y las migraciones versionadas deben contrastarse con el entorno en uso.
 
-**Segundo cambio.** La navegación principal contiene Comunidad, Archivo y Mi perfil. La barra lateral y la barra móvil comparten configuración. PlatformShell solo organiza la presentación. El layout privado sigue validando la sesión. Ofertas se ha retirado junto con sus datos de ejemplo.
+**Navegación.** La navegación principal contiene Comunidad, Archivo y Mi perfil. El menú superior de escritorio pasa a la parte inferior en móvil. PlatformShell solo organiza la presentación. El layout privado sigue validando la sesión. Ofertas se ha retirado junto con sus datos de ejemplo.
 
-**Siguiente cambio.** Contrastar las categorías, las consultas y los permisos con Supabase antes de abrir el directorio a visitantes. La búsqueda local ya excluye la ubicación oculta, pero la consulta aún solicita ese campo. La privacidad debe garantizarse también en el origen. Conservar la categoría antigua de organización hasta definir la migración de los registros existentes.
+**Identidad visual y especialidades.** Tema violeta oscuro y logo original. La cabecera del perfil presenta los datos propios. El guion del reto es una vista previa sin subidas. Registro, edición y búsqueda usan src/features/profiles/categories.ts. Los identificadores propuestos son tecnico, traductor y ajustador. No hay migración en este parche.
+
+**Siguiente cambio.** Ejecutar docs/COMPROBAR_CATEGORIAS.sql en el editor de Supabase. Es una consulta de metadatos. Verificar los identificadores, restricciones, políticas y el procesamiento de categories durante el registro con una cuenta de prueba antes del despliegue. El alta en Auth envía metadatos, lo cual por sí solo no garantiza que se creen las filas de profile_categories. Las actualizaciones del perfil y de las especialidades siguen siendo operaciones separadas.
+
+ Contrastar las categorías, las consultas y los permisos con Supabase antes de abrir el directorio a visitantes. La búsqueda local ya excluye la ubicación oculta, pero la consulta aún solicita ese campo. La privacidad debe garantizarse también en el origen. Conservar la categoría antigua de organización hasta definir la migración de los registros existentes.
 
 ## Rutas actuales
 
@@ -44,7 +48,7 @@ Evitar duplicar una URL entre grupos.
 ## Organización del código
 
 - Mantener `app` para rutas y layouts, `components/ui` para controles reutilizables y `components/navigation` para navegación común. Compartir la configuración entre móvil y escritorio.
-- Extraer en `features` cada módulo al migrarlo. Comenzar por compartir las categorías entre perfil y directorio. Mantener consultas, tipos, reglas y presentación separadas cuando tengan responsabilidades distintas.
+- Extraer en `features` cada módulo al migrarlo. Mantener consultas, tipos, reglas y presentación separadas cuando tengan responsabilidades distintas.
 - Centralizar límites por plan y aplicarlos también en el servidor. Mantener las reglas independientes de la interfaz para reutilizarlas en una futura aplicación móvil.
 - Conservar TypeScript estricto y el alias `@/*` hacia `src/*`. Antes de escribir código, leer AGENTS.md y las guías de la versión instalada de Next.js.
 - Preparar traducciones empezando por español de España. Separar idioma de interfaz, ubicación e idiomas profesionales. Considerar es-419, pt-PT, pt-BR y en. Decidir la estrategia de URL antes de publicar fichas.
@@ -63,4 +67,4 @@ La búsqueda actual solicita location incluso si se oculta en pantalla. Corregir
 3. En una ventana privada abrir /archivo. Debe cargar sin autenticación. /perfil y /comunidad deben redirigir a /login.
 4. Iniciar sesión y comprobar el acceso al tablón, a ambos grupos de usuarios, a las tres organizaciones y al perfil sin editar datos.
 5. Verificar /explorar/profesionales y /explorar/estudios. Deben abrir los directorios correspondientes. /ofertas debe devolver 404.
-6. Comprobar la navegación inferior en móvil y la lateral en escritorio. Revisar los cambios antes de confirmar en develop.
+6. Comprobar la navegación inferior en móvil y la superior en escritorio. Revisar los cambios antes de confirmar en develop.

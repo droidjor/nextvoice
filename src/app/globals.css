@@ -1,70 +1,158 @@
-
 @import "tailwindcss";
 
-/* ========================================
-   NEXTVOICE - SISTEMA VISUAL
-   ======================================== */
-
 :root {
-  color-scheme: light;
-
-  --background: #f4f6f9;
-  --surface: #ffffff;
-  --foreground: #172333;
-  --muted: #64748b;
-
-  --primary: #101e35;
-  --secondary: #426b91;
-
-  --border: #e2e8f0;
-}
-
-:root[data-theme="dark"] {
   color-scheme: dark;
-
-  --background: #171d27;
-  --surface: #222c3a;
-  --foreground: #f1f5f9;
-  --muted: #a7b3c2;
-
-  --primary: #101e35;
-  --secondary: #6d99c0;
-
-  --border: #354254;
+  --background: #0e0719;
+  --surface: #191027;
+  --foreground: #faf8ff;
+  --muted: #beb0cf;
+  --primary: #852de0;
+  --secondary: #d098ff;
+  --border: #3c2a50;
+  --action: linear-gradient(108deg, #7426dd, #a21bcf);
+  --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
-
-/* ========================================
-   CONFIGURACIÓN DE TAILWIND
-   ======================================== */
-
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f7f4fc;
+  --surface: #fff;
+  --foreground: #23132e;
+  --muted: #665871;
+  --secondary: #7723b3;
+  --border: #dcd0ea;
+}
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font);
 }
-
-/* ========================================
-   ESTILOS GENERALES
-   ======================================== */
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  min-height: 100%;
-}
-
 body {
-  min-height: 100vh;
   margin: 0;
-  background: var(--background);
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 70% 0, #8622d81a, transparent 54%), var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  font-family: var(--font);
 }
-
-button,
-a {
-  font: inherit;
+button, summary { cursor: pointer; }
+button:disabled { cursor: wait; }
+button[type="submit"] { background: var(--action); }
+h1,h2,h3 { letter-spacing: -.035em; overflow-wrap: anywhere; }
+input,select,textarea { min-width: 0; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+:focus-visible { outline: 3px solid var(--secondary); outline-offset: 3px; }
+[id] { scroll-margin-top: 5.5rem; }
+.nv-wrap { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
+.nv-main { padding: 18px 0 calc(96px + env(safe-area-inset-bottom)); }
+.nv-top {
+  position: sticky; top: 0; z-index: 20;
+  background: #10071cf7; color: white; border-bottom: 1px solid #392749;
+}
+.nv-top .nv-wrap { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.nv-brand {
+  display: block; width: min(158px, 51vw); height: 45px;
+  background: url("/branding/nextvoice.webp") center / 122% auto no-repeat;
+  mix-blend-mode: screen;
+}
+:root[data-theme="light"] .nv-brand { mix-blend-mode: normal; border-radius: 8px; }
+.nv-enter,.nv-outline,.nv-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 46px; padding: 0 17px; font-size: 15px; font-weight: 650;
+  border-radius: 11px; color: white; transition: filter .2s;
+}
+.nv-enter,.nv-outline { border: 1px solid #9777b6; background: #140c2588; }
+.nv-action { background: var(--action); box-shadow: inset 0 1px #ffffff38; }
+.nv-action:hover,.nv-enter:hover,.nv-outline:hover { filter: brightness(1.2); }
+.nv-nav {
+  position: fixed; inset: auto 0 0; display: flex;
+  padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); background: #150c21fa;
+  border-top: 1px solid #392749;
+}
+.nv-nav a {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  font-size: 12px; font-weight: 600; color: #c4b8d2; gap: 4px; min-height: 54px;
+}
+.nv-nav a[aria-current],.nv-nav a:hover { color: #d198ff; }
+.nv-nav a[aria-current] svg { filter: drop-shadow(0 0 7px #c34aff88); }
+.nv-cover {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 20px;
+  background: #170b28; color: white; border: 1px solid #583571;
+}
+.nv-cover::before,.nv-cover::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+}
+.nv-cover::before { background: url("/branding/studio.webp") 64% center / cover; }
+.nv-challenge::before { background-image: url("/branding/villain.webp"); background-position: 63% 38%; }
+.nv-cover::after {
+  background: linear-gradient(90deg, #130720f5, #170a2899 47%, transparent 93%),
+    linear-gradient(0deg,#12071df5, transparent 74%);
+}
+.nv-copy { padding: 27px 20px; overflow-wrap: anywhere; }
+.nv-eyebrow,.nv-location,.nv-more {
+  display: inline-flex; gap: 8px; align-items: center; font-size: 14px;
+}
+.nv-eyebrow { color: #e3c1ff; text-transform: uppercase; letter-spacing: .14em; font-weight: bold; font-size: 11px; }
+.nv-eyebrow svg { width: 18px; }
+.nv-copy h1,.nv-copy h2 {
+  font-weight: 800; font-size: clamp(32px, 8.5vw, 58px); line-height: 1.04;
+  letter-spacing: -.047em; margin: 18px 0 12px; text-wrap: balance;
+}
+.nv-challenge h2 { font-size: clamp(35px, 10vw, 56px); max-width: 6em; }
+.nv-copy p { margin: 0; color: #e6d9ee; font-size: 16px; max-width: 34ch; line-height: 1.48; }
+.nv-challenge .nv-copy > p { max-width: 23ch; }
+.nv-location { margin-top: 10px; color: #deccee; }
+.nv-location svg { width: 17px; }
+.nv-actions,.nv-copy details { margin-top: 23px; }
+.nv-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.nv-home { margin-top: 24px; }
+.nv-copy summary { list-style: none; }
+.nv-copy summary::-webkit-details-marker { display: none; }
+.nv-copy details[open] summary { background: #32174b; }
+.nv-copy blockquote { font-size: 18px; margin: 22px 0 12px; border-left: 3px solid #d298ff; padding-left: 15px; }
+.nv-board { margin-top: 20px; }
+.nv-section-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 27px 0 14px; }
+.nv-section-title h2 { font-size: 23px; font-weight: 750; line-height: 1.2; }
+.nv-section-title span { color: var(--muted); font-size: 13px; }
+.nv-activities { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.nv-activities article {
+  padding: 16px 13px; border: 1px solid var(--border); border-radius: 16px;
+  background: linear-gradient(135deg,#ab60ff0c,transparent),var(--surface);
+}
+.nv-activities svg { color: var(--secondary); margin-bottom: 12px; }
+.nv-activities h3 { font-weight: 700; font-size: 17px; }
+.nv-activities p { font-size: 14px; line-height: 1.5; margin-top: 5px; color: var(--muted); }
+.nv-more { font-weight: 600; color: var(--secondary); min-height: 48px; margin-top: 12px; }
+.nv-more svg { width: 18px; }
+@media (min-width: 760px) {
+  .nv-brand { width: 210px; height: 54px; }
+  .nv-top .nv-wrap { min-height: 76px; }
+  .nv-main { padding: 24px 0 64px; }
+  .nv-nav { position: static; background: none; padding: 0; border: 0; gap: 32px; }
+  .nv-nav a { flex-direction: row; gap: 9px; font-size: 16px; min-height: 76px; white-space: nowrap; }
+  .nv-nav a[aria-current] { box-shadow: inset 0 -3px #be63ff; color: white; }
+  .nv-nav a[aria-current] svg { color: #d6a0ff; }
+  .nv-cover::before { background-size: 75% auto; background-repeat: no-repeat; background-position: right 40%; }
+  .nv-cover::after { background: linear-gradient(90deg, #180a29 25%, #1b0c2cec 35%, #17092580 59%, transparent 81%); }
+  .nv-copy { padding: 56px 5%; max-width: 66%; }
+  .nv-copy p,.nv-challenge .nv-copy > p { font-size: 18px; max-width: 42ch; }
+  .nv-challenge h2 { max-width: none; font-size: min(5vw,58px); }
+  .nv-home .nv-copy { padding-block: 84px; }
+  .nv-activities { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
+  .nv-activities article { padding: 22px; }
+  .nv-activities h3 { font-size: 19px; }
+  .nv-section-title { margin: 34px 0 18px; }
+  .nv-section-title h2 { font-size: 27px; }
+}
+.nv-portrait {
+  position: absolute; inset: 0 0 0 auto; width: 75%; height: 100%; z-index: -1;
+  object-fit: cover; object-position: center 30%;
+}
+.nv-profile:has(.nv-portrait)::before { display: none; }
+.nv-cover::after { z-index: 0; pointer-events: none; }
+.nv-copy { position: relative; z-index: 1; }
+@media (max-width: 759px) {
+  .nv-profile:has(.nv-portrait) .nv-copy { padding-top: 116px; }
+  .nv-profile:has(.nv-portrait)::after {
+    background: linear-gradient(90deg, #160823 25%, transparent 65%),
+                linear-gradient(0deg,#12071d 5%,#180a2cc9 46%, transparent 88%);
+  }
 }

@@ -3,30 +3,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Brand from "@/components/ui/Brand";
 import { createClient } from "@/lib/supabase/client";
 
-const professionalCategories = [
-  {
-    id: "actor",
-    label: "Actor / Actriz de doblaje",
-    description: "Interpretación y doblaje.",
-  },
-  {
-    id: "locutor",
-    label: "Locutor",
-    description: "Publicidad, narración y comunicación.",
-  },
-  {
-    id: "director",
-    label: "Director",
-    description: "Dirección de doblaje y proyectos.",
-  },
-  {
-    id: "organization",
-    label: "Estudio / Organización",
-    description: "Estudios, productoras y empresas.",
-  },
-];
+import { professionalCategories } from "@/features/profiles/categories";
 
 export default function RegistroPage() {
   const [fullName, setFullName] = useState("");
@@ -133,11 +113,9 @@ export default function RegistroPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--background)] px-5 py-12">
-      <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 shadow-sm">
+      <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-8 shadow-sm">
 
-        <Link href="/" className="text-2xl font-bold text-[var(--primary)]">
-          NEXT<span className="text-[var(--secondary)]">VOICE</span>
-        </Link>
+        <Brand />
 
         <h1 className="mt-8 text-3xl font-bold">
           Crea tu cuenta
@@ -222,7 +200,7 @@ export default function RegistroPage() {
               ¿Cómo quieres formar parte de NextVoice?
             </label>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
 
               <button
                 type="button"
@@ -346,8 +324,8 @@ export default function RegistroPage() {
               aria-live="polite"
               className={`rounded-lg p-4 text-sm ${
                 messageType === "error"
-                  ? "bg-red-100 text-red-800"
-                  : "bg-green-100 text-green-800"
+                  ? "bg-red-950 text-red-200"
+                  : "bg-green-950 text-green-200"
               }`}
             >
               {message}

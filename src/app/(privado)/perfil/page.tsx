@@ -4,14 +4,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-const availableCategories = [
-  { id: "actor", label: "Actor / Actriz de doblaje" },
-  { id: "locutor", label: "Locutor" },
-  { id: "director", label: "Director" },
-  { id: "organization", label: "Estudio / Organización / Empresa" },
-] as const;
-
-type Category = (typeof availableCategories)[number]["id"];
+import Image from "next/image";
+import Icon from "@/components/ui/Icon";
+import { professionalCategories as availableCategories, categoryLabel, type Category } from "@/features/profiles/categories";
 
 type Profile = {
   id: string;
@@ -172,16 +167,7 @@ export default function PerfilPage() {
         (category) => !originalCategories.includes(category)
       );
 
-      if (categoriesToDelete.length > 0) {
-        const { error } = await supabase
-          .from("profile_categories")
-          .delete()
-          .eq("profile_id", user.id)
-          .in("category", categoriesToDelete);
-
-        if (error) throw error;
-      }
-
+      // Conservar las categorías previas si falla el alta de una nueva.
       if (categoriesToAdd.length > 0) {
         const { error } = await supabase
           .from("profile_categories")
@@ -191,6 +177,19 @@ export default function PerfilPage() {
               category,
             }))
           );
+
+        if (error) {
+          throw new Error("Se guardaron los datos del perfil, pero no se pudieron añadir las nuevas especialidades. Conservamos las anteriores.");
+        }
+        setOriginalCategories([...originalCategories, ...categoriesToAdd]);
+      }
+
+      if (categoriesToDelete.length > 0) {
+        const { error } = await supabase
+          .from("profile_categories")
+          .delete()
+          .eq("profile_id", user.id)
+          .in("category", categoriesToDelete);
 
         if (error) throw error;
       }
@@ -225,7 +224,7 @@ export default function PerfilPage() {
           No se pudo cargar tu perfil
         </h1>
 
-        <p className="mt-3 text-sm text-red-500">
+        <p className="mt-3 text-sm text-red-300">
           {errorMessage || "No se ha encontrado tu perfil."}
         </p>
       </div>
@@ -235,25 +234,37 @@ export default function PerfilPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8">
 
-      <header className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-widest text-[var(--secondary)]">
-          MI ESPACIO
-        </p>
-
-        <h1 className="text-3xl font-bold md:text-4xl">
-          Mi perfil
-        </h1>
-
-        <p className="text-sm text-[var(--muted)]">
-          Gestiona tu identidad, tus especialidades y tu privacidad en NextVoice.
-        </p>
+      <header className="nv-cover nv-profile">
+        {profile.avatar_url?.trim() && (
+          <Image
+            className="nv-portrait"
+            src={profile.avatar_url.trim()}
+            alt=""
+            width={760}
+            height={520}
+            unoptimized
+            referrerPolicy="no-referrer"
+          />
+        )}
+        <div className="nv-copy">
+          <span className="nv-eyebrow">Mi perfil</span>
+          <h1>{profile.full_name?.trim() || profile.username || "Mi perfil"}</h1>
+          <p>{profile.user_type === "fan" ? "Aficionado" : categories.map(categoryLabel).join(" · ") || "Profesional"}</p>
+          {profile.show_location && profile.location && (
+            <span className="nv-location"><Icon name="pin" />{profile.location}</span>
+          )}
+          <div className="nv-actions">
+            <a className="nv-action" href="#identidad"><Icon name="edit" />Editar perfil</a>
+            <a className="nv-outline" href="#privacidad">Privacidad</a>
+          </div>
+        </div>
       </header>
 
       <form onSubmit={handleSave} className="space-y-6">
 
         {/* IDENTIDAD */}
 
-        <section className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
+        <section id="identidad" className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
 
           <div>
             <h2 className="text-xl font-bold">Tu identidad</h2>
@@ -261,19 +272,6 @@ export default function PerfilPage() {
               Los datos principales de tu perfil.
             </p>
           </div>
-
-          {profile.avatar_url && (
-            <div className="flex items-center gap-4">
-              <img
-                src={profile.avatar_url}
-                alt="Imagen de perfil"
-                className="h-20 w-20 rounded-full border border-[var(--border)] object-cover"
-              />
-              <p className="text-xs text-[var(--muted)]">
-                Vista previa de tu imagen.
-              </p>
-            </div>
-          )}
 
           <div>
             <label className="mb-2 block text-sm font-medium">
@@ -426,7 +424,7 @@ export default function PerfilPage() {
 
         {/* PRIVACIDAD */}
 
-        <section className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
+        <section id="privacidad" className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
 
           <div>
             <h2 className="text-xl font-bold">
@@ -509,13 +507,13 @@ export default function PerfilPage() {
         {/* MENSAJES */}
 
         {message && (
-          <p role="status" className="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-600">
+          <p role="status" className="rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-300">
             {message}
           </p>
         )}
 
         {errorMessage && (
-          <p role="alert" className="rounded-xl bg-red-500/10 p-4 text-sm text-red-600">
+          <p role="alert" className="rounded-xl bg-red-500/10 p-4 text-sm text-red-300">
             {errorMessage}
           </p>
         )}

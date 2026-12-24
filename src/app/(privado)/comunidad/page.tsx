@@ -1,63 +1,43 @@
-import PageHeader from "@/components/ui/PageHeader";
-import SectionHeader from "@/components/ui/SectionHeader";
-import FeatureCard from "@/components/ui/FeatureCard";
-import EmptyState from "@/components/ui/EmptyState";
+import Link from "next/link";
+import Icon from "@/components/ui/Icon";
 
-const communityActivities = [
-  {
-    title: "Eventos",
-    description:
-      "Busca voces para un fandub o convoca una sesión de grabación.",
-    icon: "▦",
-    label: "Próximamente",
-  },
-  {
-    title: "Retos creativos",
-    description:
-      "Quizzes y retos de interpretación propuestos por NextVoice.",
-    icon: "✦",
-    label: "Próximamente",
-  },
-  {
-    title: "Actividades",
-    description:
-      "Fandubs y desafíos creados por la comunidad.",
-    icon: "◎",
-    label: "Próximamente",
-  },
-  {
-    title: "Encuentros",
-    description:
-      "Quedadas en salones del manga, festivales y convenciones.",
-    icon: "♡",
-    label: "Próximamente",
-  },
-];
+const activities = [
+  ["calendar", "Eventos", "Convocatorias para fandubs y sesiones de grabación."],
+  ["cup", "Retos", "Pruebas de interpretación y concursos de NextVoice."],
+  ["sound", "Actividades", "Proyectos y desafíos propuestos por la comunidad."],
+  ["pin", "Encuentros", "Quedadas en salones del manga y festivales."],
+] as const;
 
 export default function ComunidadPage() {
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-10">
-      <PageHeader
-        title="Tablón"
-        description="Encuentra compañeros de doblaje, participa en un reto o queda con la comunidad."
-      />
-      <section className="space-y-5">
-        <SectionHeader title="Formas de participar" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {communityActivities.map((activity) => (
-            <FeatureCard
-              key={activity.title}
-              {...activity}
-              footer=""
-            />
-          ))}
+    <div className="nv-board">
+      <h1 className="sr-only">Tablón de la comunidad</h1>
+      <section className="nv-cover nv-challenge">
+        <div className="nv-copy">
+          <span className="nv-eyebrow"><Icon name="cup" /> Próximo reto</span>
+          <h2>Fandub de villano</h2>
+          <p>Un villano, una frase y 30 segundos para darle tu voz.</p>
+          <details>
+            <summary className="nv-action"><Icon name="mic" /> Ver el guion</summary>
+            <blockquote>«Adelante, abre la puerta. Llevo cien años esperando que alguien cometa ese error».</blockquote>
+            <p>Prueba a decirlo primero con calma y luego con rabia. La participación aún no está abierta.</p>
+          </details>
         </div>
       </section>
-
-      <EmptyState
-        title="Aún no hay publicaciones"
-        description="Estamos preparando la publicación de propuestas y la inscripción en actividades."
-      />
+      <div className="nv-section-title">
+        <h2>En el tablón</h2>
+        <span>En preparación</span>
+      </div>
+      <div className="nv-activities">
+        {activities.map(([icon, title, description]) => (
+          <article key={title}>
+            <Icon name={icon} />
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </article>
+        ))}
+      </div>
+      <Link href="/comunidad/usuarios" className="nv-more">Descubrir profesionales <Icon name="arrow" /></Link>
     </div>
   );
 }

@@ -1,17 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+import { professionalCategories, categoryLabel, type Category } from "@/features/profiles/categories";
+
 const categories = [
   { id: "all", label: "Todos" },
-  { id: "actor", label: "Actor / Actriz" },
-  { id: "locutor", label: "Locutor" },
-  { id: "director", label: "Director" },
-  { id: "organization", label: "Estudio / Organización" },
-] as const;
-
-type Category = "actor" | "locutor" | "director" | "organization";
+  ...professionalCategories.map(({ id, filter }) => ({ id, label: filter })),
+];
 
 type Professional = {
   id: string;
@@ -26,13 +24,6 @@ type Professional = {
 type ProfileCategory = {
   profile_id: string;
   category: Category;
-};
-
-const categoryLabels: Record<Category, string> = {
-  actor: "Actor / Actriz de doblaje",
-  locutor: "Locutor",
-  director: "Director",
-  organization: "Estudio / Organización",
 };
 
 export default function ProfesionalesPage() {
@@ -116,29 +107,30 @@ export default function ProfesionalesPage() {
   }, []);
 
   const filteredProfessionals = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
+    const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const normalizedSearch = normalize(search.trim());
 
     return professionals.filter((professional) => {
-      const professionalCategories = profileCategories
+      const professionalCategoriesForUser = profileCategories
         .filter((item) => item.profile_id === professional.id)
         .map((item) => item.category);
 
       const matchesCategory =
         selectedCategory === "all" ||
-        professionalCategories.includes(selectedCategory as Category);
+        professionalCategoriesForUser.includes(selectedCategory as Category);
 
       const searchableText = [
         professional.full_name,
         professional.username,
         professional.bio,
+        ...professionalCategoriesForUser.map(categoryLabel),
         professional.show_location ? professional.location : null,
       ]
         .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
+        .join(" ");
 
       const matchesSearch =
-        !normalizedSearch || searchableText.includes(normalizedSearch);
+        !normalizedSearch || normalize(searchableText).includes(normalizedSearch);
 
       return matchesCategory && matchesSearch;
     });
@@ -175,7 +167,7 @@ export default function ProfesionalesPage() {
           </h2>
 
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Busca por nombre o usuario y filtra por especialidad.
+            Busca por nombre, usuario o especialidad.
           </p>
         </div>
 
@@ -211,7 +203,7 @@ export default function ProfesionalesPage() {
                   aria-pressed={active}
                   className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
                     active
-                      ? "border-[var(--secondary)] bg-[var(--secondary)] text-white"
+                      ? "border-[var(--secondary)] bg-[var(--primary)] text-white"
                       : "border-[var(--border)] hover:border-[var(--secondary)]"
                   }`}
                 >
@@ -262,7 +254,7 @@ export default function ProfesionalesPage() {
 
         {!loading && error && (
           <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-6">
-            <h3 className="font-bold text-red-500">
+            <h3 className="font-bold text-red-300">
               No se pudo cargar el directorio
             </h3>
 
@@ -300,7 +292,7 @@ export default function ProfesionalesPage() {
                   <div className="flex flex-col items-center p-6 text-center">
 
                     {professional.avatar_url ? (
-                      <img
+                      <Image width={96} height={96} unoptimized referrerPolicy="no-referrer"
                         src={professional.avatar_url}
                         alt={`Fotografía de ${professional.full_name || professional.username}`}
                         className="h-24 w-24 rounded-full border-2 border-[var(--border)] object-cover"
@@ -335,7 +327,7 @@ export default function ProfesionalesPage() {
                             key={category}
                             className="rounded-full bg-[var(--secondary)]/10 px-3 py-1 text-xs font-medium text-[var(--secondary)]"
                           >
-                            {categoryLabels[category]}
+                            {categoryLabel(category)}
                           </span>
                         ))}
                       </div>

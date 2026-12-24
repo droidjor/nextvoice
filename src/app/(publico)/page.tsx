@@ -1,11 +1,12 @@
 import Link from "next/link";
+import Brand from "@/components/ui/Brand";
 
 const professionalAreas = [
   {
     number: "01",
     title: "Profesionales",
     description:
-      "Actores de doblaje, locutores y profesionales de la voz. Un espacio para mostrar tu talento y trayectoria.",
+      "Actores y actrices de doblaje, locutores, técnicos de sonido, traductores y ajustadores.",
   },
   {
     number: "02",
@@ -30,72 +31,20 @@ const professionalAreas = [
 export default function Home() {
   return (
     <main className="min-h-screen">
-      {/* CABECERA */}
-      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <Link
-            href="/"
-            className="text-2xl font-bold tracking-tight text-[var(--primary)]"
-          >
-            NEXT<span className="text-[var(--secondary)]">VOICE</span>
-          </Link>
-
-          <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
-            <Link href="#inicio" className="hover:text-[var(--secondary)]">
-              Inicio
-            </Link>
-            <Link href="/comunidad" className="hover:text-[var(--secondary)]">
-              Comunidad
-            </Link>
-            <Link href="/archivo" className="hover:text-[var(--secondary)]">
-              Archivo
-            </Link>
-          </nav>
-
-          <Link
-            href="/login"
-            className="rounded-lg bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-          >
-            Entrar
-          </Link>
+      <header className="nv-top">
+        <div className="nv-wrap">
+          <Brand />
+          <Link className="nv-enter" href="/login">Entrar</Link>
         </div>
       </header>
-
-      {/* PRESENTACIÓN PRINCIPAL */}
-      <section
-        id="inicio"
-        className="bg-[var(--primary)] px-6 py-28 text-white md:py-36"
-      >
-        <div className="mx-auto max-w-7xl">
-          <div className="max-w-3xl">
-            <p className="mb-6 text-sm font-semibold uppercase tracking-[0.25em] text-blue-300">
-              El mundo de la voz, conectado
-            </p>
-
-            <h1 className="text-5xl font-bold leading-tight tracking-tight md:text-7xl">
-              El talento de la voz tiene su lugar.
-            </h1>
-
-            <p className="mt-8 max-w-2xl text-lg leading-8 text-slate-300">
-              Una plataforma que conecta actores, locutores, directores,
-              estudios y personas apasionadas por el mundo de la voz.
-            </p>
-
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Link
-                href="/registro"
-                className="rounded-lg bg-[var(--secondary)] px-7 py-4 font-semibold text-white transition hover:opacity-90"
-              >
-                Crear cuenta
-              </Link>
-
-              <Link
-                href="/archivo"
-                className="rounded-lg border border-slate-500 px-7 py-4 font-semibold text-white transition hover:bg-white/10"
-              >
-                Consultar el Archivo
-              </Link>
-            </div>
+      <section className="nv-wrap nv-cover nv-home">
+        <div className="nv-copy">
+          <span className="nv-eyebrow">NextVoice · The Voice Network</span>
+          <h1>El mundo de la voz, conectado.</h1>
+          <p>Descubre quién está detrás de cada personaje y conoce a quienes hacen posible el doblaje.</p>
+          <div className="nv-actions">
+            <Link href="/registro" className="nv-action">Crear cuenta</Link>
+            <Link href="/archivo" className="nv-outline">Consultar el Archivo</Link>
           </div>
         </div>
       </section>
@@ -103,7 +52,7 @@ export default function Home() {
       {/* ÁREAS DE LA PLATAFORMA */}
       <section
         id="profesionales"
-        className="mx-auto max-w-7xl px-6 py-24"
+        className="mx-auto nv-wrap py-12"
       >
         <div className="mb-14 max-w-2xl">
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[var(--secondary)]">
@@ -143,10 +92,10 @@ export default function Home() {
       </section>
 
       {/* PIE DE PÁGINA */}
-      <footer className="bg-[var(--primary)] px-6 py-10 text-white">
+      <footer className="bg-[var(--surface)] px-6 py-10 text-white">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <p className="text-lg font-bold">
-            NEXT<span className="text-blue-300">VOICE</span>
+            NEXT<span className="text-[var(--secondary)]">VOICE</span>
           </p>
 
           <p className="text-sm text-slate-400">

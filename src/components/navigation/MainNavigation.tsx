@@ -1,0 +1,20 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import Icon from "@/components/ui/Icon";
+import { navigationItems, isNavigationItemActive } from "./navigation.config";
+
+export default function MainNavigation() {
+  const pathname = usePathname();
+  return (
+    <nav className="nv-nav" aria-label="Navegación principal">
+      {navigationItems.map(({ label, href, icon }) => (
+        <Link key={href} href={href}
+          aria-current={isNavigationItemActive(pathname, href) ? "page" : undefined}>
+          <Icon name={icon} />{label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

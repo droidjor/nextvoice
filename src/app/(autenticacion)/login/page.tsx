@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Brand from "@/components/ui/Brand";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -51,11 +52,9 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--background)] px-5 py-12">
 
-      <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 shadow-sm">
+      <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-8 shadow-sm">
 
-        <Link href="/" className="text-2xl font-bold text-[var(--primary)]">
-          NEXT<span className="text-[var(--secondary)]">VOICE</span>
-        </Link>
+        <Brand />
 
         <h1 className="mt-8 text-3xl font-bold">
           Bienvenido de nuevo
@@ -110,7 +109,7 @@ export default function LoginPage() {
           {message && (
             <p
               role="alert"
-              className="rounded-lg bg-red-100 p-4 text-sm text-red-800"
+              className="rounded-lg bg-red-950 p-4 text-sm text-red-200"
             >
               {message}
             </p>

@@ -55,7 +55,7 @@ export default function CommunityNavigation() {
               href={href}
               aria-current={pathname === href ? "page" : undefined}
               className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm ${
-                pathname === href ? "bg-[var(--secondary)] text-white" : "bg-[var(--surface)]"
+                pathname === href ? "bg-[var(--primary)] text-white" : "bg-[var(--surface)]"
               }`}
             >
               {label}
