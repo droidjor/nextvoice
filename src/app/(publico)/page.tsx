@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 const professionalAreas = [
@@ -16,9 +15,9 @@ const professionalAreas = [
   },
   {
     number: "03",
-    title: "Estudios",
+    title: "Organizaciones",
     description:
-      "Gestiona tu presencia profesional y conecta con las personas que forman parte de tus proyectos.",
+      "Estudios, escuelas y sindicatos del mundo de la voz.",
   },
   {
     number: "04",
@@ -45,19 +44,19 @@ export default function Home() {
             <Link href="#inicio" className="hover:text-[var(--secondary)]">
               Inicio
             </Link>
-            <Link href="#explorar" className="hover:text-[var(--secondary)]">
-              Explorar
+            <Link href="/comunidad" className="hover:text-[var(--secondary)]">
+              Comunidad
             </Link>
-            <Link href="#ofertas" className="hover:text-[var(--secondary)]">
-              Ofertas
+            <Link href="/archivo" className="hover:text-[var(--secondary)]">
+              Archivo
             </Link>
           </nav>
 
           <Link
-            href="#profesionales"
+            href="/login"
             className="rounded-lg bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
           >
-            Descubrir NextVoice
+            Entrar
           </Link>
         </div>
       </header>
@@ -84,17 +83,17 @@ export default function Home() {
 
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
-                href="#explorar"
+                href="/registro"
                 className="rounded-lg bg-[var(--secondary)] px-7 py-4 font-semibold text-white transition hover:opacity-90"
               >
-                Explorar NextVoice
+                Crear cuenta
               </Link>
 
               <Link
-                href="#profesionales"
+                href="/archivo"
                 className="rounded-lg border border-slate-500 px-7 py-4 font-semibold text-white transition hover:bg-white/10"
               >
-                Conocer la plataforma
+                Consultar el Archivo
               </Link>
             </div>
           </div>
@@ -140,36 +139,6 @@ export default function Home() {
               </p>
             </article>
           ))}
-        </div>
-      </section>
-
-      {/* OPORTUNIDADES */}
-      <section
-        id="ofertas"
-        className="border-y border-[var(--border)] bg-[var(--surface)] px-6 py-24"
-      >
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 md:flex-row md:items-center">
-          <div className="max-w-2xl">
-            <p className="mb-3 text-sm font-bold uppercase tracking-widest text-[var(--secondary)]">
-              Nuevas oportunidades
-            </p>
-
-            <h2 className="text-3xl font-bold md:text-4xl">
-              Tu próximo proyecto puede empezar aquí.
-            </h2>
-
-            <p className="mt-5 leading-7 text-[var(--muted)]">
-              Un espacio para descubrir proyectos profesionales y conectar
-              con las personas que buscan nuevas voces.
-            </p>
-          </div>
-
-          <Link
-            href="#inicio"
-            className="inline-flex w-fit rounded-lg bg-[var(--primary)] px-7 py-4 font-semibold text-white transition hover:opacity-90"
-          >
-            Conocer NextVoice
-          </Link>
         </div>
       </section>
 

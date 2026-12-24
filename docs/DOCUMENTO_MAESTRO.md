@@ -6,21 +6,25 @@
 
 Este documento describe la arquitectura. [Producto](PRODUCTO.md) recoge las decisiones sobre Comunidad, Archivo, Mi perfil, planes y experiencia móvil. Los documentos de [histórico](historico/) describen fases anteriores. El código y las migraciones versionadas deben contrastarse con el entorno en uso.
 
-**Primer cambio.** Se reorganizan las rutas existentes por acceso y se mantiene el contenido de cada página. Se conserva el layout raíz. La navegación antigua sigue activa hasta completar su sustitución. El rediseño, el Archivo y los vídeos compartidos siguen pendientes.
+**Segundo cambio.** La navegación principal contiene Comunidad, Archivo y Mi perfil. La barra lateral y la barra móvil comparten configuración. PlatformShell solo organiza la presentación. El layout privado sigue validando la sesión. Ofertas se ha retirado junto con sus datos de ejemplo.
 
-**Siguiente cambio.** Definir el acceso a cada consulta, contrastar el esquema de Supabase y preparar la navegación de tres pestañas. Probar primero en móvil. Posponer la implementación del reto hasta tener la estructura y los permisos resueltos.
+**Siguiente cambio.** Contrastar las categorías, las consultas y los permisos con Supabase antes de abrir el directorio a visitantes. La búsqueda local ya excluye la ubicación oculta, pero la consulta aún solicita ese campo. La privacidad debe garantizarse también en el origen. Conservar la categoría antigua de organización hasta definir la migración de los registros existentes.
 
-## Acceso después de reorganizar las carpetas
+## Rutas actuales
 
-Los grupos entre paréntesis organizan el código. Las URL permanecen iguales. La comprobación de sesión sigue en el layout de `(privado)`. Cada operación sobre datos necesita autorización propia.
-
-| Grupo en src/app | Rutas actuales | Comportamiento |
+| Grupo | URL | Estado |
 |---|---|---|
-| (publico) | / | Presentación |
-| (autenticacion) | /login, /registro | Acceso y alta |
-| (privado) | /inicio, /perfil | Inicio redirige a /explorar. Perfil propio con sesión |
-| (privado) | /explorar y subrutas de comunidad, estudios y profesionales | Requieren sesión durante la transición |
-| (privado) | /ofertas, /ofertas/[id] | Demostración antigua pendiente de retirar |
+| Público | / | Portada con acceso al registro, inicio de sesión y Archivo |
+| Público | /archivo | Presentación del catálogo, sin datos ni buscador todavía |
+| Autenticación | /login, /registro | Inicio de sesión y alta |
+| Privado | /comunidad | Tablón con cuatro modalidades de participación en preparación |
+| Privado | /comunidad/usuarios | Buscador de profesionales existente |
+| Privado | /comunidad/usuarios/aficionados | Página informativa sin datos personales |
+| Privado | /comunidad/organizaciones | Estudios, con subrutas /escuelas y /sindicatos en preparación |
+| Privado | /perfil | Perfil propio |
+| Privado | /inicio | Redirección a /comunidad |
+
+Las URL anteriores de Explorar redirigen temporalmente a las nuevas secciones. Las páginas de Ofertas han dejado de existir.
 
 El proxy mantiene la sesión. Los clientes de Supabase están en `src/lib/supabase`. Conservar la separación de cliente y servidor. Mantener `src/app/layout.tsx` y `globals.css` en la raíz.
 
@@ -35,7 +39,7 @@ El proxy mantiene la sesión. Los clientes de Supabase están en `src/lib/supaba
 | Mi perfil | /perfil, /perfil/editar, /perfil/multimedia, /perfil/trayectoria, /perfil/insignias | Propietario |
 | Herramientas | /mensajes, /mensajes/[id], /guardados, /notificaciones, /configuracion, /premium | Cuenta autenticada y permisos por recurso |
 
-Cuando se implemente Comunidad, adaptar el destino tras el login y los enlaces antiguos. Retirar Ofertas de rutas, navegación, portada y datos de prueba en el mismo cambio. Verificar los enlaces entrantes antes de retirar rutas. Evitar duplicar una URL entre grupos.
+Evitar duplicar una URL entre grupos.
 
 ## Organización del código
 
@@ -50,12 +54,13 @@ Cuando se implemente Comunidad, adaptar el destino tras el login y los enlaces a
 
 La migración 002 usa is_public y tablas especializadas. La interfaz utiliza profile_visibility, show_location, allow_messages y profile_categories. Aún se desconoce el esquema desplegado. Revisar metadatos de tablas, permisos, vistas, funciones y políticas RLS sin exportar filas de usuarios. Conservar el perfil existente y location. Evitar repetir migraciones. Las ramas de Git pueden compartir base de datos.
 
-La búsqueda actual solicita location y filtra por ella incluso si se oculta en pantalla. Corregir el origen de datos antes de abrir el directorio. Probar con dos cuentas ficticias y con visitante anónimo. Comprobar que la ubicación oculta queda fuera tanto de la respuesta como de los resultados de búsqueda.
+La búsqueda actual solicita location incluso si se oculta en pantalla. Corregir el origen de datos antes de abrir el directorio. Probar con dos cuentas ficticias y con visitante anónimo. Comprobar que la ubicación oculta queda fuera tanto de la respuesta como de los resultados de búsqueda.
 
 ## Verificación de este cambio
 
 1. Confirmar la rama y revisar los cambios con git status y git diff --stat.
 2. Detener el servidor de desarrollo si está activo. Ejecutar npm run lint y npm run build con las variables locales de Supabase configuradas.
-3. Abrir /, /registro y /login sin sesión. Confirmar que /perfil redirige a /login.
-4. Iniciar sesión con la cuenta existente. Comprobar /inicio, /explorar y /perfil sin editar datos.
-5. Revisar el resultado antes de confirmar cambios en develop. Mantener credenciales y archivos de entorno fuera del repositorio.
+3. En una ventana privada abrir /archivo. Debe cargar sin autenticación. /perfil y /comunidad deben redirigir a /login.
+4. Iniciar sesión y comprobar el acceso al tablón, a ambos grupos de usuarios, a las tres organizaciones y al perfil sin editar datos.
+5. Verificar /explorar/profesionales y /explorar/estudios. Deben abrir los directorios correspondientes. /ofertas debe devolver 404.
+6. Comprobar la navegación inferior en móvil y la lateral en escritorio. Revisar los cambios antes de confirmar en develop.

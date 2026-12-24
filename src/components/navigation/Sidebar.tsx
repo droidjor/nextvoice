@@ -16,7 +16,7 @@ export default function Sidebar() {
 
       <div className="mb-12 px-3">
         <Link
-          href="/explorar"
+          href="/comunidad"
           className="text-2xl font-bold tracking-tight text-[var(--foreground)]"
         >
           NEXT<span className="text-[var(--secondary)]">VOICE</span>

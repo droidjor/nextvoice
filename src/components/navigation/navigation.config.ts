@@ -1,13 +1,13 @@
 export const navigationItems = [
   {
-    label: "Explorar",
-    href: "/explorar",
-    icon: "⌕",
+    label: "Comunidad",
+    href: "/comunidad",
+    icon: "◎",
   },
   {
-    label: "Ofertas",
-    href: "/ofertas",
-    icon: "▤",
+    label: "Archivo",
+    href: "/archivo",
+    icon: "⌕",
   },
   {
     label: "Mi perfil",

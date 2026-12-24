@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -32,7 +31,7 @@ export default function LoginPage() {
         throw error;
       }
 
-      router.replace("/inicio");
+      router.replace("/comunidad");
       router.refresh();
 
     } catch (error) {

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -132,7 +131,7 @@ export default function ProfesionalesPage() {
         professional.full_name,
         professional.username,
         professional.bio,
-        professional.location,
+        professional.show_location ? professional.location : null,
       ]
         .filter(Boolean)
         .join(" ")
@@ -152,11 +151,11 @@ export default function ProfesionalesPage() {
 
       <header className="space-y-3">
         <p className="text-xs font-bold uppercase tracking-widest text-[var(--secondary)]">
-          EXPLORAR PROFESIONALES
+          COMUNIDAD · USUARIOS
         </p>
 
         <h1 className="text-3xl font-bold text-[var(--foreground)] md:text-4xl">
-          Personas que dan voz al mundo.
+          Profesionales
         </h1>
 
         <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted)] md:text-base">
@@ -176,7 +175,7 @@ export default function ProfesionalesPage() {
           </h2>
 
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Busca por nombre, usuario o especialidad.
+            Busca por nombre o usuario y filtra por especialidad.
           </p>
         </div>
 
@@ -189,6 +188,7 @@ export default function ProfesionalesPage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Buscar profesionales"
             placeholder="Buscar profesionales..."
             className="w-full rounded-xl border border-[var(--border)] bg-transparent py-3 pl-11 pr-4 outline-none transition focus:border-[var(--secondary)]"
           />
