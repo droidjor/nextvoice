@@ -20,5 +20,6 @@ export function isNavigationItemActive(
   pathname: string,
   href: string
 ) {
+  if (href === "/comunidad" && pathname.startsWith("/profesionales/")) return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

@@ -65,3 +65,13 @@ Primer ensayo en móvil con Grafito y Cielo. Reutilizar variables CSS, revisar l
 Los marcos del avatar sí podrían ser visibles para los demás, a elección del titular. Probar una colección inspirada en cartas digitales. Por ejemplo, el reto «Fundub de villano» desbloquea un contorno, otros retos de la serie añaden un grabado y el último completa un reflejo sutil. Ofrecer vista previa, opción de quitarlo y versión estática. Evitar brillos continuos en el directorio.
 
 Valorar dos vías de colección, participación gratuita en Comunidad y diseños o progresión estética por antigüedad Premium. Decidir qué se conserva al cancelar antes de ofrecerlo. Mantener separadas experiencia laboral, verificación, suscripción y logros. Ningún cosmético concede prioridad en búsquedas profesionales.
+
+## Idea para la reunión · Directos en Comunidad
+
+Propuesta pendiente de validación. Integrar los directos en los eventos del tablón y mantener las tres pestañas principales. La emisión es opcional, con acceso desde la ficha del evento. Dejar para más adelante la decisión sobre Premium.
+
+**Piloto propuesto.** «Una frase, tres villanos». Un director y un actor interpretan una frase original de tres maneras. La comunidad elige la intención de la última toma y después participa en el reto semanal con su propia versión. Probar primero 30 minutos con 50 asistentes, un moderador y preguntas seleccionadas. Ofrecer también encuentros de voz sin cámara si hay interés.
+
+**Alcance inicial.** Solo organizadores invitados. Usar un servicio externo de emisión con enlace desde el tablón. NextVoice gestiona convocatoria, participantes, reto e insignias. Acordar quién puede acceder, límites de duración y gasto, moderación y permisos de los participantes sobre el material. Sin grabación por defecto. Posponer el doblaje simultáneo desde ubicaciones distintas hasta probar latencia y sincronización.
+
+**Cómo decidir si merece la pena.** Medir asistencia, minutos vistos, participación posterior en el reto, coste por asistente y tiempo de moderación. Si hay demanda recurrente, evaluar un reproductor integrado y emisiones de escuelas y estudios. Presupuestar distribución según espectadores por minutos medios, almacenamiento de grabaciones y repeticiones. Revisar tarifas antes de contratar.

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { directoryColumns, profilePath, type Professional } from "@/features/profiles/directory";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -7,22 +9,12 @@ import { createClient } from "@/lib/supabase/client";
 import { professionalCategories, categoryLabel, type Category } from "@/features/profiles/categories";
 
 import { CareerFilters, ExperienceBadge } from "@/features/profiles/CareerFields";
-import { fieldsFor, matchesCareer, type DirectoryCareer, type Filters } from "@/features/profiles/career";
+import { fieldsFor, matchesCareer, type Filters } from "@/features/profiles/career";
 
 const categories = [
   { id: "all", label: "Todos" },
   ...professionalCategories.map(({ id, filter }) => ({ id, label: filter })),
 ];
-
-type Professional = DirectoryCareer & {
-  id: string;
-  username: string | null;
-  full_name: string | null;
-  avatar_url: string | null;
-  bio: string | null;
-  location: string | null;
-  categories: Category[];
-};
 
 export default function ProfesionalesPage() {
   const [professionals, setProfessionals] = useState<Professional[]>([]);
@@ -50,7 +42,7 @@ export default function ProfesionalesPage() {
 
         const { data, error: profilesError } = await supabase
           .from("nv_professional_directory")
-          .select("id, username, full_name, avatar_url, bio, location, categories, experience, availability, languages, voice_sex, voice_tones, voice_ages, accents, source_languages, target_languages, sound_skills")
+          .select(directoryColumns)
           .order("full_name", { ascending: true });
 
         if (profilesError) throw profilesError;
@@ -238,6 +230,7 @@ export default function ProfesionalesPage() {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
             {filteredProfessionals.map((professional) => {
+              const href = profilePath(professional.username);
               const personCategories = professional.categories;
               const initials = (
                 professional.full_name ||
@@ -322,10 +315,13 @@ export default function ProfesionalesPage() {
 
                   </div>
 
-                  <div className="border-t border-[var(--border)] px-6 py-3 text-center">
-                    <span className="text-xs font-semibold text-[var(--secondary)]">
-                      NEXTVOICE
-                    </span>
+                  <div className="border-t border-[var(--border)] px-6 py-1 text-center">
+                    {href ? (
+                      <Link href={href} prefetch={false} className="nv-open-profile"
+                        aria-label={`Ver perfil de ${professional.full_name || professional.username}`}>
+                        Ver perfil <span aria-hidden="true">→</span>
+                      </Link>
+                    ) : <span className="text-sm text-[var(--muted)]">Sin nombre de usuario</span>}
                   </div>
 
                 </article>

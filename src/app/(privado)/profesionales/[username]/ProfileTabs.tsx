@@ -1,0 +1,144 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Icon from "@/components/ui/Icon";
+
+type Clip = { url: string; name: string };
+type Kind = "audio" | "video";
+type Props = { owner: boolean; intro: string; tags: string[]; children: ReactNode };
+
+function Player({ kind, clip }: { kind: Kind; clip: Clip }) {
+  const [failed, setFailed] = useState(false);
+  const props = { controls: true, src: clip.url, onError: () => setFailed(true), "aria-label": clip.name };
+  return (
+    <div className="nv-sample">
+      <strong>{clip.name}</strong>
+      {failed ? <p role="alert">Este navegador no puede reproducir el archivo. Prueba otro formato.</p>
+        : kind === "audio" ? <audio {...props} preload="metadata" />
+        : <video {...props} playsInline preload="metadata" />}
+    </div>
+  );
+}
+
+export default function ProfileTabs({ owner, intro, tags, children }: Props) {
+  const [tab, select] = useState("Perfil");
+  const [clips, setClips] = useState<Partial<Record<Kind, Clip>>>({});
+  const [title, setTitle] = useState("");
+  const [role, setRole] = useState("");
+  const [year, setYear] = useState("");
+  const urls = useRef(new Set<string>());
+  useEffect(() => {
+    const active = urls.current;
+    return () => { active.forEach(url => URL.revokeObjectURL(url)); active.clear(); };
+  }, []);
+
+  function replace(kind: Kind, file?: File) {
+    const prior = clips[kind];
+    if (prior) {
+      URL.revokeObjectURL(prior.url);
+      urls.current.delete(prior.url);
+    }
+    const clip = file ? { url: URL.createObjectURL(file), name: file.name } : undefined;
+    if (clip) urls.current.add(clip.url);
+    setClips(current => ({ ...current, [kind]: clip }));
+  }
+
+  const tabs = owner ? ["Perfil", "Demos", "Vídeos", "Trayectoria"] : ["Perfil", "Ficha"];
+  const kind = tab === "Demos" ? "audio" : "video";
+  const media = clips[kind];
+  const featured = title.trim();
+  const subtitle = [role.trim(), year.trim()].filter(Boolean).join(" · ");
+  const hasPreview = owner && (clips.audio || clips.video || featured);
+
+  return (
+    <section className="nv-sections" aria-label="Contenido del perfil">
+      <div className="nv-switches" role="group" aria-label="Secciones">
+        {tabs.map(item => (
+          <button type="button" key={item} aria-pressed={tab === item}
+            onClick={() => select(item)}>{item}</button>
+        ))}
+        {owner && <button className="nv-file-toggle" type="button" aria-pressed={tab === "Ficha"}
+          onClick={() => select(tab === "Ficha" ? "Perfil" : "Ficha")}>
+          <Icon name="person" />Ficha
+        </button>}
+      </div>
+
+      {tab === "Ficha" && children}
+      {owner && tab !== "Ficha" && (
+        <p className="nv-local-note">
+          {hasPreview || tab !== "Perfil"
+            ? "Ensayo privado · Solo en esta página. Nada se publica. Al recargar se pierde el ensayo."
+            : "Solo tú puedes probar demos, vídeos y trabajos aquí. Los visitantes ven Perfil y Ficha."}
+        </p>
+      )}
+
+      {tab === "Perfil" && (
+        <>
+          {hasPreview && (
+            <div className="nv-preview-grid">
+              {clips.audio && <section className="nv-sheet">
+                <h2><Icon name="sound" />Demo principal</h2>
+                <Player kind="audio" clip={clips.audio} />
+              </section>}
+              {(clips.video || featured) && <section className="nv-sheet">
+                <h2><Icon name="cup" />Destacados</h2>
+                {featured && <div className="nv-credit"><strong>{featured}</strong>{subtitle && <span>{subtitle}</span>}</div>}
+                {clips.video && <Player kind="video" clip={clips.video} />}
+              </section>}
+            </div>
+          )}
+          <section className="nv-summary">
+            <div>
+              {tags.length > 0 && <ul>{[...new Set(tags)].map(tag => <li key={tag}>{tag}</li>)}</ul>}
+              {intro && <p>{intro}</p>}
+              {!tags.length && !intro && <p>Este perfil aún no tiene presentación.</p>}
+            </div>
+            <button type="button" className="nv-open-profile" onClick={() => select("Ficha")}>
+              Ver ficha completa <Icon name="arrow" />
+            </button>
+          </section>
+        </>
+      )}
+
+      {owner && (tab === "Demos" || tab === "Vídeos") && (
+        <section key={kind} className="nv-sheet nv-try">
+          <h2><Icon name={kind === "audio" ? "sound" : "studio"} />
+            {kind === "audio" ? "Demo principal" : "Vídeo destacado"}</h2>
+          {media && <Player key={media.url} kind={kind} clip={media} />}
+          <div className="nv-actions">
+            <label className="nv-action">
+              {media ? "Cambiar archivo" : kind === "audio" ? "Elegir audio" : "Elegir vídeo"}
+              <input type="file" accept={kind + "/*"} onChange={event => {
+                const file = event.target.files?.[0];
+                if (file) replace(kind, file);
+                event.target.value = "";
+              }} />
+            </label>
+            {media && <>
+              <button type="button" onClick={() => select("Perfil")}>Ver en portada</button>
+              <button type="button" onClick={() => replace(kind)}>Quitar</button>
+            </>}
+          </div>
+        </section>
+      )}
+
+      {owner && tab === "Trayectoria" && (
+        <section className="nv-sheet nv-try">
+          <h2><Icon name="cup" />Trabajo destacado</h2>
+          <div className="nv-fields">
+            <label>Obra<input maxLength={100} value={title} onChange={e => setTitle(e.target.value)} /></label>
+            <label>Personaje o función<input maxLength={90} value={role} onChange={e => setRole(e.target.value)} /></label>
+            <label>Año<input inputMode="numeric" maxLength={4} value={year}
+              onChange={e => setYear(e.target.value.replace(/\D/g, "").slice(0, 4))} /></label>
+          </div>
+          <div className="nv-actions">
+            {featured && <button type="button" className="nv-action" onClick={() => select("Perfil")}>Ver en portada</button>}
+            {(title || role || year) && <button type="button" onClick={() => {
+              setTitle(""); setRole(""); setYear("");
+            }}>Quitar trabajo</button>}
+          </div>
+        </section>
+      )}
+    </section>
+  );
+}
