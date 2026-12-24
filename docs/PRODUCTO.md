@@ -48,3 +48,20 @@ Precios sin cerrar. Para particulares se barajan 5 € o 7–10 €. Para estudi
 Fichas documentales independientes de las cuentas. Búsqueda por profesional, obra, personaje y actor original. Biografía breve y original, créditos contrastados, fuente y opción de corrección. La ficha histórica sigue accesible aunque la persona no se registre o deje Premium. Verificar identidad antes de vincular una cuenta. Un crédito puede existir sin vídeo ni audio. La sincronización Premium incorpora datos del crédito, nunca obtiene material audiovisual de terceros.
 
 Usar datos ficticios en el prototipo. Para el catálogo real, contrastar fuentes, derechos de reutilización y tratamiento de datos personales. No se ha confirmado permiso para importar el catálogo de eldoblaje.com.
+
+## Ideas pendientes · Apariencia y colecciones
+
+Mantener el logo original y la identidad violeta por defecto. El tema es una preferencia personal. Si alguien elige Cielo, verá toda la interfaz en cian sin cambiar lo que ven quienes visitan su perfil.
+
+| Tema propuesto | Fondo | Acento |
+| --- | --- | --- |
+| NextVoice | Violeta oscuro | Lavanda |
+| Grafito | Gris carbón | Plata |
+| Cielo | Azul noche | Cian cielo |
+| Ámbar | Chocolate oscuro | Cobre y miel, de inspiración otoñal |
+
+Primer ensayo en móvil con Grafito y Cielo. Reutilizar variables CSS, revisar los morados fijos de botones y portadas, comprobar contraste, foco y legibilidad en cada pantalla. Guardar la elección localmente y valorar sincronizarla después. Mantener opciones básicas y accesibles gratuitas. Estudiar colecciones especiales para Premium.
+
+Los marcos del avatar sí podrían ser visibles para los demás, a elección del titular. Probar una colección inspirada en cartas digitales. Por ejemplo, el reto «Fundub de villano» desbloquea un contorno, otros retos de la serie añaden un grabado y el último completa un reflejo sutil. Ofrecer vista previa, opción de quitarlo y versión estática. Evitar brillos continuos en el directorio.
+
+Valorar dos vías de colección, participación gratuita en Comunidad y diseños o progresión estética por antigüedad Premium. Decidir qué se conserva al cancelar antes de ofrecerlo. Mantener separadas experiencia laboral, verificación, suscripción y logros. Ningún cosmético concede prioridad en búsquedas profesionales.

@@ -84,3 +84,23 @@ Pruebas pendientes con cuentas ficticias independientes y sesiones separadas
 2. Publicar el profesional de prueba con ubicación oculta y dos especialidades. Desde la otra cuenta, comprobar filtros, nivel y ausencia del año y la ubicación en la respuesta del directorio. Confirmar que no se puede leer o modificar la fila ajena en profiles.
 3. Volver a privado y recargar la otra sesión. Comprobar que desaparece el perfil y que sin sesión no se obtiene el directorio.
 4. En móvil comprobar nombres largos, año vacío, tema claro y oscuro, y cambio de filtros entre profesiones. El filtrado opera sobre las filas descargadas. Preparar paginación en servidor antes de crecer.
+
+## Fase 06 — Privacidad entre usuarios
+
+Estado: pruebas previstas superadas.
+
+- Migración 006 aplicada.
+- Registro profesional y aficionado comprobado.
+- Confirmación de correo comprobada.
+- Persistencia de perfiles comprobada.
+- Directorio y filtros comprobados.
+- Lectura con perfil público: 8/8.
+- Lectura con perfil privado: 8/8.
+- Escritura entre cuentas comprobada mediante ensayo reversible.
+- Cuenta original preservada.
+
+Usuarios ficticios de prueba:
+- nv06voz (profesional).
+- fv06voz (aficionado).
+
+Próxima fase: perfiles profesionales visitables.
