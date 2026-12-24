@@ -1,206 +1,61 @@
-# NEXTVOICE — DOCUMENTO MAESTRO
+# NextVoice · Documento maestro
 
-## 1. Visión del proyecto
+24 de diciembre de 2026 · Rama de trabajo `develop` · Base revisada `9e0159b`
 
-NextVoice es una plataforma orientada a conectar el mundo profesional
-y comunitario de la voz.
+## Cómo retomar el trabajo
 
-Su objetivo es reunir en un mismo entorno a actores y actrices de voz,
-locutores, directores, estudios, productoras, empresas y personas
-interesadas en el sector.
+Este documento describe la arquitectura. [Producto](PRODUCTO.md) recoge las decisiones sobre Comunidad, Archivo, Mi perfil, planes y experiencia móvil. Los documentos de [histórico](historico/) describen fases anteriores. El código y las migraciones versionadas deben contrastarse con el entorno en uso.
 
-La plataforma pretende facilitar el descubrimiento, la conexión
-profesional, la colaboración y el desarrollo de oportunidades.
+**Primer cambio.** Se reorganizan las rutas existentes por acceso y se mantiene el contenido de cada página. Se conserva el layout raíz. La navegación antigua sigue activa hasta completar su sustitución. El rediseño, el Archivo y los vídeos compartidos siguen pendientes.
 
-## 2. Filosofía
+**Siguiente cambio.** Definir el acceso a cada consulta, contrastar el esquema de Supabase y preparar la navegación de tres pestañas. Probar primero en móvil. Posponer la implementación del reto hasta tener la estructura y los permisos resueltos.
 
-NextVoice debe ser:
+## Acceso después de reorganizar las carpetas
 
-- Profesional, pero accesible.
-- Visualmente limpia y coherente.
-- Fácil de utilizar desde ordenador y móvil.
-- Organizada por funcionalidades claramente diferenciadas.
-- Escalable, sin anticipar complejidad técnica innecesaria.
-- Transparente en las oportunidades profesionales.
+Los grupos entre paréntesis organizan el código. Las URL permanecen iguales. La comprobación de sesión sigue en el layout de `(privado)`. Cada operación sobre datos necesita autorización propia.
 
-La experiencia debe evitar la saturación de información y priorizar
-la utilidad real de cada sección.
+| Grupo en src/app | Rutas actuales | Comportamiento |
+|---|---|---|
+| (publico) | / | Presentación |
+| (autenticacion) | /login, /registro | Acceso y alta |
+| (privado) | /inicio, /perfil | Inicio redirige a /explorar. Perfil propio con sesión |
+| (privado) | /explorar y subrutas de comunidad, estudios y profesionales | Requieren sesión durante la transición |
+| (privado) | /ofertas, /ofertas/[id] | Demostración antigua pendiente de retirar |
 
-## 3. Estructura funcional
+El proxy mantiene la sesión. Los clientes de Supabase están en `src/lib/supabase`. Conservar la separación de cliente y servidor. Mantener `src/app/layout.tsx` y `globals.css` en la raíz.
 
-### Inicio
-Punto de entrada y presentación de la actividad de la plataforma.
+## Mapa de destino
 
-### Explorar
-Espacio de descubrimiento del ecosistema de la voz.
+| Área | Rutas previstas | Acceso previsto |
+|---|---|---|
+| Comunidad | /comunidad, /comunidad/usuarios, /comunidad/organizaciones | Directorio de profesionales publicados y organizaciones abierto. Mantener privados a los aficionados. Decidir qué publicaciones del tablón son públicas |
+| Participación | /comunidad/eventos/[id], /comunidad/retos/[id], /comunidad/actividades/[id], /comunidad/encuentros/[id] | Lectura según visibilidad. Crear, apuntarse y reaccionar con sesión |
+| Archivo | /archivo y fichas de profesionales, obras y personajes por slug | Consulta pública independiente de la cuenta |
+| Compartir | /u/[username], /v/[id] | Solo perfiles y vídeos autorizados. Comprobar visibilidad también al servir el archivo |
+| Mi perfil | /perfil, /perfil/editar, /perfil/multimedia, /perfil/trayectoria, /perfil/insignias | Propietario |
+| Herramientas | /mensajes, /mensajes/[id], /guardados, /notificaciones, /configuracion, /premium | Cuenta autenticada y permisos por recurso |
 
-Incluye:
-- Profesionales.
-- Estudios.
-- Comunidad.
+Cuando se implemente Comunidad, adaptar el destino tras el login y los enlaces antiguos. Retirar Ofertas de rutas, navegación, portada y datos de prueba en el mismo cambio. Verificar los enlaces entrantes antes de retirar rutas. Evitar duplicar una URL entre grupos.
 
-### Ofertas
-Espacio reservado a convocatorias profesionales remuneradas.
+## Organización del código
 
-Podrán publicar oportunidades:
-- Estudios.
-- Productoras.
-- Directores.
-- Empresas.
+- Mantener `app` para rutas y layouts, `components/ui` para controles reutilizables y `components/navigation` para navegación común. Compartir la configuración entre móvil y escritorio.
+- Extraer en `features` cada módulo al migrarlo. Comenzar por compartir las categorías entre perfil y directorio. Mantener consultas, tipos, reglas y presentación separadas cuando tengan responsabilidades distintas.
+- Centralizar límites por plan y aplicarlos también en el servidor. Mantener las reglas independientes de la interfaz para reutilizarlas en una futura aplicación móvil.
+- Conservar TypeScript estricto y el alias `@/*` hacia `src/*`. Antes de escribir código, leer AGENTS.md y las guías de la versión instalada de Next.js.
+- Preparar traducciones empezando por español de España. Separar idioma de interfaz, ubicación e idiomas profesionales. Considerar es-419, pt-PT, pt-BR y en. Decidir la estrategia de URL antes de publicar fichas.
+- Diseñar primero para teléfonos, con barra inferior y tres destinos. Validar también en iPad y ordenador. Evaluar PWA y después React Native según uso real.
 
-Las entidades convocantes definirán las condiciones económicas,
-los requisitos y las características de cada proyecto.
+## Supabase antes de cambiar permisos
 
-No se utilizará este espacio para actividades informales,
-reuniones abiertas o propuestas comunitarias.
+La migración 002 usa is_public y tablas especializadas. La interfaz utiliza profile_visibility, show_location, allow_messages y profile_categories. Aún se desconoce el esquema desplegado. Revisar metadatos de tablas, permisos, vistas, funciones y políticas RLS sin exportar filas de usuarios. Conservar el perfil existente y location. Evitar repetir migraciones. Las ramas de Git pueden compartir base de datos.
 
-### Comunidad
-Espacio destinado a encuentros, actividades, propuestas,
-intercambio y participación de aficionados y profesionales.
+La búsqueda actual solicita location y filtra por ella incluso si se oculta en pantalla. Corregir el origen de datos antes de abrir el directorio. Probar con dos cuentas ficticias y con visitante anónimo. Comprobar que la ubicación oculta queda fuera tanto de la respuesta como de los resultados de búsqueda.
 
-La comunidad no debe confundirse con el mercado de trabajo.
+## Verificación de este cambio
 
-### Perfil
-Espacio destinado a la identidad y presentación de cada usuario.
-
-Su evolución deberá contemplar las necesidades de los distintos
-perfiles del sector.
-
-## 4. Identidad visual
-
-Sistema visual existente:
-
-- Fondo claro: #f4f6f9
-- Superficie: #ffffff
-- Texto principal: #172333
-- Texto secundario: #64748b
-- Azul principal: #101e35
-- Azul de interacción: #426b91
-- Bordes: #e2e8f0
-
-Existe una configuración de tema oscuro mediante variables CSS.
-
-Se priorizarán:
-- Jerarquía visual.
-- Espacios equilibrados.
-- Tarjetas limpias.
-- Tipografía legible.
-- Diseño adaptable.
-- Coherencia entre módulos.
-
-## 5. Arquitectura técnica actual
-
-Tecnologías:
-- Next.js 16.5.1
-- React 19.3.1
-- TypeScript
-- Tailwind CSS 4
-- App Router
-
-Estructura principal:
-
-src/
-  app/
-    (plataforma)/
-      inicio/
-      explorar/
-      ofertas/
-      perfil/
-    globals.css
-    layout.tsx
-  components/
-    navigation/
-    layout/
-    ui/
-  data/
-
-La aplicación utiliza rutas organizadas mediante App Router.
-
-Los datos de demostración se encuentran centralizados en src/data.
-
-## 6. Estado de infraestructura
-
-En la revisión realizada:
-
-- No se ha identificado una base de datos configurada.
-- No se ha identificado autenticación implementada.
-- No existe todavía un sistema real de publicación de convocatorias.
-- No existe todavía un sistema real de candidaturas.
-
-Estas funcionalidades forman parte de las siguientes fases.
-
-No deben presentarse como operativas hasta su implementación.
-
-## 7. Criterios de desarrollo
-
-1. Mantener los módulos independientes.
-2. Centralizar los datos compartidos.
-3. Reutilizar componentes cuando aporte claridad.
-4. Evitar duplicar información.
-5. Comprobar TypeScript y ESLint.
-6. Ejecutar build de producción antes de cerrar bloques.
-7. Utilizar Git para registrar avances.
-8. Documentar decisiones y funcionalidades pendientes.
-9. No introducir dependencias sin necesidad.
-10. Mantener la compatibilidad con escritorio y móvil.
-
-## 8. Hoja de ruta
-
-### Fase 1 — Estructura y experiencia visual
-- Navegación principal.
-- Inicio.
-- Explorar.
-- Comunidad.
-- Estudios.
-- Profesionales.
-- Ofertas.
-- Perfil.
-
-### Fase 2 — Consolidación funcional
-- Completar experiencia de los módulos.
-- Definir perfiles y permisos.
-- Revisar navegación y relaciones entre secciones.
-- Preparar arquitectura de publicación.
-
-### Fase 3 — Infraestructura
-- Seleccionar e implementar base de datos.
-- Autenticación.
-- Gestión de sesiones.
-- Perfiles de usuario.
-- Roles y permisos.
-- Persistencia de información.
-
-### Fase 4 — Funcionalidades profesionales
-- Publicación de convocatorias.
-- Gestión de convocatorias.
-- Presentación de candidaturas.
-- Gestión de candidaturas.
-- Notificaciones.
-- Control de estados.
-
-### Fase 5 — Comunidad y crecimiento
-- Participación.
-- Actividades.
-- Encuentros.
-- Interacciones.
-- Nuevas herramientas para el ecosistema.
-
-## 9. Control de versiones
-
-Repositorio: nextvoice.
-
-Rama principal: main.
-
-Último hito confirmado al iniciar la nueva sesión:
-c33aeb3 — feat: ampliar sistema de convocatorias profesionales
-
-Los nuevos avances deben quedar registrados mediante commits
-y sincronizados con origin/main.
-
-## 10. Principio fundamental
-
-NextVoice debe crecer con una arquitectura coherente y una
-experiencia sencilla.
-
-No se trata de añadir funcionalidades por añadirlas,
-sino de construir un espacio útil para el mundo de la voz.
+1. Confirmar la rama y revisar los cambios con git status y git diff --stat.
+2. Detener el servidor de desarrollo si está activo. Ejecutar npm run lint y npm run build con las variables locales de Supabase configuradas.
+3. Abrir /, /registro y /login sin sesión. Confirmar que /perfil redirige a /login.
+4. Iniciar sesión con la cuenta existente. Comprobar /inicio, /explorar y /perfil sin editar datos.
+5. Revisar el resultado antes de confirmar cambios en develop. Mantener credenciales y archivos de entorno fuera del repositorio.
