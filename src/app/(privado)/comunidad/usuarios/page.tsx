@@ -18,20 +18,11 @@ type Professional = {
   avatar_url: string | null;
   bio: string | null;
   location: string | null;
-  show_location: boolean;
-};
-
-type ProfileCategory = {
-  profile_id: string;
-  category: Category;
+  categories: Category[];
 };
 
 export default function ProfesionalesPage() {
   const [professionals, setProfessionals] = useState<Professional[]>([]);
-  const [profileCategories, setProfileCategories] = useState<
-    ProfileCategory[]
-  >([]);
-
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
 
@@ -53,43 +44,12 @@ export default function ProfesionalesPage() {
         }
 
         const { data, error: profilesError } = await supabase
-          .from("profiles")
-          .select(`
-            id,
-            username,
-            full_name,
-            avatar_url,
-            bio,
-            location,
-            show_location
-          `)
-          .eq("user_type", "professional")
-          .eq("profile_visibility", "public")
+          .from("nv_professional_directory")
+          .select("id, username, full_name, avatar_url, bio, location, categories")
           .order("full_name", { ascending: true });
 
         if (profilesError) throw profilesError;
-
-        const loadedProfiles = (data ?? []) as Professional[];
-
-        setProfessionals(loadedProfiles);
-
-        if (loadedProfiles.length > 0) {
-          const profileIds = loadedProfiles.map((profile) => profile.id);
-
-          const { data: categoryData, error: categoryError } =
-            await supabase
-              .from("profile_categories")
-              .select("profile_id, category")
-              .in("profile_id", profileIds);
-
-          if (categoryError) throw categoryError;
-
-          setProfileCategories(
-            (categoryData ?? []) as ProfileCategory[]
-          );
-        } else {
-          setProfileCategories([]);
-        }
+        setProfessionals((data ?? []) as Professional[]);
       } catch (err) {
         console.error("Error cargando profesionales:", err);
 
@@ -111,10 +71,7 @@ export default function ProfesionalesPage() {
     const normalizedSearch = normalize(search.trim());
 
     return professionals.filter((professional) => {
-      const professionalCategoriesForUser = profileCategories
-        .filter((item) => item.profile_id === professional.id)
-        .map((item) => item.category);
-
+      const professionalCategoriesForUser = professional.categories;
       const matchesCategory =
         selectedCategory === "all" ||
         professionalCategoriesForUser.includes(selectedCategory as Category);
@@ -124,7 +81,7 @@ export default function ProfesionalesPage() {
         professional.username,
         professional.bio,
         ...professionalCategoriesForUser.map(categoryLabel),
-        professional.show_location ? professional.location : null,
+        professional.location,
       ]
         .filter(Boolean)
         .join(" ");
@@ -134,7 +91,7 @@ export default function ProfesionalesPage() {
 
       return matchesCategory && matchesSearch;
     });
-  }, [professionals, profileCategories, search, selectedCategory]);
+  }, [professionals, search, selectedCategory]);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10">
@@ -270,10 +227,7 @@ export default function ProfesionalesPage() {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
             {filteredProfessionals.map((professional) => {
-              const personCategories = profileCategories
-                .filter((item) => item.profile_id === professional.id)
-                .map((item) => item.category);
-
+              const personCategories = professional.categories;
               const initials = (
                 professional.full_name ||
                 professional.username ||
@@ -314,7 +268,7 @@ export default function ProfesionalesPage() {
                       </p>
                     )}
 
-                    {professional.show_location && professional.location && (
+                    {professional.location && (
                       <p className="mt-2 text-xs text-[var(--muted)]">
                         📍 {professional.location}
                       </p>

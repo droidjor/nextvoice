@@ -8,11 +8,15 @@ Este documento describe la arquitectura. [Producto](PRODUCTO.md) recoge las deci
 
 **Navegación.** La navegación principal contiene Comunidad, Archivo y Mi perfil. El menú superior de escritorio pasa a la parte inferior en móvil. PlatformShell solo organiza la presentación. El layout privado sigue validando la sesión. Ofertas se ha retirado junto con sus datos de ejemplo.
 
-**Identidad visual y especialidades.** Tema violeta oscuro y logo original. La cabecera del perfil presenta los datos propios. El guion del reto es una vista previa sin subidas. Registro, edición y búsqueda usan src/features/profiles/categories.ts. Los identificadores propuestos son tecnico, traductor y ajustador. No hay migración en este parche.
+**Identidad visual y especialidades.** Tema violeta oscuro y logo original. La cabecera del perfil presenta los datos propios. El guion del reto es una vista previa sin subidas. Registro, edición y búsqueda usan src/features/profiles/categories.ts. La 003 confirma los identificadores tecnico, traductor y ajustador.
 
-**Siguiente cambio.** Ejecutar docs/COMPROBAR_CATEGORIAS.sql en el editor de Supabase. Es una consulta de metadatos. Verificar los identificadores, restricciones, políticas y el procesamiento de categories durante el registro con una cuenta de prueba antes del despliegue. El alta en Auth envía metadatos, lo cual por sí solo no garantiza que se creen las filas de profile_categories. Las actualizaciones del perfil y de las especialidades siguen siendo operaciones separadas.
+## Registro y privacidad · Paquete 04
 
- Contrastar las categorías, las consultas y los permisos con Supabase antes de abrir el directorio a visitantes. La búsqueda local ya excluye la ubicación oculta, pero la consulta aún solicita ese campo. La privacidad debe garantizarse también en el origen. Conservar la categoría antigua de organización hasta definir la migración de los registros existentes.
+- La base comprobada tiene profiles y profile_categories. No repetir 002. Aplicar 004 y comprobar el ensayo temporal antes de ejecutar 005. Registrar por separado qué migraciones se han ejecutado realmente en Supabase.
+- La 005 y este cambio de interfaz deben desplegarse juntos. El directorio con sesión solo consulta nv_professional_directory. La vista usa los privilegios de su propietario, limita los resultados a profesionales publicados y devuelve una ubicación nula cuando show_location es falso. No añadir columnas privadas a esa vista.
+- El acceso directo de las cuentas con sesión se limita a sus propias filas. El alta se reserva al trigger. Los aficionados solo pueden guardar un perfil privado. Las cuentas nuevas tienen la ubicación oculta por defecto. Los valores existentes se conservan.
+- El tipo de usuario se sigue eligiendo al registrarse. No acredita profesión ni otorga privilegios de administración. Revisar otras funciones y vistas accesibles antes de abrir el directorio a visitantes.
+- Comprobar con dos cuentas ficticias que un profesional público se encuentra por especialidad y que su ubicación oculta no llega en la respuesta. Verificar que pasar el perfil a privado lo retira del directorio y que el propietario mantiene el acceso a su ficha. Verificar también el registro real de un aficionado. No probar con el único perfil real.
 
 ## Rutas actuales
 
@@ -54,11 +58,10 @@ Evitar duplicar una URL entre grupos.
 - Preparar traducciones empezando por español de España. Separar idioma de interfaz, ubicación e idiomas profesionales. Considerar es-419, pt-PT, pt-BR y en. Decidir la estrategia de URL antes de publicar fichas.
 - Diseñar primero para teléfonos, con barra inferior y tres destinos. Validar también en iPad y ordenador. Evaluar PWA y después React Native según uso real.
 
-## Supabase antes de cambiar permisos
+## Historial del diagnóstico previo a la 004
 
-La migración 002 usa is_public y tablas especializadas. La interfaz utiliza profile_visibility, show_location, allow_messages y profile_categories. Aún se desconoce el esquema desplegado. Revisar metadatos de tablas, permisos, vistas, funciones y políticas RLS sin exportar filas de usuarios. Conservar el perfil existente y location. Evitar repetir migraciones. Las ramas de Git pueden compartir base de datos.
+La migración 002 usa is_public y tablas especializadas. La interfaz utiliza profile_visibility, show_location, allow_messages y profile_categories. El esquema desplegado difiere del archivo 002. Revisar metadatos de tablas, permisos, vistas, funciones y políticas RLS sin exportar filas de usuarios. Conservar el perfil existente y location. Evitar repetir migraciones. Las ramas de Git pueden compartir base de datos.
 
-La búsqueda actual solicita location incluso si se oculta en pantalla. Corregir el origen de datos antes de abrir el directorio. Probar con dos cuentas ficticias y con visitante anónimo. Comprobar que la ubicación oculta queda fuera tanto de la respuesta como de los resultados de búsqueda.
 
 ## Verificación de este cambio
 

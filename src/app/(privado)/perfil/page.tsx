@@ -151,7 +151,7 @@ export default function PerfilPage() {
           bio: profile.bio?.trim() || null,
           location: profile.location?.trim() || null,
           avatar_url: profile.avatar_url?.trim() || null,
-          profile_visibility: profile.profile_visibility,
+          profile_visibility: profile.user_type === "fan" ? "private" : profile.profile_visibility,
           show_location: profile.show_location,
           allow_messages: profile.allow_messages,
         })
@@ -436,29 +436,35 @@ export default function PerfilPage() {
             </p>
           </div>
 
-          <div>
-            <label className="mb-2 block text-sm font-medium">
-              Visibilidad del perfil
-            </label>
+          {profile.user_type === "professional" ? (
+            <div>
+              <label className="mb-2 block text-sm font-medium">
+                Visibilidad del perfil
+              </label>
 
-            <select
-              value={profile.profile_visibility}
-              onChange={(e) =>
-                updateField(
-                  "profile_visibility",
-                  e.target.value as Profile["profile_visibility"]
-                )
-              }
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3"
-            >
-              <option value="public">Público</option>
-              <option value="private">Privado</option>
-            </select>
+              <select
+                value={profile.profile_visibility}
+                onChange={(e) =>
+                  updateField(
+                    "profile_visibility",
+                    e.target.value as Profile["profile_visibility"]
+                  )
+                }
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3"
+              >
+                <option value="public">Público</option>
+                <option value="private">Privado</option>
+              </select>
 
-            <p className="mt-2 text-xs text-[var(--muted)]">
-              Los perfiles privados no deberán aparecer en los directorios públicos.
+              <p className="mt-2 text-xs text-[var(--muted)]">
+                Los perfiles privados no deberán aparecer en los directorios públicos.
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-[var(--muted)]">
+              Tu perfil de aficionado es privado y no aparece en el directorio.
             </p>
-          </div>
+          )}
 
           <label className="flex items-center justify-between gap-4 rounded-xl bg-[var(--background)] p-4">
             <span>
