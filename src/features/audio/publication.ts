@@ -1,4 +1,4 @@
-export type PublicDemo = { id: string; title: string; duration_ms: number };
+export type PublicDemo = { category: string; id: string; title: string; duration_ms: number };
 
 export function nextStatus(status: string, action: string | null, visible: boolean) {
   if (status === "private" && action === "publish" && visible) return "published";

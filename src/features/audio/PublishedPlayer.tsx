@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { categoryName } from "./presentation";
 import { progressPercent, wavePath, type PublicDemo } from "./publication";
 
 function clock(seconds: number) {
@@ -13,7 +14,7 @@ async function waveform(bytes: ArrayBuffer) {
   return buffer.getChannelData(0);
 }
 
-export default function PublishedPlayer({ demo }: { demo: PublicDemo }) {
+export default function PublishedPlayer({ demo, primary = false }: { demo: PublicDemo; primary?: boolean }) {
   const audio = useRef<HTMLAudioElement>(null);
   const pending = useRef<AbortController | null>(null);
   const timeline = useRef<HTMLDivElement>(null);
@@ -109,9 +110,9 @@ export default function PublishedPlayer({ demo }: { demo: PublicDemo }) {
   }
 
   return (
-    <section className="nv-track" aria-label="Demo publicada">
+    <section className="nv-track" aria-label={demo.title}>
       <div className="nv-track-head">
-        <span>Demo de voz</span><strong>{demo.title}</strong>
+        <span>{primary && "★ Demo principal · "}{categoryName(demo.category)}</span><strong>{demo.title}</strong>
       </div>
       <audio ref={audio} preload="none" onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
@@ -123,7 +124,7 @@ export default function PublishedPlayer({ demo }: { demo: PublicDemo }) {
         onError={() => { setPlaying(false); setMessage("No se pudo reproducir la demo."); }} />
       <div className="nv-track-row">
         <button type="button" className="nv-action" disabled={loading} onClick={toggle}
-          aria-label={loading ? "Cargando" : playing ? "Pausar demo" : "Escuchar demo"}>
+          aria-label={(loading ? "Cargando " : playing ? "Pausar demo " : "Escuchar demo ") + demo.title}>
           {loading ? "…" : <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
             <path d={playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3l15 9-15 9z"} />
           </svg>}
@@ -139,7 +140,7 @@ export default function PublishedPlayer({ demo }: { demo: PublicDemo }) {
             <span className="nv-playhead" aria-hidden="true" />
           </>}
           <input type="range" min="0" max={duration} step="0.01" value={Math.min(position, duration)}
-            aria-label="Posición en la demo" aria-valuetext={clock(position)}
+            aria-label={"Posición en " + demo.title} aria-valuetext={clock(position)}
             disabled={!path && !playing && position === 0}
             onChange={event => {
               if (audio.current?.readyState) {

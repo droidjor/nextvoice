@@ -1,4 +1,5 @@
 import { serverClient } from "@/lib/supabase/audioServer";
+import { demoDetails, moveDemo, publishedOrder } from "@/features/audio/presentation";
 import { nextStatus } from "@/features/audio/publication";
 import { createClient } from "@/lib/supabase/server";
 import { inspectMp3 } from "@/features/audio/inspect";
@@ -6,7 +7,7 @@ import { freeSlot, pilot } from "@/features/audio/pilot";
 
 export const runtime = "nodejs";
 const bucket = "nextvoice-demos";
-const fields = "id,title,status,duration_ms,size_bytes,created_at,slot";
+const fields = "id,title,status,duration_ms,size_bytes,created_at,slot,category,display_order";
 const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const reply = (value: unknown, status = 200) => Response.json(value, { status, headers });
 const fail = (error: string, status = 400) => reply({ error }, status);
@@ -60,15 +61,36 @@ async function handle(request: Request) {
     return new Response(audio.data, { headers: { ...headers, "Content-Type": "audio/mpeg" } });
   }
 
+  const details = () => demoDetails(request.headers.get("x-nv-title"), request.headers.get("x-nv-category") ?? "other");
+  const published = publishedOrder(demos);
+
   if (request.method === "PATCH") {
     if (!demo || expectedId !== demo.id) return fail("La demo ha cambiado. Recarga el perfil.", 409);
     const action = request.headers.get("x-nv-action");
+    if (action === "edit") {
+      const values = details();
+      if (!values || !["private", "published"].includes(demo.status)) return fail("Revisa el título y la categoría.");
+      const changed = await admin.from("voice_demos").update(values)
+        .eq("profile_id", uid).eq("id", demo.id).eq("status", demo.status).select(fields).single();
+      if (changed.error || !changed.data) return fail("La demo ha cambiado. Recarga el perfil.", 409);
+      return reply({ demo: changed.data });
+    }
+    if (action === "first" || action === "up" || action === "down") {
+      const before = published.map(row => row.id);
+      const after = moveDemo(before, demo.id, action);
+      if (!after || request.headers.get("x-nv-order") !== before.join(","))
+        return fail("El orden ha cambiado. Recarga el perfil.", 409);
+      const moved = await admin.rpc("nv_reorder_demos", { p_owner: uid, p_before: before, p_after: after });
+      if (moved.error || moved.data !== true) return fail("No se confirmó el orden. Recarga el perfil.", 409);
+      return reply({ order: after });
+    }
     const visible = result.data.profile_visibility === "public" && Boolean(result.data.username);
     if (action === "publish" && !visible)
       return fail("Guarda el perfil como público y con nombre de usuario antes de publicar.", 409);
     const status = nextStatus(demo.status, action, visible);
     if (!status) return fail("Cambio de estado no permitido. Recarga el perfil.", 409);
-    const changed = await admin.from("voice_demos").update({ status })
+    const display_order = status === "published" ? (published.at(-1)?.display_order ?? 0) + 1 : 0;
+    const changed = await admin.from("voice_demos").update({ status, display_order })
       .eq("profile_id", uid).eq("id", demo.id).eq("status", demo.status).select(fields).single();
     if (changed.error || !changed.data) return fail("No se confirmó el cambio. Recarga el perfil.", 409);
     return reply({ demo: changed.data });
@@ -95,10 +117,8 @@ async function handle(request: Request) {
   if (!slot) return fail("Ya tienes cuatro demos o reservas. Libera una antes de subir otra.", 409);
   if (request.headers.get("content-type") !== "audio/mpeg") return fail("Elige un MP3.", 415);
   if (Number(request.headers.get("content-length")) > pilot.maxBytes) return fail("Máximo 3 MiB.", 413);
-  let title = "";
-  try { title = decodeURIComponent(request.headers.get("x-nv-title") ?? "").trim(); }
-  catch { return fail("Título no válido."); }
-  if (!title || title.length > 100 || /[\r\n]/.test(title)) return fail("Escribe un título de 1 a 100 caracteres.");
+  const values = details();
+  if (!values) return fail("Elige una categoría y escribe un título de 1 a 100 caracteres.");
   const bytes = await readFile(request);
   if (!bytes) return fail("El archivo está vacío o supera los 3 MiB.", 413);
   let ms: number;
@@ -112,7 +132,7 @@ async function handle(request: Request) {
       config.data.allowed_mime_types?.length !== 1 || config.data.allowed_mime_types[0] !== "audio/mpeg")
     return fail("Revisa la privacidad, tamaño y formato del contenedor de demos.", 503);
   const reserved = await admin.from("voice_demos").insert({
-    profile_id: uid, slot, title, size_bytes: bytes.length, duration_ms: ms,
+    profile_id: uid, slot, ...values, size_bytes: bytes.length, duration_ms: ms,
   }).select("id").single();
   if (reserved.error || !reserved.data) return reserved.error?.code === "23505"
     ? fail("Otra subida ocupó ese hueco. Recarga el perfil e inténtalo de nuevo.", 409)

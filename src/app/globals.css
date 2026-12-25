@@ -338,3 +338,22 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
 #mi-demo .nv-try[hidden] { display:none; }
 #mi-demo .nv-try strong { overflow-wrap:anywhere; }
 .nv-track + .nv-track { margin-top:10px; }
+
+/* 08I · Orden y demo de cabecera */
+.nv-star { color:var(--secondary); font-size:12px; font-weight:700; letter-spacing:.04em; }
+.nv-tools { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.nv-tools button { border:1px solid var(--border); border-radius:14px; cursor:pointer; }
+.nv-tools button:hover:not(:disabled) { background:#bc72ff1c; border-color:var(--secondary); }
+.nv-tools button:disabled { opacity:.45; cursor:default; }
+.nv-copy .nv-track {
+  max-width:490px; padding:16px; background:linear-gradient(115deg,#291443f5,#140c22ed);
+  border-color:#c995ff4d; text-shadow:none;
+}
+.nv-copy .nv-track .nv-track-head strong { font-size:18px; line-height:1.35; }
+.nv-copy .nv-track-row { margin-top:8px; gap:12px; }
+.nv-copy .nv-track-head span { font-size:11px; }
+.nv-copy .nv-track p { font-size:14px; margin-top:10px; }
+@media (max-width:520px) {
+  .nv-copy .nv-track-row { row-gap:0; }
+  .nv-tools button { flex-grow:1; }
+}

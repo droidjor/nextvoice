@@ -33,6 +33,14 @@ function Player({ kind, clip }: { kind: Kind; clip: Clip }) {
   );
 }
 
+export function Visit({ children }: { children: ReactNode }) {
+  return <article className="nv-visit" onPlayCapture={event => {
+    if (event.target instanceof HTMLMediaElement) {
+      pauseOthers(event.target, event.currentTarget.querySelectorAll<HTMLMediaElement>("audio, video"));
+    }
+  }}>{children}</article>;
+}
+
 export default function ProfileTabs({ demos, demoError, owner, intro, tags, children }: Props) {
   const [tab, select] = useState("Perfil");
   const [clips, setClips] = useState<Partial<Record<Kind, Clip>>>({});
@@ -64,11 +72,7 @@ export default function ProfileTabs({ demos, demoError, owner, intro, tags, chil
   const hasPreview = owner && (clips.audio || clips.video || featured);
 
   return (
-    <section className="nv-sections" aria-label="Contenido del perfil" onPlayCapture={event => {
-              if (event.target instanceof HTMLMediaElement) {
-                pauseOthers(event.target, event.currentTarget.querySelectorAll<HTMLMediaElement>("audio, video"));
-              }
-            }}>
+    <section className="nv-sections" aria-label="Contenido del perfil">
       <div className="nv-switches" role="group" aria-label="Secciones">
         {tabs.map(item => (
           <button type="button" key={item} aria-pressed={tab === item}
@@ -82,7 +86,7 @@ export default function ProfileTabs({ demos, demoError, owner, intro, tags, chil
 
       {tab === "Ficha" && children}
       {demoError && tab === "Perfil" && <p role="status">No se pudieron consultar las demos. Recarga el perfil.</p>}
-      {(tab === "Perfil" || tab === "Demos") && demos.map(demo => (
+      {(tab === "Perfil" || tab === "Demos") && demos.slice(1).map(demo => (
         <PublishedPlayer key={demo.id} demo={demo} />
       ))}
       {owner && tab !== "Ficha" && (

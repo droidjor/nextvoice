@@ -6,7 +6,8 @@ import Icon from "@/components/ui/Icon";
 import { ExperienceBadge } from "@/features/profiles/CareerFields";
 import { categoryLabel } from "@/features/profiles/categories";
 import { directoryColumns, profilePath, type Professional } from "@/features/profiles/directory";
-import ProfileTabs from "./ProfileTabs";
+import PublishedPlayer from "@/features/audio/PublishedPlayer";
+import ProfileTabs, { Visit } from "./ProfileTabs";
 import CopyProfile from "./CopyProfile";
 
 export const metadata = { title: "Perfil profesional · NextVoice", robots: { index: false } };
@@ -31,8 +32,9 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
   }
   if (!data) notFound();
   const person = data as Professional;
-  const published = await supabase.from("voice_demos").select("id,title,duration_ms")
-    .eq("profile_id", person.id).eq("status", "published").order("slot");
+  const published = await supabase.from("voice_demos").select("id,title,duration_ms,category")
+    .eq("profile_id", person.id).eq("status", "published").order("display_order").order("slot");
+  const primary = published.data?.[0];
   const name = person.full_name?.trim() || username;
   const details = [
     ["Idiomas", person.languages],
@@ -46,7 +48,7 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
   const portrait = person.avatar_url?.trim();
 
   return (
-    <article className="nv-visit">
+    <Visit>
       <Link href="/comunidad/usuarios" className="nv-back"><Icon name="arrow" /> Usuarios</Link>
       <header className="nv-cover nv-profile">
         <ExperienceBadge level={person.experience} />
@@ -62,6 +64,7 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
             {person.location && <span><Icon name="pin" />{person.location}</span>}
             {person.availability && <span><Icon name="calendar" />{person.availability}</span>}
           </div>
+          {primary && <PublishedPlayer key={primary.id} demo={primary} primary />}
           <div className="nv-actions">
             {person.id === user.id && <Link href="/perfil" className="nv-action"><Icon name="edit" />Editar perfil</Link>}
             <CopyProfile key={username} />
@@ -88,6 +91,6 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
           )}
         </div>
       </ProfileTabs>
-    </article>
+    </Visit>
   );
 }
