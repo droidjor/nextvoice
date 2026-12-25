@@ -1,21 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { audioHint, pauseOthers } from "@/features/audio/pilot";
 import Icon from "@/components/ui/Icon";
 
-type Clip = { url: string; name: string };
+type Clip = { url: string; name: string; bytes: number };
 type Kind = "audio" | "video";
 type Props = { owner: boolean; intro: string; tags: string[]; children: ReactNode };
 
 function Player({ kind, clip }: { kind: Kind; clip: Clip }) {
   const [failed, setFailed] = useState(false);
+  const [seconds, setSeconds] = useState(0);
   const props = { controls: true, src: clip.url, onError: () => setFailed(true), "aria-label": clip.name };
   return (
     <div className="nv-sample">
       <strong>{clip.name}</strong>
       {failed ? <p role="alert">Este navegador no puede reproducir el archivo. Prueba otro formato.</p>
-        : kind === "audio" ? <audio {...props} preload="metadata" />
+        : kind === "audio" ? <audio {...props} preload="metadata"
+            onDurationChange={event => setSeconds(event.currentTarget.duration)}
+            onLoadedMetadata={event => setSeconds(event.currentTarget.duration)} />
         : <video {...props} playsInline preload="metadata" />}
+      {kind === "audio" && !failed && (
+        <p role="status">
+          {(clip.bytes / 1048576).toFixed(2)} MiB · {Number.isFinite(seconds) && seconds > 0
+            ? Math.ceil(seconds * 100) / 100 + " s · " : ""}
+          {audioHint(clip.name, clip.bytes, seconds)}
+        </p>
+      )}
     </div>
   );
 }
@@ -38,7 +49,7 @@ export default function ProfileTabs({ owner, intro, tags, children }: Props) {
       URL.revokeObjectURL(prior.url);
       urls.current.delete(prior.url);
     }
-    const clip = file ? { url: URL.createObjectURL(file), name: file.name } : undefined;
+    const clip = file ? { url: URL.createObjectURL(file), name: file.name, bytes: file.size } : undefined;
     if (clip) urls.current.add(clip.url);
     setClips(current => ({ ...current, [kind]: clip }));
   }
@@ -75,7 +86,11 @@ export default function ProfileTabs({ owner, intro, tags, children }: Props) {
       {tab === "Perfil" && (
         <>
           {hasPreview && (
-            <div className="nv-preview-grid">
+            <div className="nv-preview-grid" onPlayCapture={event => {
+              if (event.target instanceof HTMLMediaElement) {
+                pauseOthers(event.target, event.currentTarget.querySelectorAll<HTMLMediaElement>("audio, video"));
+              }
+            }}>
               {clips.audio && <section className="nv-sheet">
                 <h2><Icon name="sound" />Demo principal</h2>
                 <Player kind="audio" clip={clips.audio} />
@@ -104,6 +119,7 @@ export default function ProfileTabs({ owner, intro, tags, children }: Props) {
         <section key={kind} className="nv-sheet nv-try">
           <h2><Icon name={kind === "audio" ? "sound" : "studio"} />
             {kind === "audio" ? "Demo principal" : "Vídeo destacado"}</h2>
+          {kind === "audio" && <p>Piloto · MP3 de hasta 30 s y 3 MiB. Puedes ensayar otros formatos sin subirlos.</p>}
           {media && <Player key={media.url} kind={kind} clip={media} />}
           <div className="nv-actions">
             <label className="nv-action">
