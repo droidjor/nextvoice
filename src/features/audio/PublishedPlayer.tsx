@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { BookmarkButton } from "./Bookmarks";
 import { categoryName } from "./presentation";
 import { progressPercent, wavePath, type PublicDemo } from "./publication";
 
@@ -139,6 +140,7 @@ export default function PublishedPlayer({ demo, primary = false, claimAudio }: P
     <section className="nv-track" aria-label={demo.title}>
       <div className="nv-track-head">
         <span>{primary && "★ Demo principal · "}{categoryName(demo.category)}</span><strong>{demo.title}</strong>
+        <BookmarkButton id={demo.id} title={demo.title} />
       </div>
       <audio ref={audio} preload="none" onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { directoryColumns, profilePath, type Professional } from "@/features/profiles/directory";
 import Image from "next/image";
+import { Bookmarks } from "@/features/audio/Bookmarks";
 import PublishedPlayer from "@/features/audio/PublishedPlayer";
 import type { PublicDemo } from "@/features/audio/publication";
 import { listeningSession, mainDemos, previewColumns, profileGroups, type PreviewRow } from "@/features/audio/directoryAudio";
@@ -33,6 +34,8 @@ export default function ProfesionalesPage() {
   const [claimAudio] = useState(() => listeningSession());
   const [filters, setFilters] = useState<Filters>({});
 
+  const [viewer, setViewer] = useState("");
+
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -58,6 +61,7 @@ export default function ProfesionalesPage() {
         if (profilesError) throw profilesError;
         if (signal.aborted) return;
         const people = (data ?? []) as Professional[];
+        setViewer(user.id);
         setProfessionals(people);
         setLoading(false);
 
@@ -215,6 +219,7 @@ export default function ProfesionalesPage() {
 
       {/* DIRECTORIO */}
 
+      <Bookmarks key={viewer} viewer={viewer} ids={previews ? Array.from(previews.values(), demo => demo.id) : []}>
       <section className="space-y-5">
 
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -411,6 +416,7 @@ export default function ProfesionalesPage() {
         )}
 
       </section>
+      </Bookmarks>
 
     </div>
   );

@@ -6,6 +6,7 @@ import Icon from "@/components/ui/Icon";
 import { ExperienceBadge } from "@/features/profiles/CareerFields";
 import { categoryLabel } from "@/features/profiles/categories";
 import { directoryColumns, profilePath, type Professional } from "@/features/profiles/directory";
+import { Bookmarks } from "@/features/audio/Bookmarks";
 import PublishedPlayer from "@/features/audio/PublishedPlayer";
 import ProfileTabs, { Visit } from "./ProfileTabs";
 import CopyProfile from "./CopyProfile";
@@ -48,6 +49,7 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
   const portrait = person.avatar_url?.trim();
 
   return (
+    <Bookmarks key={user.id + person.id} viewer={user.id} ids={(published.data ?? []).map(row => row.id)}>
     <Visit>
       <Link href="/comunidad/usuarios" className="nv-back"><Icon name="arrow" /> Usuarios</Link>
       <header className="nv-cover nv-profile">
@@ -92,5 +94,6 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
         </div>
       </ProfileTabs>
     </Visit>
+    </Bookmarks>
   );
 }
