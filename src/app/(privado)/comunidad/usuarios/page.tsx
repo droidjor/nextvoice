@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { directoryColumns, profilePath, type Professional } from "@/features/profiles/directory";
 import Image from "next/image";
-import { Bookmarks } from "@/features/audio/Bookmarks";
+import { Bookmarks, BookmarkButton } from "@/features/audio/Bookmarks";
 import PublishedPlayer from "@/features/audio/PublishedPlayer";
 import type { PublicDemo } from "@/features/audio/publication";
 import { listeningSession, mainDemos, previewColumns, profileGroups, type PreviewRow } from "@/features/audio/directoryAudio";
@@ -219,6 +219,8 @@ export default function ProfesionalesPage() {
 
       {/* DIRECTORIO */}
 
+      <Bookmarks professional key={"profiles-" + viewer} viewer={viewer}
+        ids={professionals.map(person => person.id).filter(id => id !== viewer)}>
       <Bookmarks key={viewer} viewer={viewer} ids={previews ? Array.from(previews.values(), demo => demo.id) : []}>
       <section className="space-y-5">
 
@@ -362,7 +364,9 @@ export default function ProfesionalesPage() {
 
                   </div>
 
-                  <div className="border-t border-[var(--border)] px-6 py-1 text-center">
+                  <div className="nv-card-links border-t border-[var(--border)]">
+                    {professional.id !== viewer && <BookmarkButton professional id={professional.id}
+                      title={professional.full_name || professional.username || "profesional"} />}
                     {href ? (
                       <Link href={href} prefetch={false} className="nv-open-profile"
                         aria-label={`Ver perfil de ${professional.full_name || professional.username}`}>
@@ -416,6 +420,7 @@ export default function ProfesionalesPage() {
         )}
 
       </section>
+      </Bookmarks>
       </Bookmarks>
 
     </div>

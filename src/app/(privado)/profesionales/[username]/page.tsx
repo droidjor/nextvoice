@@ -6,7 +6,7 @@ import Icon from "@/components/ui/Icon";
 import { ExperienceBadge } from "@/features/profiles/CareerFields";
 import { categoryLabel } from "@/features/profiles/categories";
 import { directoryColumns, profilePath, type Professional } from "@/features/profiles/directory";
-import { Bookmarks } from "@/features/audio/Bookmarks";
+import { Bookmarks, BookmarkButton } from "@/features/audio/Bookmarks";
 import PublishedPlayer from "@/features/audio/PublishedPlayer";
 import ProfileTabs, { Visit } from "./ProfileTabs";
 import CopyProfile from "./CopyProfile";
@@ -69,6 +69,11 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
           {primary && <PublishedPlayer key={primary.id} demo={primary} primary />}
           <div className="nv-actions">
             {person.id === user.id && <Link href="/perfil" className="nv-action"><Icon name="edit" />Editar perfil</Link>}
+            {person.id !== user.id && (
+              <Bookmarks professional key={person.id} viewer={user.id} ids={[person.id]}>
+                <BookmarkButton professional id={person.id} title={name} />
+              </Bookmarks>
+            )}
             <CopyProfile key={username} />
           </div>
         </div>

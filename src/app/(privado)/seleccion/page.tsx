@@ -9,6 +9,7 @@ import { listeningSession, profileGroups } from "@/features/audio/directoryAudio
 import { categories, categoryName } from "@/features/audio/presentation";
 import PublishedPlayer from "@/features/audio/PublishedPlayer";
 import { matchSelection, resolveSelection, type Picked, type Recording, type Voice } from "@/features/audio/selection";
+import SavedPeople from "@/features/profiles/SavedPeople";
 import { profilePath } from "@/features/profiles/directory";
 import { createClient } from "@/lib/supabase/client";
 
@@ -46,6 +47,7 @@ async function readShelf(signal: AbortSignal): Promise<Shelf> {
 }
 
 export default function SelectionPage() {
+  const [people, setPeople] = useState(false);
   const [shelf, setShelf] = useState<Shelf | null>(null);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
@@ -111,18 +113,24 @@ export default function SelectionPage() {
         <div>
           <span><Icon name="bookmark" /> Solo tú puedes ver esta lista</span>
           <h1>Mi selección</h1>
-          {shelf && <p aria-live="polite">{items.length === 1 ? "1 marcador" : items.length + " marcadores"}
+          {shelf && !people && <p aria-live="polite">{items.length === 1 ? "1 demo" : items.length + " demos"}
             {items.length > 1 && " · Los más recientes primero"}</p>}
+          {people && <p>Perfiles guardados · Los más recientes primero</p>}
         </div>
         <Link href="/comunidad/usuarios" className="nv-outline"><Icon name="search" />Buscar voces</Link>
       </header>
+      <div className="nv-shelf-tabs" role="group" aria-label="Tipo de selección">
+        <button type="button" aria-pressed={!people} onClick={() => setPeople(false)}>Demos</button>
+        <button type="button" aria-pressed={people} onClick={() => setPeople(true)}>Profesionales</button>
+      </div>
       {failed && <div className="nv-sheet" role="alert">
         <h2>No se pudo cargar tu selección</h2>
         <p>Comprueba tu sesión y vuelve a intentarlo.</p>
         <button type="button" className="nv-more" onClick={() => window.location.reload()}>Reintentar</button>
       </div>}
-      {!shelf && !failed && <p role="status">Buscando tus demos guardadas…</p>}
-      {shelf && <Bookmarks key={shelf.viewer} viewer={shelf.viewer} ids={items.map(item => item.id)} onRemoved={removed}>
+      {!shelf && !failed && <p role="status">Cargando tu selección…</p>}
+      {shelf && people && <SavedPeople key={shelf.viewer} viewer={shelf.viewer} />}
+      {shelf && !people && <Bookmarks key={shelf.viewer} viewer={shelf.viewer} ids={items.map(item => item.id)} onRemoved={removed}>
         {!items.length ? (
           <section className="nv-sheet">
             <h2>Tu primera voz favorita</h2>
