@@ -4,6 +4,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+import PrivateDemo from "@/features/audio/PrivateDemo";
 import Image from "next/image";
 import Icon from "@/components/ui/Icon";
 import { professionalCategories as availableCategories, categoryLabel, type Category } from "@/features/profiles/categories";
@@ -272,10 +273,13 @@ export default function PerfilPage() {
           )}
           <div className="nv-actions">
             <a className="nv-action" href="#identidad"><Icon name="edit" />Editar perfil</a>
+            {profile.user_type === "professional" && <a className="nv-outline" href="#mi-demo"><Icon name="mic" />Mi demo</a>}
             <a className="nv-outline" href="#privacidad">Privacidad</a>
           </div>
         </div>
       </header>
+
+      {profile.user_type === "professional" && <PrivateDemo key={profile.id} profileId={profile.id} />}
 
       <form onSubmit={handleSave}>
         <fieldset disabled={saving} className="min-w-0 space-y-6">
