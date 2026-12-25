@@ -26,6 +26,7 @@ type Profile = Career & {
 };
 
 export default function PerfilPage() {
+  const [savedPublic, setSavedPublic] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [originalCategories, setOriginalCategories] = useState<Category[]>([]);
@@ -76,6 +77,7 @@ export default function PerfilPage() {
             availableCategories.some((item) => item.id === category)
           );
 
+        setSavedPublic(loadedProfile.profile_visibility === "public");
         setProfile(loadedProfile);
         setCategories(loadedCategories);
         setOriginalCategories(loadedCategories);
@@ -170,6 +172,7 @@ export default function PerfilPage() {
         .single();
 
       if (profileError) throw profileError;
+      setSavedPublic(profile.profile_visibility === "public");
 
       const categoriesToDelete = originalCategories.filter(
         (category) => !categories.includes(category)
@@ -279,7 +282,7 @@ export default function PerfilPage() {
         </div>
       </header>
 
-      {profile.user_type === "professional" && <PrivateDemo key={profile.id} profileId={profile.id} />}
+      {profile.user_type === "professional" && <PrivateDemo key={profile.id} visible={savedPublic} profileId={profile.id} />}
 
       <form onSubmit={handleSave}>
         <fieldset disabled={saving} className="min-w-0 space-y-6">
@@ -484,7 +487,7 @@ export default function PerfilPage() {
               </select>
 
               <p className="mt-2 text-xs text-[var(--muted)]">
-                Los perfiles privados no deberán aparecer en los directorios públicos.
+                Un perfil privado queda oculto. Si lo vuelves a hacer público, sus demos publicadas volverán a escucharse. Para evitarlo, retíralas desde Mi demo.
               </p>
             </div>
           ) : (

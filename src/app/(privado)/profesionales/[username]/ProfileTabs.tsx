@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { audioHint, pauseOthers } from "@/features/audio/pilot";
+import PublishedPlayer from "@/features/audio/PublishedPlayer";
+import type { PublicDemo } from "@/features/audio/publication";
 import Icon from "@/components/ui/Icon";
 
 type Clip = { url: string; name: string; bytes: number };
 type Kind = "audio" | "video";
-type Props = { owner: boolean; intro: string; tags: string[]; children: ReactNode };
+type Props = { demo: PublicDemo | null; demoError: boolean; owner: boolean; intro: string; tags: string[]; children: ReactNode };
 
 function Player({ kind, clip }: { kind: Kind; clip: Clip }) {
   const [failed, setFailed] = useState(false);
@@ -31,7 +33,7 @@ function Player({ kind, clip }: { kind: Kind; clip: Clip }) {
   );
 }
 
-export default function ProfileTabs({ owner, intro, tags, children }: Props) {
+export default function ProfileTabs({ demo, demoError, owner, intro, tags, children }: Props) {
   const [tab, select] = useState("Perfil");
   const [clips, setClips] = useState<Partial<Record<Kind, Clip>>>({});
   const [title, setTitle] = useState("");
@@ -54,7 +56,7 @@ export default function ProfileTabs({ owner, intro, tags, children }: Props) {
     setClips(current => ({ ...current, [kind]: clip }));
   }
 
-  const tabs = owner ? ["Perfil", "Demos", "Vídeos", "Trayectoria"] : ["Perfil", "Ficha"];
+  const tabs = owner ? ["Perfil", "Demos", "Vídeos", "Trayectoria"] : demo ? ["Perfil", "Demos", "Ficha"] : ["Perfil", "Ficha"];
   const kind = tab === "Demos" ? "audio" : "video";
   const media = clips[kind];
   const featured = title.trim();
@@ -62,7 +64,11 @@ export default function ProfileTabs({ owner, intro, tags, children }: Props) {
   const hasPreview = owner && (clips.audio || clips.video || featured);
 
   return (
-    <section className="nv-sections" aria-label="Contenido del perfil">
+    <section className="nv-sections" aria-label="Contenido del perfil" onPlayCapture={event => {
+              if (event.target instanceof HTMLMediaElement) {
+                pauseOthers(event.target, event.currentTarget.querySelectorAll<HTMLMediaElement>("audio, video"));
+              }
+            }}>
       <div className="nv-switches" role="group" aria-label="Secciones">
         {tabs.map(item => (
           <button type="button" key={item} aria-pressed={tab === item}
@@ -75,24 +81,24 @@ export default function ProfileTabs({ owner, intro, tags, children }: Props) {
       </div>
 
       {tab === "Ficha" && children}
+      {demoError && tab === "Perfil" && <p role="status">No se pudo consultar la demo. Recarga el perfil.</p>}
+      {demo && (tab === "Perfil" || tab === "Demos") && (
+        <PublishedPlayer key={demo.id} demo={demo} />
+      )}
       {owner && tab !== "Ficha" && (
         <p className="nv-local-note">
           {hasPreview || tab !== "Perfil"
-            ? "Ensayo privado · Solo en esta página. Nada se publica. Al recargar se pierde el ensayo."
-            : "Solo tú puedes probar demos, vídeos y trabajos aquí. Los visitantes ven Perfil y Ficha."}
+            ? "Ensayo local · Lo que elijas aquí se pierde al recargar. Gestiona la demo guardada desde Mi perfil."
+            : "Solo tú ves tus ensayos locales. Para guardar o publicar, entra en Mi perfil → Mi demo."}
         </p>
       )}
 
       {tab === "Perfil" && (
         <>
           {hasPreview && (
-            <div className="nv-preview-grid" onPlayCapture={event => {
-              if (event.target instanceof HTMLMediaElement) {
-                pauseOthers(event.target, event.currentTarget.querySelectorAll<HTMLMediaElement>("audio, video"));
-              }
-            }}>
+            <div className="nv-preview-grid">
               {clips.audio && <section className="nv-sheet">
-                <h2><Icon name="sound" />Demo principal</h2>
+                <h2><Icon name="sound" />Ensayo de audio</h2>
                 <Player kind="audio" clip={clips.audio} />
               </section>}
               {(clips.video || featured) && <section className="nv-sheet">
@@ -118,7 +124,7 @@ export default function ProfileTabs({ owner, intro, tags, children }: Props) {
       {owner && (tab === "Demos" || tab === "Vídeos") && (
         <section key={kind} className="nv-sheet nv-try">
           <h2><Icon name={kind === "audio" ? "sound" : "studio"} />
-            {kind === "audio" ? "Demo principal" : "Vídeo destacado"}</h2>
+            {kind === "audio" ? "Ensayo de audio" : "Vídeo destacado"}</h2>
           {kind === "audio" && <p>Piloto · MP3 de hasta 30 s y 3 MiB. Puedes ensayar otros formatos sin subirlos.</p>}
           {media && <Player key={media.url} kind={kind} clip={media} />}
           <div className="nv-actions">

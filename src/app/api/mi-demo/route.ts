@@ -1,4 +1,5 @@
-import { createClient as adminClient } from "@supabase/supabase-js";
+import { serverClient } from "@/lib/supabase/audioServer";
+import { nextStatus } from "@/features/audio/publication";
 import { createClient } from "@/lib/supabase/server";
 import { inspectMp3 } from "@/features/audio/inspect";
 import { pilot } from "@/features/audio/pilot";
@@ -28,14 +29,6 @@ async function readFile(request: Request) {
   return length ? bytes.slice(0, length) : null;
 }
 
-function serverClient() {
-  const secret = process.env.SUPABASE_SECRET_KEY;
-  if (!secret?.startsWith("sb_secret_")) return null;
-  return adminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secret, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-}
-
 async function handle(request: Request) {
   const origin = request.headers.get("origin");
   if ((origin && (origin === "null" || new URL(origin).host !== request.headers.get("host"))) ||
@@ -46,7 +39,7 @@ async function handle(request: Request) {
   const uid = user.id;
   // El identificador de la pantalla solo detecta un cambio de cuenta.
   if (request.headers.get("x-nv-profile") !== uid) return fail("La sesión ha cambiado. Recarga la página.", 403);
-  const result = await session.from("profiles").select("user_type").eq("id", uid).single();
+  const result = await session.from("profiles").select("user_type,profile_visibility,username").eq("id", uid).single();
   if (result.error || result.data?.user_type !== "professional") return fail("Se requiere perfil profesional.", 403);
 
   const lookup = await session.from("voice_demos").select(fields).eq("profile_id", uid).maybeSingle();
@@ -60,10 +53,24 @@ async function handle(request: Request) {
 
   if (request.method === "GET") {
     if (!expectedId) return reply({ demo });
-    if (!demo || demo.id !== expectedId || demo.status !== "private") return fail("Demo no disponible.", 404);
+    if (!demo || demo.id !== expectedId || !["private", "published"].includes(demo.status)) return fail("Demo no disponible.", 404);
     const audio = await store.download(path(demo.id));
     if (audio.error || !audio.data) return fail("No se pudo recuperar el audio.", 502);
     return new Response(audio.data, { headers: { ...headers, "Content-Type": "audio/mpeg" } });
+  }
+
+  if (request.method === "PATCH") {
+    if (!demo || expectedId !== demo.id) return fail("La demo ha cambiado. Recarga el perfil.", 409);
+    const action = request.headers.get("x-nv-action");
+    const visible = result.data.profile_visibility === "public" && Boolean(result.data.username);
+    if (action === "publish" && !visible)
+      return fail("Guarda el perfil como público y con nombre de usuario antes de publicar.", 409);
+    const status = nextStatus(demo.status, action, visible);
+    if (!status) return fail("Cambio de estado no permitido. Recarga el perfil.", 409);
+    const changed = await admin.from("voice_demos").update({ status })
+      .eq("profile_id", uid).eq("id", demo.id).eq("status", demo.status).select(fields).single();
+    if (changed.error || !changed.data) return fail("No se confirmó el cambio. Recarga el perfil.", 409);
+    return reply({ demo: changed.data });
   }
 
   if (request.method === "DELETE") {
@@ -126,4 +133,4 @@ async function dispatch(request: Request) {
   try { return await handle(request); }
   catch { return fail("Fallo de comunicación. Recarga antes de reintentar.", 503); }
 }
-export { dispatch as GET, dispatch as POST, dispatch as DELETE };
+export { dispatch as GET, dispatch as POST, dispatch as PATCH, dispatch as DELETE };

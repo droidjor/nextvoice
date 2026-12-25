@@ -37,7 +37,7 @@ function Playback({ profileId, demo }: { profileId: string; demo: Demo }) {
     onError={() => setFailed(true)} /> : <p role="status">Cargando audio…</p>;
 }
 
-export default function PrivateDemo({ profileId }: { profileId: string }) {
+export default function PrivateDemo({ profileId, visible }: { profileId: string; visible: boolean }) {
   const [demo, setDemo] = useState<Demo | null>();
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
@@ -45,6 +45,7 @@ export default function PrivateDemo({ profileId }: { profileId: string }) {
   const [notice, setNotice] = useState("");
   const [problem, setProblem] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [listen, setListen] = useState(false);
 
   useEffect(() => {
@@ -57,6 +58,22 @@ export default function PrivateDemo({ profileId }: { profileId: string }) {
       });
     return () => controller.abort();
   }, [profileId]);
+
+  async function changeVisibility(action: "publish" | "withdraw") {
+    if (!demo || busy) return;
+    setBusy(true);
+    setProblem("");
+    setNotice("");
+    try {
+      const updated = await readResult(await fetch(endpoint, {
+        method: "PATCH", headers: { "x-nv-profile": profileId, "x-nv-demo": demo.id, "x-nv-action": action },
+      }));
+      setDemo(updated);
+      setNotice(action === "publish" ? "Demo publicada. Recarga la ficha para verla." : "Demo retirada y conservada en privado.");
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : fallback);
+    } finally { setPublishing(false); setBusy(false); }
+  }
 
   async function save(remove: boolean) {
     if (busy || (remove && !demo)) return;
@@ -90,8 +107,11 @@ export default function PrivateDemo({ profileId }: { profileId: string }) {
 
   return (
     <section id="mi-demo" className="nv-sheet" aria-busy={busy}>
-      <h2><Icon name="mic" />Mi demo privada</h2>
-      <p>Solo tú puedes escucharla desde tu cuenta. Se guarda por separado de los cambios del perfil.</p>
+      <h2><Icon name="mic" />Mi demo de voz</h2>
+      <p>{demo?.status === "published"
+        ? visible ? "Publicada · Las personas con sesión pueden escucharla en tu ficha."
+          : "Oculta por perfil privado. Volverá a aparecer al hacer público el perfil. Retírala para mantenerla privada."
+        : "Privada · Solo tú puedes escucharla. Guardar la demo no la publica."}</p>
       {demo === undefined && !problem && <p role="status">Consultando tu demo…</p>}
       {demo === null && (
         <form className="nv-try" onSubmit={event => { event.preventDefault(); void save(false); }}>
@@ -109,19 +129,36 @@ export default function PrivateDemo({ profileId }: { profileId: string }) {
       {demo && (
         <div className="nv-try">
           <p><strong>{demo.title}</strong> · {(demo.duration_ms / 1000).toFixed(2)} s · {(demo.size_bytes / 1048576).toFixed(2)} MiB</p>
-          {demo.status === "private" && (listen
+          {["private", "published"].includes(demo.status) && (listen
             ? <Playback key={demo.id} profileId={profileId} demo={demo} />
             : <button className="nv-action mt-4" type="button" onClick={() => setListen(true)}>Cargar reproductor</button>)}
           {demo.status === "pending" && <p>Reserva en curso. Si la subida falló, podrás liberarla tras diez minutos.</p>}
           {demo.status === "deleting" && <p>Eliminación incompleta. Puedes reintentarla.</p>}
-          {demo.status !== "published" && <div className="nv-actions">
+          {demo.status === "published" && <div className="nv-actions">
+            <button type="button" className="nv-outline" disabled={busy}
+              onClick={() => changeVisibility("withdraw")}>Retirar de mi perfil</button>
+          </div>}
+          {demo.status === "private" && !confirm && (
+            !visible ? <p>Para publicar, cambia la visibilidad a Público y guarda tu perfil primero.</p>
+              : <div className="nv-actions">
+                {publishing ? <>
+                  <p className="w-full">Se compartirá con usuarios registrados. Publica solo audio autorizado.
+                    Quien lo escuche podría conservar una copia.</p>
+                  <button type="button" disabled={busy} onClick={() => setPublishing(false)}>Cancelar</button>
+                  <button type="button" className="nv-action" disabled={busy}
+                    onClick={() => changeVisibility("publish")}>Confirmar publicación</button>
+                </> : <button type="button" disabled={busy} className="nv-action"
+                  onClick={() => { setNotice(""); setPublishing(true); }}>Publicar en mi perfil</button>}
+              </div>
+          )}
+          {demo.status !== "published" && (!publishing || !visible) && <div className="nv-actions">
             {confirm ? <>
               <span className="w-full">Se eliminará la copia de NextVoice. ¿Continuar?</span>
               <button type="button" disabled={busy} onClick={() => setConfirm(false)}>Cancelar</button>
               <button type="button" className="text-red-300" disabled={busy} onClick={() => save(true)}>
                 {busy ? "Eliminando…" : "Sí, eliminar"}
               </button>
-            </> : <button type="button" onClick={() => setConfirm(true)}>
+            </> : <button type="button" disabled={busy} onClick={() => setConfirm(true)}>
               {demo.status === "private" ? "Eliminar demo" : "Limpiar reserva"}
             </button>}
           </div>}
