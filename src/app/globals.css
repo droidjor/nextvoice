@@ -357,3 +357,30 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
   .nv-copy .nv-track-row { row-gap:0; }
   .nv-tools button { flex-grow:1; }
 }
+
+/* 08J · Escucha desde las tarjetas del directorio */
+.nv-audio-filter {
+  display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:8px 16px;
+  border-radius:999px; font-size:14px; font-weight:600; border:1px solid var(--border);
+}
+.nv-audio-filter span { color:var(--secondary); }
+.nv-audio-filter[aria-pressed=true] { border-color:var(--secondary); background:#b76cff20; }
+.nv-audio-filter:disabled { opacity:.55; }
+.nv-preview { width:100%; min-width:0; text-align:left; }
+.nv-preview .nv-track { margin-top:16px; padding:13px; border-radius:15px; background:#a355ed0e; }
+.nv-preview .nv-track-head span { font-size:10px; }
+.nv-preview .nv-track-head strong { font-size:16px; }
+.nv-preview .nv-track-row { display:flex; gap:10px; justify-content:space-between; margin-top:9px; }
+.nv-preview .nv-track-row .nv-action { width:44px; height:44px; }
+.nv-preview .nv-track-row .nv-action:has(span) {
+  width:auto; padding-inline:12px; font-size:14px; border-radius:999px; gap:5px;
+}
+.nv-preview .nv-action svg { width:18px; height:18px; }
+.nv-preview .nv-track-row > span { font-size:12px; color:var(--muted); }
+.nv-preview .nv-timeline[hidden] { display:none; }
+.nv-preview .nv-timeline:not([hidden]) + span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.nv-preview .nv-track:focus-within { border-color:var(--secondary); }
+.nv-preview .nv-track p { font-size:13px; line-height:1.45; }
+@media (min-width:760px) {
+  .nv-visit .nv-profile::before { background-size:cover; background-position:80% center; }
+}

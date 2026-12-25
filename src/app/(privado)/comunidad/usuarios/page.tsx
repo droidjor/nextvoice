@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { directoryColumns, profilePath, type Professional } from "@/features/profiles/directory";
 import Image from "next/image";
+import PublishedPlayer from "@/features/audio/PublishedPlayer";
+import type { PublicDemo } from "@/features/audio/publication";
+import { listeningSession, mainDemos, previewColumns, profileGroups, type PreviewRow } from "@/features/audio/directoryAudio";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -24,9 +27,16 @@ export default function ProfesionalesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [previews, setPreviews] = useState<Map<string, PublicDemo> | null>(null);
+  const [audioError, setAudioError] = useState(false);
+  const [onlyAudio, setOnlyAudio] = useState(false);
+  const [claimAudio] = useState(() => listeningSession());
   const [filters, setFilters] = useState<Filters>({});
 
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
     async function loadProfessionals() {
       try {
         const supabase = createClient();
@@ -43,11 +53,31 @@ export default function ProfesionalesPage() {
         const { data, error: profilesError } = await supabase
           .from("nv_professional_directory")
           .select(directoryColumns)
-          .order("full_name", { ascending: true });
+          .order("full_name", { ascending: true }).abortSignal(signal);
 
         if (profilesError) throw profilesError;
-        setProfessionals((data ?? []) as Professional[]);
+        if (signal.aborted) return;
+        const people = (data ?? []) as Professional[];
+        setProfessionals(people);
+        setLoading(false);
+
+        // Una incidencia de audio no debe impedir consultar las fichas.
+        try {
+          const ids = people.map(person => person.id);
+          const rows: PreviewRow[] = [];
+          for (const group of profileGroups(ids)) {
+            const response = await supabase.from("voice_demos").select(previewColumns)
+              .eq("status", "published").in("profile_id", group).abortSignal(signal);
+            if (signal.aborted) return;
+            if (response.error) throw response.error;
+            rows.push(...(response.data ?? []) as PreviewRow[]);
+          }
+          if (!signal.aborted) setPreviews(mainDemos(ids, rows));
+        } catch {
+          if (!signal.aborted) setAudioError(true);
+        }
       } catch (err) {
+        if (signal.aborted) return;
         console.error("Error cargando profesionales:", err);
 
         setError(
@@ -56,11 +86,12 @@ export default function ProfesionalesPage() {
             : "No se pudieron cargar los profesionales."
         );
       } finally {
-        setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     }
 
-    loadProfessionals();
+    void loadProfessionals();
+    return () => controller.abort();
   }, []);
 
   const filteredProfessionals = useMemo(() => {
@@ -68,6 +99,7 @@ export default function ProfesionalesPage() {
     const normalizedSearch = normalize(search.trim());
 
     return professionals.filter((professional) => {
+      if (onlyAudio && !previews?.has(professional.id)) return false;
       const professionalCategoriesForUser = professional.categories;
       const matchesCategory =
         selectedCategory === "all" ||
@@ -88,7 +120,7 @@ export default function ProfesionalesPage() {
 
       return matchesCategory && matchesSearch && matchesCareer(professional, filters);
     });
-  }, [professionals, search, selectedCategory, filters]);
+  }, [professionals, search, selectedCategory, filters, onlyAudio, previews]);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10">
@@ -174,6 +206,11 @@ export default function ProfesionalesPage() {
         </div>
 
         <CareerFilters filters={filters} role={selectedCategory} change={setFilters} />
+        {audioError ? <p role="status">No se pudieron cargar las demos. Puedes seguir viendo los perfiles.</p>
+          : !error && <button className="nv-audio-filter" type="button" disabled={!previews}
+              aria-pressed={onlyAudio} onClick={() => setOnlyAudio(value => !value)}>
+              <span aria-hidden="true">{onlyAudio ? "✓" : "▶"}</span> Solo con demo
+            </button>}
       </section>
 
       {/* DIRECTORIO */}
@@ -193,7 +230,7 @@ export default function ProfesionalesPage() {
 
           {!loading && (
             <span className="text-sm text-[var(--muted)]">
-              {filteredProfessionals.length} profesionales
+              {filteredProfessionals.length} {filteredProfessionals.length === 1 ? "profesional" : "profesionales"}
             </span>
           )}
         </div>
@@ -230,6 +267,7 @@ export default function ProfesionalesPage() {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
             {filteredProfessionals.map((professional) => {
+              const demo = previews?.get(professional.id);
               const href = profilePath(professional.username);
               const personCategories = professional.categories;
               const initials = (
@@ -272,6 +310,10 @@ export default function ProfesionalesPage() {
                         @{professional.username}
                       </p>
                     )}
+
+                    {demo && <div className="nv-preview">
+                      <PublishedPlayer key={demo.id} demo={demo} claimAudio={claimAudio} />
+                    </div>}
 
                     {professional.location && (
                       <p className="mt-2 text-xs text-[var(--muted)]">
@@ -347,13 +389,14 @@ export default function ProfesionalesPage() {
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--muted)]">
               {professionals.length === 0
                 ? "Cuando los profesionales publiquen sus perfiles, aparecerán aquí para que toda la comunidad pueda descubrirlos."
-                : "Prueba con otro nombre o selecciona una especialidad diferente."}
+                : onlyAudio ? "Prueba a quitar el filtro Solo con demo." : "Prueba con otro nombre o selecciona una especialidad diferente."}
             </p>
 
-            {(search || selectedCategory !== "all" || Object.values(filters).some(Boolean)) && (
+            {(onlyAudio || search || selectedCategory !== "all" || Object.values(filters).some(Boolean)) && (
               <button
                 type="button"
                 onClick={() => {
+                  setOnlyAudio(false);
                   setSearch("");
                   setSelectedCategory("all");
                   setFilters({});

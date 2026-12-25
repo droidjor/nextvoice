@@ -14,7 +14,14 @@ async function waveform(bytes: ArrayBuffer) {
   return buffer.getChannelData(0);
 }
 
-export default function PublishedPlayer({ demo, primary = false }: { demo: PublicDemo; primary?: boolean }) {
+type PlayerProps = {
+  demo: PublicDemo;
+  primary?: boolean;
+  claimAudio?: (stop: () => void) => () => void;
+};
+
+export default function PublishedPlayer({ demo, primary = false, claimAudio }: PlayerProps) {
+  const release = useRef<(() => void) | null>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const pending = useRef<AbortController | null>(null);
   const timeline = useRef<HTMLDivElement>(null);
@@ -60,6 +67,7 @@ export default function PublishedPlayer({ demo, primary = false }: { demo: Publi
     stops.forEach(name => player.addEventListener(name, stop));
     sync.forEach(name => player.addEventListener(name, paint));
     return () => {
+      release.current?.();
       observer.disconnect();
       cancelAnimationFrame(frame);
       player.removeEventListener("playing", start);
@@ -81,15 +89,31 @@ export default function PublishedPlayer({ demo, primary = false }: { demo: Publi
     setMessage("");
     if (!player.src || player.ended || player.error) {
       pending.current?.abort();
+      release.current?.();
       const controller = new AbortController();
+      if (claimAudio) {
+        release.current = claimAudio(() => {
+          controller.abort();
+          player.pause();
+          if (player.src) URL.revokeObjectURL(player.src);
+          player.removeAttribute("src");
+          player.load();
+          setLoading(false);
+          setPlaying(false);
+          setMessage("");
+          setSamples(null);
+          setPosition(0);
+        });
+      }
       pending.current = controller;
       setLoading(true);
       try {
         const response = await fetch("/api/escuchar", {
           cache: "no-store", headers: { "x-nv-demo": demo.id }, signal: controller.signal,
         });
+        if (controller.signal.aborted) return;
         if (!response.ok || response.headers.get("content-type") !== "audio/mpeg") {
-          setMessage(response.status === 401 ? "Inicia sesión para escuchar." : "Demo no disponible. Recarga la ficha.");
+          setMessage(response.status === 401 ? "Inicia sesión para escuchar." : "Demo no disponible. Recarga la página.");
           return;
         }
         const blob = await response.blob();
@@ -105,10 +129,12 @@ export default function PublishedPlayer({ demo, primary = false }: { demo: Publi
         return;
       } finally { if (!controller.signal.aborted) setLoading(false); }
     }
+    const request = pending.current;
     try { await player.play(); }
-    catch { setMessage("Pulsa de nuevo para reproducir."); }
+    catch { if (!request?.signal.aborted) setMessage("Pulsa de nuevo para reproducir."); }
   }
 
+  const compact = Boolean(claimAudio && !path && !playing && position === 0);
   return (
     <section className="nv-track" aria-label={demo.title}>
       <div className="nv-track-head">
@@ -128,8 +154,9 @@ export default function PublishedPlayer({ demo, primary = false }: { demo: Publi
           {loading ? "…" : <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
             <path d={playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3l15 9-15 9z"} />
           </svg>}
+          {compact && <span>{loading ? "Cargando" : "Escuchar"}</span>}
         </button>
-        <div className="nv-timeline" ref={timeline}>
+        <div className="nv-timeline" ref={timeline} hidden={compact}>
           {path && <>
             <svg className="nv-wave" viewBox={`0 0 ${width} 40`} preserveAspectRatio="none" aria-hidden="true">
               <path d={path} />
@@ -151,7 +178,7 @@ export default function PublishedPlayer({ demo, primary = false }: { demo: Publi
               }
             }} />
         </div>
-        <span>{clock(position)} / {clock(Math.round(duration))}</span>
+        <span>{(!claimAudio || playing || position > 0) && clock(position) + " / "}{clock(Math.round(duration))}</span>
       </div>
       {message && <p role="status">{message}</p>}
     </section>
