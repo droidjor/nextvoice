@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { followLatest, watchThread } from "./autoRefresh";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { draftInfo } from "./firstContact";
 import { canAct, sections, stages, type Item, type Line } from "./inboxState";
@@ -22,13 +23,58 @@ export default function Inbox({ viewer, initial }: Props) {
   const end = useRef<HTMLDivElement>(null);
   const info = draftInfo("direct", draft);
 
+  const thread = current?.id;
+  const revision = useRef(0);
+  const log = useRef<HTMLDivElement>(null);
+  const [delayed, setDelayed] = useState(false);
+
+  useEffect(() => {
+    if (!thread || busy) return;
+    return watchThread(document, async signal => {
+      if (lock.current) return;
+      const version = revision.current;
+      const { data, error, status } = await createClient().rpc("nv_inbox", {
+        p_viewer: viewer, p_action: "open", p_thread: thread, p_body: "",
+      }).abortSignal(signal);
+      if (signal.aborted || lock.current || version !== revision.current) return;
+      if (status === 401 || status === 403 || data?.status === "unavailable") {
+        setCurrent(null);
+        setLines([]);
+        setItems([]);
+        setDraft("");
+        setDelayed(false);
+        setNotice("La conversación ya no está disponible. Actualiza la bandeja.");
+        return;
+      }
+      if (error || data?.status !== "ok" || !Array.isArray(data.messages)
+        || !Object.hasOwn(stages, data.state)) throw new Error();
+      setDelayed(false);
+      const next: Line[] = data.messages;
+      const box = log.current;
+      const follow = box && followLatest(box);
+      setCurrent(old => old?.id === thread && old.state !== data.state
+        ? { ...old, state: data.state } : old);
+      setLines(old => old.length === next.length && old.every((line, i) => line.id === next[i].id)
+        ? old : next);
+      if (follow) requestAnimationFrame(() => {
+        if (box && box === log.current && version === revision.current && !document.hidden) {
+          box.scrollTop = box.scrollHeight;
+        }
+      });
+    }, () => {
+      if (!lock.current) setDelayed(true);
+    });
+  }, [thread, viewer, busy]);
+
   async function run(action: Action, row = current) {
     if (lock.current || (action !== "list" && !row)) return;
     if (action !== "list" && action !== "open" && (!row || !canAct(row.state, action))) return;
     if (action === "reply" && !info.valid) return;
     if (action === "decline" && !window.confirm("¿Rechazar la solicitud? En este piloto no se puede volver a solicitar contacto.")) return;
     if (action === "block" && !window.confirm("¿Bloquear este contacto? El hilo se ocultará para ambos. Por ahora no hay botón de desbloqueo.")) return;
+    revision.current += 1;
     lock.current = true;
+    setDelayed(false);
     setBusy(true);
     setNotice("");
     let saved = false;
@@ -86,7 +132,7 @@ export default function Inbox({ viewer, initial }: Props) {
       <button type="button" disabled={busy} className="nv-outline"
         onClick={() => run(current ? "open" : "list")}>Actualizar</button>
     </div>
-    <div role="status">{busy ? "Un momento…" : notice}</div>
+    <div role="status">{busy ? "Un momento…" : delayed ? "Conexión interrumpida. Reintentando…" : notice}</div>
     {!current ? <>
       {!items.length && !notice && !busy && <div className="nv-sheet">Todavía no tienes mensajes.</div>}
       {sections(items).map(group => <section key={group.title}>
@@ -100,7 +146,7 @@ export default function Inbox({ viewer, initial }: Props) {
     </> : <div className="nv-sheet">
       <div className="nv-mail-bar"><strong>{stages[current.state]}</strong>
         <button type="button" disabled={busy} onClick={() => run("block")}>Bloquear</button></div>
-      <div className="nv-mail-log" role="log" aria-label="Historial">
+      <div ref={log} className="nv-mail-log" role="log" aria-label="Historial">
         {lines.map(line => <article key={line.id} data-mine={line.mine}>
           <small>{line.mine ? "Tú" : current.alias} · {stamp.format(new Date(line.at))}</small>
           <div>{line.text}</div>
