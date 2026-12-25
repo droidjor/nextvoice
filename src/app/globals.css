@@ -302,12 +302,23 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
 .nv-track-row > span { white-space:nowrap; font-size:13px; font-variant-numeric:tabular-nums; }
 .nv-track p { margin-top:12px; color:var(--muted); font-size:14px; }
 .nv-timeline { flex:1; position:relative; min-width:0; height:48px; }
-.nv-bars { position:absolute; inset:3px 0; display:flex; align-items:center; gap:1px; }
-.nv-bars i { flex:1; border-radius:3px; }
+.nv-wave {
+  position:absolute; inset:4px 0; width:100%; height:40px;
+  fill:none; stroke:#9385a8; stroke-width:2.35; stroke-linecap:round;
+}
+.nv-wave-played {
+  stroke:var(--secondary);
+  clip-path:inset(0 calc(100% - var(--nv-progress,0%)) 0 0);
+}
+.nv-playhead {
+  position:absolute; left:var(--nv-progress,0%); top:2px; bottom:2px; width:2px;
+  transform:translateX(-50%); border-radius:2px; background:#f7eaff;
+  box-shadow:0 0 7px #c266ff,0 0 14px #b433ff85; pointer-events:none;
+}
 .nv-timeline input { width:100%; height:100%; cursor:pointer; margin:0; accent-color:var(--secondary); }
-.nv-bars + input { position:absolute; inset:0; opacity:0; }
+.nv-wave ~ input { position:absolute; inset:0; opacity:0; touch-action:pan-y; }
 .nv-timeline:focus-within { outline:2px solid var(--secondary); outline-offset:3px; }
-@media (max-width:400px) {
-  .nv-bars i:nth-child(even) { display:none; }
-  .nv-track-row > span { font-size:12px; }
+@media (max-width:520px) {
+  .nv-track-row { display:grid; grid-template-columns:48px minmax(0,1fr); row-gap:2px; }
+  .nv-track-row > span { grid-column:2; justify-self:end; font-size:12px; }
 }

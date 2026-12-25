@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { peaks, type PublicDemo } from "./publication";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { progressPercent, wavePath, type PublicDemo } from "./publication";
 
 function clock(seconds: number) {
   return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
@@ -10,13 +10,16 @@ function clock(seconds: number) {
 async function waveform(bytes: ArrayBuffer) {
   const decoder = new OfflineAudioContext(1, 1, 16000);
   const buffer = await decoder.decodeAudioData(bytes);
-  return peaks(buffer.getChannelData(0));
+  return buffer.getChannelData(0);
 }
 
 export default function PublishedPlayer({ demo }: { demo: PublicDemo }) {
   const audio = useRef<HTMLAudioElement>(null);
   const pending = useRef<AbortController | null>(null);
-  const [bars, setBars] = useState<number[]>([]);
+  const timeline = useRef<HTMLDivElement>(null);
+  const [samples, setSamples] = useState<Float32Array | null>(null);
+  const [width, setWidth] = useState(400);
+  const path = useMemo(() => samples ? wavePath(samples, width) : "", [samples, width]);
   const [loading, setLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -25,7 +28,42 @@ export default function PublishedPlayer({ demo }: { demo: PublicDemo }) {
 
   useEffect(() => {
     const player = audio.current;
+    const track = timeline.current;
+    if (!player || !track) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(Math.max(1, Math.round(entry.contentRect.width)));
+    });
+    observer.observe(track);
+
+    // La animación lee el reloj del audio sin renderizar React en cada fotograma.
+    let frame = 0;
+    const paint = () => {
+      const percent = progressPercent(player.currentTime, player.duration);
+      track.style.setProperty("--nv-progress", percent + "%");
+    };
+    const tick = () => {
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      paint();
+    };
+    const start = () => {
+      cancelAnimationFrame(frame);
+      tick();
+    };
+    const stops = ["pause", "ended", "error", "waiting", "emptied"];
+    const sync = ["timeupdate", "seeking", "seeked", "loadedmetadata"];
+    player.addEventListener("playing", start);
+    stops.forEach(name => player.addEventListener(name, stop));
+    sync.forEach(name => player.addEventListener(name, paint));
     return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      player.removeEventListener("playing", start);
+      stops.forEach(name => player.removeEventListener(name, stop));
+      sync.forEach(name => player.removeEventListener(name, paint));
       pending.current?.abort();
       if (player) {
         player.pause();
@@ -59,7 +97,7 @@ export default function PublishedPlayer({ demo }: { demo: PublicDemo }) {
         player.src = URL.createObjectURL(blob);
         setPosition(0);
         void blob.arrayBuffer().then(waveform).then(values => {
-          if (!controller.signal.aborted) setBars(values);
+          if (!controller.signal.aborted) setSamples(values);
         }).catch(() => { /* Sin decodificador visual se conserva la barra de progreso. */ });
       } catch {
         if (!controller.signal.aborted) setMessage("No se pudo cargar el audio. Vuelve a intentarlo.");
@@ -90,17 +128,24 @@ export default function PublishedPlayer({ demo }: { demo: PublicDemo }) {
             <path d={playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3l15 9-15 9z"} />
           </svg>}
         </button>
-        <div className="nv-timeline">
-          {bars.length > 0 && <div aria-hidden="true" className="nv-bars">
-            {bars.map((height, i) => <i key={i} style={{ height: Math.max(6, height) + "%",
-              background: i / bars.length < position / duration ? "var(--secondary)" : "var(--muted)" }} />)}
-          </div>}
+        <div className="nv-timeline" ref={timeline}>
+          {path && <>
+            <svg className="nv-wave" viewBox={`0 0 ${width} 40`} preserveAspectRatio="none" aria-hidden="true">
+              <path d={path} />
+            </svg>
+            <svg className="nv-wave nv-wave-played" viewBox={`0 0 ${width} 40`} preserveAspectRatio="none" aria-hidden="true">
+              <path d={path} />
+            </svg>
+            <span className="nv-playhead" aria-hidden="true" />
+          </>}
           <input type="range" min="0" max={duration} step="0.01" value={Math.min(position, duration)}
             aria-label="Posición en la demo" aria-valuetext={clock(position)}
-            disabled={!bars.length && !playing && position === 0}
+            disabled={!path && !playing && position === 0}
             onChange={event => {
               if (audio.current?.readyState) {
                 audio.current.currentTime = event.target.valueAsNumber;
+                timeline.current?.style.setProperty("--nv-progress",
+                  progressPercent(event.target.valueAsNumber, duration) + "%");
                 setPosition(event.target.valueAsNumber);
               }
             }} />
