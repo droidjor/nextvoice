@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Icon from "@/components/ui/Icon";
-import { pilot } from "./pilot";
+import { demoLimit, pilot } from "./pilot";
 
-type Demo = { id: string; title: string; size_bytes: number; duration_ms: number; status: string };
+type Demo = { slot: number; id: string; title: string; size_bytes: number; duration_ms: number; status: string };
 const endpoint = "/api/mi-demo";
 const fallback = "No se pudo completar la operación. Recarga la página para comprobar el estado.";
 
@@ -38,7 +38,9 @@ function Playback({ profileId, demo }: { profileId: string; demo: Demo }) {
 }
 
 export default function PrivateDemo({ profileId, visible }: { profileId: string; visible: boolean }) {
-  const [demo, setDemo] = useState<Demo | null>();
+  const [demos, setDemos] = useState<Demo[]>();
+  const [selected, setSelected] = useState("");
+  const demo = demos?.find(item => item.id === selected);
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
@@ -51,13 +53,27 @@ export default function PrivateDemo({ profileId, visible }: { profileId: string;
   useEffect(() => {
     const controller = new AbortController();
     fetch(endpoint, { cache: "no-store", signal: controller.signal, headers: { "x-nv-profile": profileId } })
-      .then(readResult).then(value => {
-        if (!controller.signal.aborted) setDemo(value);
+      .then(async response => {
+        const result = await response.json();
+        if (!response.ok || !Array.isArray(result.demos)) throw new Error(result.error || fallback);
+        if (!controller.signal.aborted) {
+          setDemos(result.demos);
+          setSelected(result.demos[0]?.id ?? "");
+        }
       }).catch(error => {
         if (!controller.signal.aborted) setProblem(error instanceof Error ? error.message : fallback);
       });
     return () => controller.abort();
   }, [profileId]);
+
+  function choose(id: string) {
+    setSelected(id);
+    setConfirm(false);
+    setPublishing(false);
+    setListen(false);
+    setNotice("");
+    setProblem("");
+  }
 
   async function changeVisibility(action: "publish" | "withdraw") {
     if (!demo || busy) return;
@@ -68,15 +84,16 @@ export default function PrivateDemo({ profileId, visible }: { profileId: string;
       const updated = await readResult(await fetch(endpoint, {
         method: "PATCH", headers: { "x-nv-profile": profileId, "x-nv-demo": demo.id, "x-nv-action": action },
       }));
-      setDemo(updated);
+      if (!updated || updated.id !== demo.id) throw new Error(fallback);
+      setDemos(rows => rows?.map(row => row.id === updated.id ? updated : row));
       setNotice(action === "publish" ? "Demo publicada. Recarga la ficha para verla." : "Demo retirada y conservada en privado.");
     } catch (error) {
       setProblem(error instanceof Error ? error.message : fallback);
     } finally { setPublishing(false); setBusy(false); }
   }
 
-  async function save(remove: boolean) {
-    if (busy || (remove && !demo)) return;
+  async function save(remove: boolean, form?: HTMLFormElement) {
+    if (!demos || busy || (remove && !demo)) return;
     setNotice("");
     setProblem("");
     if (!remove && (!file || !/\.mp3$/i.test(file.name) || !file.size || file.size > pilot.maxBytes)) {
@@ -94,12 +111,20 @@ export default function PrivateDemo({ profileId, visible }: { profileId: string;
       const response = await fetch(endpoint, { method: remove ? "DELETE" : "POST", headers,
         body: remove ? null : file });
       const value = await readResult(response);
-      setDemo(value);
-      setConfirm(false);
-      setListen(false);
-      setFile(null);
-      setTitle("");
-      setNotice(remove ? "Reserva liberada. Tu archivo original sigue en el dispositivo." : "Demo guardada en privado.");
+      if (remove && demo) {
+        const remaining = demos.filter(item => item.id !== demo.id);
+        setDemos(remaining);
+        choose(remaining[0]?.id ?? "");
+        setNotice("Se eliminó «" + demo.title + "». El hueco vuelve a estar disponible.");
+      } else {
+        if (!value) throw new Error(fallback);
+        setDemos([...demos, value].sort((a, b) => a.slot - b.slot));
+        choose(value.id);
+        form?.reset();
+        setFile(null);
+        setTitle("");
+        setNotice("Demo guardada en privado.");
+      }
     } catch (error) {
       setProblem(error instanceof Error ? error.message : fallback);
     } finally { setBusy(false); }
@@ -107,14 +132,29 @@ export default function PrivateDemo({ profileId, visible }: { profileId: string;
 
   return (
     <section id="mi-demo" className="nv-sheet" aria-busy={busy}>
-      <h2><Icon name="mic" />Mi demo de voz</h2>
-      <p>{demo?.status === "published"
-        ? visible ? "Publicada · Las personas con sesión pueden escucharla en tu ficha."
-          : "Oculta por perfil privado. Volverá a aparecer al hacer público el perfil. Retírala para mantenerla privada."
-        : "Privada · Solo tú puedes escucharla. Guardar la demo no la publica."}</p>
-      {demo === undefined && !problem && <p role="status">Consultando tu demo…</p>}
-      {demo === null && (
-        <form className="nv-try" onSubmit={event => { event.preventDefault(); void save(false); }}>
+      <h2><Icon name="mic" />Mis demos de voz
+        {demos && <span className="nv-count">{demos.length} de {demoLimit}</span>}
+      </h2>
+      {!demos && !problem && <p role="status">Consultando tus demos…</p>}
+      {demos && <>
+        <p>Elige una toma para escucharla o gestionar su privacidad. Cada nueva demo empieza en privado.</p>
+        <div className="nv-library" role="group" aria-label="Tus demos">
+          {demos.map(item => (
+            <button type="button" key={item.id} disabled={busy} aria-pressed={selected === item.id}
+              onClick={() => choose(item.id)}>
+              <strong>{item.title}</strong>
+              <span>{item.status === "published" ? (visible ? "Publicada" : "Oculta por perfil privado")
+                : item.status === "private" ? "Privada" : item.status === "pending" ? "Reserva" : "Eliminando"}
+                {" · "}{(item.duration_ms / 1000).toFixed(1)} s</span>
+            </button>
+          ))}
+          {demos.length < demoLimit && <button type="button" disabled={busy} aria-pressed={!selected}
+            onClick={() => choose("")}>＋ Añadir demo</button>}
+        </div>
+        {demos.length === demoLimit && <p>Biblioteca completa. Para liberar un hueco, elimina una toma privada.</p>}
+      </>}
+      {demos && demos.length < demoLimit && (
+        <form hidden={Boolean(selected)} className="nv-try" onSubmit={event => { event.preventDefault(); const form = event.currentTarget; void save(false, form); }}>
           <div className="nv-fields">
             <label>Título<input required maxLength={100} disabled={busy} placeholder="Ej. Narración · Bosque"
               value={title} onChange={event => setTitle(event.target.value)} /></label>
@@ -128,6 +168,8 @@ export default function PrivateDemo({ profileId, visible }: { profileId: string;
       )}
       {demo && (
         <div className="nv-try">
+          {demo.status === "published" && <p>{visible ? "Visible para usuarios con sesión."
+            : "Volverá a aparecer al hacer público tu perfil. Retírala para mantenerla privada."}</p>}
           <p><strong>{demo.title}</strong> · {(demo.duration_ms / 1000).toFixed(2)} s · {(demo.size_bytes / 1048576).toFixed(2)} MiB</p>
           {["private", "published"].includes(demo.status) && (listen
             ? <Playback key={demo.id} profileId={profileId} demo={demo} />
@@ -153,7 +195,7 @@ export default function PrivateDemo({ profileId, visible }: { profileId: string;
           )}
           {demo.status !== "published" && (!publishing || !visible) && <div className="nv-actions">
             {confirm ? <>
-              <span className="w-full">Se eliminará la copia de NextVoice. ¿Continuar?</span>
+              <span className="w-full">Se eliminará «{demo.title}» de NextVoice. ¿Continuar?</span>
               <button type="button" disabled={busy} onClick={() => setConfirm(false)}>Cancelar</button>
               <button type="button" className="text-red-300" disabled={busy} onClick={() => save(true)}>
                 {busy ? "Eliminando…" : "Sí, eliminar"}

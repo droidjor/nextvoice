@@ -2,11 +2,11 @@ import { serverClient } from "@/lib/supabase/audioServer";
 import { nextStatus } from "@/features/audio/publication";
 import { createClient } from "@/lib/supabase/server";
 import { inspectMp3 } from "@/features/audio/inspect";
-import { pilot } from "@/features/audio/pilot";
+import { freeSlot, pilot } from "@/features/audio/pilot";
 
 export const runtime = "nodejs";
 const bucket = "nextvoice-demos";
-const fields = "id,title,status,duration_ms,size_bytes,created_at";
+const fields = "id,title,status,duration_ms,size_bytes,created_at,slot";
 const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const reply = (value: unknown, status = 200) => Response.json(value, { status, headers });
 const fail = (error: string, status = 400) => reply({ error }, status);
@@ -42,17 +42,18 @@ async function handle(request: Request) {
   const result = await session.from("profiles").select("user_type,profile_visibility,username").eq("id", uid).single();
   if (result.error || result.data?.user_type !== "professional") return fail("Se requiere perfil profesional.", 403);
 
-  const lookup = await session.from("voice_demos").select(fields).eq("profile_id", uid).maybeSingle();
+  const lookup = await session.from("voice_demos").select(fields).eq("profile_id", uid).order("slot");
   if (lookup.error) return fail("No se pudo consultar la reserva de audio.", 503);
-  const demo = lookup.data;
+  const demos = lookup.data ?? [];
+  const expectedId = request.headers.get("x-nv-demo");
+  const demo = demos.find(row => row.id === expectedId);
   const admin = serverClient();
   if (!admin) return fail("Falta configurar la clave secreta de audio en el servidor.", 503);
   const store = admin.storage.from(bucket);
   const path = (id: string) => uid + "/" + id + ".mp3";
-  const expectedId = request.headers.get("x-nv-demo");
 
   if (request.method === "GET") {
-    if (!expectedId) return reply({ demo });
+    if (!expectedId) return reply({ demos });
     if (!demo || demo.id !== expectedId || !["private", "published"].includes(demo.status)) return fail("Demo no disponible.", 404);
     const audio = await store.download(path(demo.id));
     if (audio.error || !audio.data) return fail("No se pudo recuperar el audio.", 502);
@@ -90,7 +91,8 @@ async function handle(request: Request) {
   }
 
   if (request.method !== "POST") return fail("Método no admitido.", 405);
-  if (demo) return fail("Ya tienes una demo o una reserva. Recarga el perfil.", 409);
+  const slot = freeSlot(demos);
+  if (!slot) return fail("Ya tienes cuatro demos o reservas. Libera una antes de subir otra.", 409);
   if (request.headers.get("content-type") !== "audio/mpeg") return fail("Elige un MP3.", 415);
   if (Number(request.headers.get("content-length")) > pilot.maxBytes) return fail("Máximo 3 MiB.", 413);
   let title = "";
@@ -110,10 +112,10 @@ async function handle(request: Request) {
       config.data.allowed_mime_types?.length !== 1 || config.data.allowed_mime_types[0] !== "audio/mpeg")
     return fail("Revisa la privacidad, tamaño y formato del contenedor de demos.", 503);
   const reserved = await admin.from("voice_demos").insert({
-    profile_id: uid, title, size_bytes: bytes.length, duration_ms: ms,
+    profile_id: uid, slot, title, size_bytes: bytes.length, duration_ms: ms,
   }).select("id").single();
   if (reserved.error || !reserved.data) return reserved.error?.code === "23505"
-    ? fail("Ya hay una reserva. Recarga el perfil.", 409)
+    ? fail("Otra subida ocupó ese hueco. Recarga el perfil e inténtalo de nuevo.", 409)
     : fail("No se pudo reservar la demo. Revisa la configuración del servidor.", 502);
   const id = reserved.data.id;
   const uploaded = await store.upload(path(id), bytes, {

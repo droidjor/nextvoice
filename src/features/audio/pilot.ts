@@ -13,3 +13,13 @@ export function audioHint(name: string, bytes: number, seconds: number) {
 export function pauseOthers<T extends { pause(): void }>(active: T, players: Iterable<T>) {
   for (const player of players) if (player !== active) player.pause();
 }
+
+export const demoLimit = 4;
+
+// Las reservas en curso y las eliminaciones incompletas también ocupan plaza.
+export function freeSlot(rows: readonly { slot: number }[]) {
+  for (let slot = 1; slot <= demoLimit; slot++) {
+    if (!rows.some(row => row.slot === slot)) return slot;
+  }
+  return null;
+}

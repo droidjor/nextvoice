@@ -322,3 +322,19 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
   .nv-track-row { display:grid; grid-template-columns:48px minmax(0,1fr); row-gap:2px; }
   .nv-track-row > span { grid-column:2; justify-self:end; font-size:12px; }
 }
+
+/* Biblioteca de voz */
+.nv-count { margin-left:auto; color:var(--secondary); font-size:14px; white-space:nowrap; }
+.nv-library { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px; margin:18px 0; }
+.nv-library button {
+  display:grid; align-content:center; gap:4px; padding:14px; min-height:64px;
+  text-align:left; overflow-wrap:anywhere; cursor:pointer;
+  border:1px solid var(--border); border-radius:14px;
+}
+.nv-library button[aria-pressed=true] { border-color:var(--secondary); background:#ad52ff17; }
+.nv-library button:focus-visible { outline:2px solid var(--secondary); outline-offset:2px; }
+.nv-library button:disabled { cursor:wait; }
+.nv-library span { color:var(--muted); font-size:13px; }
+#mi-demo .nv-try[hidden] { display:none; }
+#mi-demo .nv-try strong { overflow-wrap:anywhere; }
+.nv-track + .nv-track { margin-top:10px; }

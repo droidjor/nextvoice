@@ -276,7 +276,7 @@ export default function PerfilPage() {
           )}
           <div className="nv-actions">
             <a className="nv-action" href="#identidad"><Icon name="edit" />Editar perfil</a>
-            {profile.user_type === "professional" && <a className="nv-outline" href="#mi-demo"><Icon name="mic" />Mi demo</a>}
+            {profile.user_type === "professional" && <a className="nv-outline" href="#mi-demo"><Icon name="mic" />Mis demos</a>}
             <a className="nv-outline" href="#privacidad">Privacidad</a>
           </div>
         </div>
@@ -487,7 +487,7 @@ export default function PerfilPage() {
               </select>
 
               <p className="mt-2 text-xs text-[var(--muted)]">
-                Un perfil privado queda oculto. Si lo vuelves a hacer público, sus demos publicadas volverán a escucharse. Para evitarlo, retíralas desde Mi demo.
+                Un perfil privado queda oculto. Si lo vuelves a hacer público, sus demos publicadas volverán a escucharse. Para evitarlo, retíralas desde Mis demos.
               </p>
             </div>
           ) : (

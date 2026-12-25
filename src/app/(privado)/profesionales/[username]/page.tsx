@@ -32,7 +32,7 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
   if (!data) notFound();
   const person = data as Professional;
   const published = await supabase.from("voice_demos").select("id,title,duration_ms")
-    .eq("profile_id", person.id).eq("status", "published").maybeSingle();
+    .eq("profile_id", person.id).eq("status", "published").order("slot");
   const name = person.full_name?.trim() || username;
   const details = [
     ["Idiomas", person.languages],
@@ -69,7 +69,7 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
         </div>
       </header>
       <ProfileTabs key={person.id} owner={person.id === user.id}
-        demo={published.data ?? null} demoError={Boolean(published.error)}
+        demos={published.data ?? []} demoError={Boolean(published.error)}
         intro={person.bio?.trim() || ""}
         tags={[...person.voice_tones, ...person.voice_ages, ...person.sound_skills, person.languages]
           .filter((tag): tag is string => Boolean(tag?.trim()))}>

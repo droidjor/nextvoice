@@ -8,7 +8,7 @@ import Icon from "@/components/ui/Icon";
 
 type Clip = { url: string; name: string; bytes: number };
 type Kind = "audio" | "video";
-type Props = { demo: PublicDemo | null; demoError: boolean; owner: boolean; intro: string; tags: string[]; children: ReactNode };
+type Props = { demos: PublicDemo[]; demoError: boolean; owner: boolean; intro: string; tags: string[]; children: ReactNode };
 
 function Player({ kind, clip }: { kind: Kind; clip: Clip }) {
   const [failed, setFailed] = useState(false);
@@ -33,7 +33,7 @@ function Player({ kind, clip }: { kind: Kind; clip: Clip }) {
   );
 }
 
-export default function ProfileTabs({ demo, demoError, owner, intro, tags, children }: Props) {
+export default function ProfileTabs({ demos, demoError, owner, intro, tags, children }: Props) {
   const [tab, select] = useState("Perfil");
   const [clips, setClips] = useState<Partial<Record<Kind, Clip>>>({});
   const [title, setTitle] = useState("");
@@ -56,7 +56,7 @@ export default function ProfileTabs({ demo, demoError, owner, intro, tags, child
     setClips(current => ({ ...current, [kind]: clip }));
   }
 
-  const tabs = owner ? ["Perfil", "Demos", "Vídeos", "Trayectoria"] : demo ? ["Perfil", "Demos", "Ficha"] : ["Perfil", "Ficha"];
+  const tabs = owner ? ["Perfil", "Demos", "Vídeos", "Trayectoria"] : demos.length ? ["Perfil", "Demos", "Ficha"] : ["Perfil", "Ficha"];
   const kind = tab === "Demos" ? "audio" : "video";
   const media = clips[kind];
   const featured = title.trim();
@@ -81,15 +81,15 @@ export default function ProfileTabs({ demo, demoError, owner, intro, tags, child
       </div>
 
       {tab === "Ficha" && children}
-      {demoError && tab === "Perfil" && <p role="status">No se pudo consultar la demo. Recarga el perfil.</p>}
-      {demo && (tab === "Perfil" || tab === "Demos") && (
+      {demoError && tab === "Perfil" && <p role="status">No se pudieron consultar las demos. Recarga el perfil.</p>}
+      {(tab === "Perfil" || tab === "Demos") && demos.map(demo => (
         <PublishedPlayer key={demo.id} demo={demo} />
-      )}
+      ))}
       {owner && tab !== "Ficha" && (
         <p className="nv-local-note">
           {hasPreview || tab !== "Perfil"
-            ? "Ensayo local · Lo que elijas aquí se pierde al recargar. Gestiona la demo guardada desde Mi perfil."
-            : "Solo tú ves tus ensayos locales. Para guardar o publicar, entra en Mi perfil → Mi demo."}
+            ? "Ensayo local · Lo que elijas aquí se pierde al recargar. Gestiona tus demos desde Mi perfil."
+            : "Solo tú ves tus ensayos locales. Para guardar o publicar, entra en Mi perfil → Mis demos."}
         </p>
       )}
 
