@@ -13,8 +13,8 @@ type State = {
 };
 const Context = createContext<State | null>(null);
 
-export function Bookmarks({ viewer, ids, children }: {
-  viewer: string; ids: string[]; children: ReactNode;
+export function Bookmarks({ viewer, ids, children, onRemoved }: {
+  viewer: string; ids: string[]; children: ReactNode; onRemoved?: (id: string) => void;
 }) {
   const [saved, setSaved] = useState<Set<string> | null>(null);
   const [busy, setBusy] = useState(new Set<string>());
@@ -25,7 +25,7 @@ export function Bookmarks({ viewer, ids, children }: {
   const list = ids.join(",");
 
   useEffect(() => {
-    if (!viewer || !list) return;
+    if (onRemoved || !viewer || !list) return;
     let controller: AbortController | undefined;
     async function refresh() {
       if (active.current.size) return;
@@ -57,7 +57,7 @@ export function Bookmarks({ viewer, ids, children }: {
       window.removeEventListener("focus", refresh);
       window.removeEventListener("pageshow", refresh);
     };
-  }, [viewer, list]);
+  }, [viewer, list, onRemoved]);
 
   useEffect(() => {
     if (!notice) return;
@@ -66,7 +66,7 @@ export function Bookmarks({ viewer, ids, children }: {
   }, [notice]);
 
   async function toggle(id: string, desired: boolean, title: string) {
-    if (!saved || problem || active.current.has(id)) return;
+    if ((!saved && !onRemoved) || problem || active.current.has(id)) return;
     active.current.add(id);
     version.current++;
     setBusy(new Set(active.current));
@@ -79,7 +79,8 @@ export function Bookmarks({ viewer, ids, children }: {
       if (!response.ok) { setNotice(bookmarkNotice(response.status)); return; }
       const result = await response.json();
       if (result.saved !== desired) throw new Error();
-      setSaved(previous => previous && changeBookmark(previous, id, desired));
+      if (onRemoved && !desired) onRemoved(id);
+      else setSaved(previous => previous && changeBookmark(previous, id, desired));
       setNotice(desired ? "Guardada en Mi selección · " + title : "Quitada de Mi selección · " + title);
     } catch { setNotice(bookmarkNotice(503)); }
     finally {
@@ -89,7 +90,7 @@ export function Bookmarks({ viewer, ids, children }: {
   }
 
   return (
-    <Context.Provider value={{ saved, busy, unavailable: problem, toggle }}>
+    <Context.Provider value={{ saved: onRemoved ? new Set(ids) : saved, busy, unavailable: problem, toggle }}>
       {children}
       <div role="status" aria-live="polite" className="nv-saved-notice">{notice}</div>
       {problem && <p role="status">No se pudieron consultar tus guardados. Recarga para reintentar.</p>}

@@ -8,6 +8,7 @@ import { navigationItems, isNavigationItemActive } from "./navigation.config";
 export default function MainNavigation() {
   const pathname = usePathname();
   return (
+    <>
     <nav className="nv-nav" aria-label="Navegación principal">
       {navigationItems.map(({ label, href, icon }) => (
         <Link key={href} href={href}
@@ -16,5 +17,10 @@ export default function MainNavigation() {
         </Link>
       ))}
     </nav>
+    <Link href="/seleccion" prefetch={false} aria-label="Mi selección" title="Mi selección"
+      aria-current={pathname === "/seleccion" ? "page" : undefined} className="nv-shelf-link">
+      <Icon name="bookmark" /><span>Mi selección</span>
+    </Link>
+    </>
   );
 }
