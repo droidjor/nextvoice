@@ -10,6 +10,9 @@ export const navigationItems = [
     icon: "search",
   },
   {
+    label: "Mensajes", href: "/mensajes", icon: "mail",
+  },
+  {
     label: "Mi perfil",
     href: "/perfil",
     icon: "person",

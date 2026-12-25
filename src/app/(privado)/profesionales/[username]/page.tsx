@@ -1,3 +1,4 @@
+import ContactButton from "@/features/messages/ContactButton";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -68,6 +69,7 @@ export default async function ProfessionalPage({ params }: { params: Promise<{ u
           </div>
           {primary && <PublishedPlayer key={primary.id} demo={primary} primary />}
           <div className="nv-actions">
+            {person.id !== user.id && <ContactButton viewer={user.id} target={person.id} name={name} />}
             {person.id === user.id && <Link href="/perfil" className="nv-action"><Icon name="edit" />Editar perfil</Link>}
             {person.id !== user.id && (
               <Bookmarks professional key={person.id} viewer={user.id} ids={[person.id]}>

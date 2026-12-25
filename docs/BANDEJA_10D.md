@@ -1,0 +1,7 @@
+# 10D · Bandeja de prueba
+
+Partir de 014 con una solicitud de fv06voz a nv06voz pendiente y un único mensaje. Mantener el servidor detenido. Ejecutar ensayo-10D.sql completo y solo antes de instalar 015. Comprobar 10D, true, pending, 1. Se ensayan los cambios dentro de una transacción con ROLLBACK. La última consulta solo devuelve el estado y recuento.
+
+Tras verificar el ensayo, aplicar 015_bandeja.sql una vez. Esperar 015, true, false, false, 1. No exponer nv_chat ni nv_contact_api. En desarrollo entra con nv06voz en Mensajes y lee la solicitud. Comprueba en otra sesión con fv06voz que aparece como enviada y no permite responder. Acepta con nv06voz, envía una respuesta ficticia y pulsa Actualizar desde fv06voz. Comprueba el intercambio en ambas direcciones.
+
+No rechazar ni bloquear el primer contacto real de prueba. Ambas acciones ocultan el hilo a los dos participantes y en este piloto no hay interfaz para revertirlas. El bloqueo no borra el historial. No usar con cuentas reales. Se muestra el alias actual, sin nombre privado, correo ni foto. No hay confirmaciones de lectura. Actualización manual, hora de Madrid, últimos 100 hilos y últimos 100 mensajes por hilo. Los borradores no se conservan al volver a la lista. Si hay un error de conexión, comprobar el historial antes de reenviar. Antes de producción quedan paginación, desbloqueo, control de duplicados en reintentos, moderación y pruebas de concurrencia y móvil.
