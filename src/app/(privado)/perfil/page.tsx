@@ -4,6 +4,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+import { preferences, previewContact, type ContactPreference } from "@/features/messages/contact";
 import PrivateDemo from "@/features/audio/PrivateDemo";
 import Image from "next/image";
 import Icon from "@/components/ui/Icon";
@@ -23,6 +24,7 @@ type Profile = Career & {
   profile_visibility: "public" | "private";
   show_location: boolean;
   allow_messages: boolean;
+  contact_preference: ContactPreference;
 };
 
 export default function PerfilPage() {
@@ -54,7 +56,7 @@ export default function PerfilPage() {
         const [profileResult, categoriesResult] = await Promise.all([
           supabase
             .from("profiles")
-            .select("id, username, full_name, avatar_url, user_type, bio, location, profile_visibility, show_location, allow_messages, start_year, availability, languages, voice_sex, voice_tones, voice_ages, accents, source_languages, target_languages, sound_skills")
+            .select("id, username, full_name, avatar_url, user_type, bio, location, profile_visibility, show_location, allow_messages, contact_preference, start_year, availability, languages, voice_sex, voice_tones, voice_ages, accents, source_languages, target_languages, sound_skills")
             .eq("id", user.id)
             .single(),
 
@@ -166,6 +168,7 @@ export default function PerfilPage() {
           profile_visibility: profile.user_type === "fan" ? "private" : profile.profile_visibility,
           show_location: profile.show_location,
           allow_messages: profile.allow_messages,
+          contact_preference: profile.contact_preference,
         })
         .eq("id", user.id)
         .select("id")
@@ -524,7 +527,7 @@ export default function PerfilPage() {
               </span>
 
               <span className="mt-1 block text-xs text-[var(--muted)]">
-                Permitir que otros usuarios puedan contactarte.
+                Preferencia para la próxima versión de mensajería. Aún no se envían mensajes.
               </span>
             </span>
 
@@ -537,6 +540,35 @@ export default function PerfilPage() {
               className="h-5 w-5 accent-[var(--secondary)]"
             />
           </label>
+
+          {profile.user_type === "professional" && (
+            <fieldset className="space-y-3">
+              <legend className="text-sm font-semibold">Primer contacto desde tu ficha</legend>
+              {profile.allow_messages && preferences.map(option => (
+                <label key={option.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3 text-sm has-checked:border-[var(--secondary)]">
+                  <input type="radio" name="contact_preference" value={option.id}
+                    className="h-5 w-5 shrink-0 accent-[var(--secondary)]"
+                    checked={profile.contact_preference === option.id}
+                    onChange={() => updateField("contact_preference", option.id)} />
+                  {option.label}
+                </label>
+              ))}
+              <div aria-live="polite" className="rounded-xl bg-[var(--background)] p-4 text-sm">
+                {(["professional", "fan"] as const).map(sender => (
+                  <div key={sender} className="flex justify-between gap-2 py-1">
+                    <span>{sender === "professional" ? "Profesionales" : "Aficionados"}</span>
+                    <strong className="text-[var(--secondary)]">{previewContact(profile.allow_messages,
+                      profile.profile_visibility === "public", profile.contact_preference, sender)}</strong>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs leading-relaxed text-[var(--muted)]">
+                {!profile.allow_messages ? "Has desactivado los mensajes. Conservaremos tu opción para cuando vuelvas a activarlos."
+                  : profile.profile_visibility !== "public" ? "Tu ficha está oculta. La opción se aplicará cuando la hagas pública."
+                  : "Cada usuario elige su tipo de cuenta al registrarse. Si prefieres revisar cada contacto, pide solicitud a todos."}
+              </p>
+            </fieldset>
+          )}
 
         </section>
 

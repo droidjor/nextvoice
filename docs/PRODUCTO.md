@@ -75,3 +75,9 @@ Propuesta pendiente de validación. Integrar los directos en los eventos del tab
 **Alcance inicial.** Solo organizadores invitados. Usar un servicio externo de emisión con enlace desde el tablón. NextVoice gestiona convocatoria, participantes, reto e insignias. Acordar quién puede acceder, límites de duración y gasto, moderación y permisos de los participantes sobre el material. Sin grabación por defecto. Queda descartado el doblaje sincronizado en remoto.
 
 **Cómo decidir si merece la pena.** Medir asistencia, minutos vistos, participación posterior en el reto, coste por asistente y tiempo de moderación. Si hay demanda recurrente, evaluar un reproductor integrado y emisiones de escuelas y estudios. Presupuestar distribución según espectadores por minutos medios, almacenamiento de grabaciones y repeticiones. Revisar tarifas antes de contratar.
+
+## 26 de diciembre de 2026 · Carpetas privadas de casting
+
+Se aprueba incorporar las carpetas dentro de Mi selección después de la mensajería. El primer caso de uso es el de dirección de doblaje. Se mantiene la navegación principal de tres pestañas. El acceso exclusivo para directores, la monetización y las notas privadas quedan sin decidir.
+
+El diseño y la prueba de aceptación están en [Carpetas de casting](CARPETAS_CASTING.md). La maqueta de reunión es independiente de la aplicación.
