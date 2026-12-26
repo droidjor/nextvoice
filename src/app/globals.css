@@ -199,6 +199,27 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
   color:var(--secondary); font-size:15px; font-weight:650;
 }
 .nv-open-profile { justify-content:center; }
+/* El enlace existente cubre la tarjeta sin envolver sus controles. */
+article:is(.nv-level-host,.nv-person-card) {
+  position:relative;
+  isolation:isolate;
+}
+article:is(.nv-level-host,.nv-person-card) > .nv-card-links > a.nv-open-profile::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:3;
+  cursor:pointer;
+}
+article:is(.nv-level-host,.nv-person-card) > .nv-card-links > button,
+article.nv-level-host > .nv-card-body > .nv-preview {
+  position:relative;
+  z-index:4;
+}
+article:is(.nv-level-host,.nv-person-card):has(> .nv-card-links > a.nv-open-profile:focus-visible) {
+  outline:2px solid #d5abff;
+  outline-offset:3px;
+}
 .nv-open-profile span { font-size:21px; }
 .nv-open-profile:hover,.nv-back:hover { text-decoration:underline; }
 .nv-back { width:fit-content; margin-bottom:8px; }
@@ -618,3 +639,11 @@ dialog.nv-contact {
 }
 .nv-color-choice i,.nv-folder-choice i { display:inline-block; width:15px; height:15px; flex:none; border-radius:50%; }
 .nv-color-choice button[aria-pressed=true] { border-color:#dac2fe; background:#d89aff14; }
+
+.nv-cast-queue { display:grid; gap:.65rem; justify-items:start; min-width:0; overflow-wrap:anywhere; }
+.nv-cast-queue [role=status]:empty, .nv-cast-queue audio[hidden] { display:none; }
+.nv-cast-queue strong { display:block; font-size:1.05rem; }
+.nv-cast-queue small { color:#dec2ff; }
+.nv-cast-queue audio { width:100%; min-width:0; color-scheme:dark; }
+.nv-cast-queue > div:last-child { display:flex; flex-wrap:wrap; gap:.5rem; }
+.nv-cast-queue button { min-height:44px; }

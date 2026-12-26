@@ -1,5 +1,6 @@
+import CastingQueue from "./CastingQueue";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { readPeople } from "@/features/profiles/SavedPeople";
 import { profilePath } from "@/features/profiles/directory";
@@ -28,7 +29,11 @@ async function readCasting(viewer:string, signal:AbortSignal):Promise<Data> {
   return {folders,entries,people:await readPeople(viewer,signal)};
 }
 
-export default function Casting({viewer,demos}:{viewer:string; demos:Picked[]}) {
+export type CastingNavigation = { backToFolders: () => void };
+
+export default function Casting({viewer,demos,ref}:{
+  viewer:string; demos:Picked[]; ref?:Ref<CastingNavigation>;
+}) {
   const [data,setData] = useState<Data|null>(null);
   const [active,setActive] = useState("");
   const [edit,setEdit] = useState(false);
@@ -81,6 +86,12 @@ export default function Casting({viewer,demos}:{viewer:string; demos:Picked[]}) 
     setQuery("");
     setNote("");
   }
+
+  function backToFolders() {
+    if (folder && !lock.current) open("");
+  }
+
+  useImperativeHandle(ref, () => ({ backToFolders }));
 
   async function change(action:"save"|"delete"|"person"|"demo", target="", remove=false) {
     if (lock.current || (action === "save" && !label)) return;
@@ -145,9 +156,10 @@ export default function Casting({viewer,demos}:{viewer:string; demos:Picked[]}) 
     return <button type="button" disabled={busy} className="nv-outline"
       onClick={() => change(kind,id,included)}>{included ? "Quitar de la carpeta" : "+ Añadir"}</button>;
   }
+  const tracks = clips.flatMap(row => row.available ? [row.available] : []);
   return <section className="nv-casting">
     <div className="nv-mail-bar">
-      {folder && <button className="nv-more" disabled={busy} onClick={() => open("")}>← Carpetas</button>}
+      {folder && <button className="nv-more" disabled={busy} onClick={backToFolders}>← Carpetas</button>}
       <h2>{folder?.name ?? "Carpetas de casting"}</h2>
       {!edit && <button className={folder ? "nv-outline" : "nv-action"} disabled={busy}
         onClick={() => {setColor(folder?.color ?? "violet");setName(folder?.name ?? "");setEdit(true);setNote("");}}>
@@ -202,6 +214,8 @@ export default function Casting({viewer,demos}:{viewer:string; demos:Picked[]}) 
         </article>;
       })}</div>
       {!!clips.length && <h3>Demos</h3>}
+      {!adding && tracks.length > 1 && <CastingQueue claim={claim} tracks={tracks}
+        key={[folder.id, ...tracks.map(t => t.demo.id)].join(":")} />}
       <div className="nv-shelf-grid">{clips.map(({id,available}) =>
         <article className="nv-shelf-card" key={id}>
           {available ? <><strong>{available.voice.full_name || available.voice.username || "Profesional"}</strong>
