@@ -10,7 +10,7 @@ import { categoryLabel } from "./categories";
 import { profilePath } from "./directory";
 import { matchesPerson, orderedPeople, type SavedPerson } from "./peopleList";
 
-async function readPeople(viewer: string, signal: AbortSignal) {
+export async function readPeople(viewer: string, signal: AbortSignal) {
   const client = createClient();
   const ids: string[] = [];
   for (let offset = 0; ; offset += 100) {

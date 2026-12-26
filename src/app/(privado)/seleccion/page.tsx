@@ -1,5 +1,6 @@
 "use client";
 
+import Casting from "@/features/casting/Casting";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -47,7 +48,8 @@ async function readShelf(signal: AbortSignal): Promise<Shelf> {
 }
 
 export default function SelectionPage() {
-  const [people, setPeople] = useState(false);
+  const [tab, setTab] = useState<"people" | "demos" | "casting">("demos");
+  const people = tab === "people";
   const [shelf, setShelf] = useState<Shelf | null>(null);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
@@ -113,15 +115,17 @@ export default function SelectionPage() {
         <div>
           <span><Icon name="bookmark" /> Solo tú puedes ver esta lista</span>
           <h1>Mi selección</h1>
-          {shelf && !people && <p aria-live="polite">{items.length === 1 ? "1 demo" : items.length + " demos"}
+          {shelf && tab === "demos" && <p aria-live="polite">{items.length === 1 ? "1 demo" : items.length + " demos"}
             {items.length > 1 && " · Los más recientes primero"}</p>}
+          {tab === "casting" && <p>Carpetas privadas de casting</p>}
           {people && <p>Perfiles guardados · Los más recientes primero</p>}
         </div>
         <Link href="/comunidad/usuarios" className="nv-outline"><Icon name="search" />Buscar voces</Link>
       </header>
       <div className="nv-shelf-tabs" role="group" aria-label="Tipo de selección">
-        <button type="button" aria-pressed={!people} onClick={() => setPeople(false)}>Demos</button>
-        <button type="button" aria-pressed={people} onClick={() => setPeople(true)}>Profesionales</button>
+        <button type="button" aria-pressed={tab === "demos"} onClick={() => setTab("demos")}>Demos</button>
+        <button type="button" aria-pressed={people} onClick={() => setTab("people")}>Profesionales</button>
+        <button type="button" aria-pressed={tab === "casting"} onClick={() => setTab("casting")}>Carpetas</button>
       </div>
       {failed && <div className="nv-sheet" role="alert">
         <h2>No se pudo cargar tu selección</h2>
@@ -129,8 +133,9 @@ export default function SelectionPage() {
         <button type="button" className="nv-more" onClick={() => window.location.reload()}>Reintentar</button>
       </div>}
       {!shelf && !failed && <p role="status">Cargando tu selección…</p>}
+      {shelf && tab === "casting" && <Casting key={shelf.viewer} viewer={shelf.viewer} demos={items} />}
       {shelf && people && <SavedPeople key={shelf.viewer} viewer={shelf.viewer} />}
-      {shelf && !people && <Bookmarks key={shelf.viewer} viewer={shelf.viewer} ids={items.map(item => item.id)} onRemoved={removed}>
+      {shelf && tab === "demos" && <Bookmarks key={shelf.viewer} viewer={shelf.viewer} ids={items.map(item => item.id)} onRemoved={removed}>
         {!items.length ? (
           <section className="nv-sheet">
             <h2>Tu primera voz favorita</h2>

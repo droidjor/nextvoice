@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { removalWarning } from "@/features/casting/folders";
 import { createClient } from "@/lib/supabase/client";
 import { bookmarkNotice, changeBookmark } from "./bookmarkState";
 import { profileGroups } from "./directoryAudio";
@@ -81,6 +82,16 @@ export function Bookmarks({ viewer, ids, children, onRemoved, professional = fal
     setBusy(new Set(active.current));
     setNotice("");
     try {
+      if (!desired) {
+        const impact = await createClient().from("casting_items").select("id", { count:"exact", head:true })
+          .eq("owner_id", viewer).eq(professional ? "professional_id" : "demo_id", id);
+        if (impact.error || impact.count === null) {
+          setNotice("No se pudieron comprobar las carpetas. El favorito se conserva.");
+          return;
+        }
+        const warning = removalWarning(impact.count);
+        if (warning && !window.confirm(warning)) return;
+      }
       const response = await fetch("/api/guardados", {
         method: desired ? "PUT" : "DELETE", cache: "no-store",
         headers: { "x-nv-profile": viewer, [professional ? "x-nv-professional" : "x-nv-demo"]: id },
