@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { villainLines, currentLine } from "./challenge";
 import { inspectTake, fits } from "./rehearsal";
 
+const official="/api/escena-reto";
 export default function Scene() {
-  const [url,setUrl]=useState("");
+  const picker=useRef<HTMLInputElement>(null);
+  const [name,setName]=useState("");
+  const [url,setUrl]=useState(official);
   const [line,setLine]=useState(-1);
   const [message,setMessage]=useState("");
-  useEffect(()=>()=>{if(url) URL.revokeObjectURL(url);},[url]);
+  useEffect(()=>()=>{if(url && url!==official) URL.revokeObjectURL(url);},[url]);
 
   function clear(note:string) {
     setUrl("");
@@ -24,18 +27,26 @@ export default function Scene() {
             <span>{(at/1000).toFixed(2).replace(".",",")} s</span>{text}
           </li>)}
       </ol>
-      <label className="nv-source">Abrir escena local · MP4 de hasta 30 s y 20 MiB
-        <input type="file" accept=".mp4,video/mp4" onChange={event=>{
+      <p>{url===official ? "Escena del reto · Sin doblaje · 14 s" : url ? "En tu dispositivo · "+name : "También puedes ensayar solo con el guion."}</p>
+      <div className="nv-actions">
+        {url!==official && <button type="button" className="nv-action" onClick={()=>{
+          setLine(-1);setMessage("");setUrl(official);
+        }}>Abrir escena del reto</button>}
+        <button type="button" className="nv-outline" onClick={()=>picker.current?.click()}>
+          {url && url!==official ? "Cambiar MP4 local" : "Elegir MP4 local"}
+        </button>
+        <input hidden ref={picker} type="file" accept=".mp4,video/mp4" onChange={event=>{
           const file=event.target.files?.[0];
           event.target.value="";
           if(!file) return;
           if(inspectTake(file.name,file.size)!=="video") return setMessage("Elige un MP4 de hasta 20 MiB.");
           setLine(-1);
           setMessage("");
+          setName(file.name);
           setUrl(URL.createObjectURL(file));
         }}/>
-      </label>
-      <p>Usa la versión para doblar de El Quinto Eco. Puedes ensayar también sin vídeo.</p>
+      </div>
+      <p className="mt-3">MP4 local opcional · Hasta 30 s y 20 MiB. El archivo se queda en tu dispositivo.</p>
       <p role="status">{message}</p>
     </div>
     {url && <div>
@@ -43,7 +54,9 @@ export default function Scene() {
         onLoadedMetadata={e=>{if(!fits(e.currentTarget.duration)) clear("Elige un vídeo de hasta 30 segundos.");}}
         onTimeUpdate={e=>setLine(currentLine(e.currentTarget.currentTime))}
         onEnded={()=>setLine(-1)}
-        onError={()=>clear("No se pudo reproducir la escena. Prueba otro MP4.")}/>
+        onError={()=>clear(url===official
+          ? "Escena no disponible. Comprueba tu sesión, vuelve a abrir la escena o elige un MP4 local."
+          : "No se pudo reproducir la escena. Prueba otro MP4.")}/>
       <button type="button" className="nv-outline mt-3" onClick={()=>clear("")}>Quitar escena</button>
     </div>}
   </div>;
