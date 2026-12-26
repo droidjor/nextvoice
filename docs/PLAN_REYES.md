@@ -48,6 +48,26 @@ Para comparar dos intenciones, rey bondadoso y villano, grabar con voz propia es
 
 **Conclusión de la reunión** — Pendiente.
 
+### 13E · Emotes que se ganan participando
+
+**Para la reunión del 28 de diciembre.** Mostrar la toma de El Quinto Eco desde las cuentas de Jorge y del autor. En el piloto ambos ven «Estelar 1» y cuatro contadores a cero. Jorge ve marcada su elección. Las cinco reacciones de Legado están disponibles para todas las cuentas que pueden reaccionar.
+
+**Propuesta para el muro, inspirada en Discord**
+
+- Bajo cada toma, mostrar solo los emotes que ha recibido, con su icono y cantidad. Al lado, un botón «Añadir reacción» abre el selector. Sin reacciones, solo queda ese botón. El autor ve los recuentos sin botón para reaccionar a su propia toma.
+- Al elegir un emote, aparece debajo de la toma. Si ya está, se suma al contador. Resaltar la elección propia. Conservar una reacción por persona y toma, permitir cambiarla o quitarla y ocultar los contadores que bajen a cero.
+- Si hay muchas reacciones distintas, agrupar las que no quepan en «Ver más». En móvil, abrir el selector desde abajo. Mantener la reproducción y permitir elegir con teclado. Dar un nombre accesible a cada icono.
+- En el selector, mostrar recientes y colecciones desbloqueadas. Los emotes ganados por otras personas se ven en el muro. Si aún no tienes uno, al pulsarlo puedes descubrir cómo conseguirlo. El servidor deberá comprobar el desbloqueo antes de aceptar la reacción.
+
+**Para decidir juntos**
+
+- ¿Qué se gana al completar el primer reto? Probar una recompensa por participar, sin depender de votos ni clasificaciones.
+- ¿Qué actividades, eventos o retos temporales tendrán emotes propios? ¿Se conservarán al terminar el evento?
+- ¿Legado seguirá disponible para todos o será un recuerdo de los primeros participantes? Valorar las colecciones Premium por separado.
+- ¿Qué dibujos y nombres se quedan tras probarlos en móvil?
+
+**Conclusión de la reunión** — Pendiente. El selector y las recompensas quedan como propuesta.
+
 ## Si el tiempo se acorta
 
 Ensayar primero el recorrido que ya funciona. Si el vídeo aún falla en móvil o quedan dudas sobre permisos, mostrar una ficha con destacados de texto y demos existentes. Reservar tiempo para revisar el registro, el historial y la reproducción en dos sesiones. Aplazar enlaces públicos, reacciones, pagos y directos. El doblaje sincronizado en remoto queda fuera del plan.
