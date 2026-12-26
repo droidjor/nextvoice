@@ -1,11 +1,12 @@
 import { serverClient } from "@/lib/supabase/audioServer";
 import { createClient } from "@/lib/supabase/server";
+import { nextSlot, videoTitle } from "@/features/video/library";
 import { prepareVideo } from "@/features/video/inspect";
 import { previewBytes } from "@/features/video/preview";
 
 export const runtime = "nodejs";
 const bucket = "nextvoice-videos";
-const fields = "id,title,status,duration_ms,width,height,size_bytes,created_at";
+const fields = "id,slot,title,status,duration_ms,width,height,size_bytes,created_at";
 const headers = { "Cache-Control":"private, no-store", "X-Content-Type-Options":"nosniff",
   "Cross-Origin-Resource-Policy":"same-origin", Vary:"Cookie, X-NV-Profile, X-NV-Video" };
 const reply = (value:unknown,status=200) => Response.json(value,{status,headers});
@@ -43,13 +44,25 @@ async function handle(request:Request) {
   const admin = serverClient();
   if (!admin) return fail("Revisa la configuración del servidor.",503);
   // Solo el servidor puede ver y recuperar reservas incompletas del titular autenticado.
-  const lookup = await admin.from("profile_videos").select(fields).eq("profile_id",uid).maybeSingle();
+  const lookup = await admin.from("profile_videos").select(fields).eq("profile_id",uid).order("slot");
   if (lookup.error) return fail("No se pudo consultar tu vídeo.",503);
-  const video = lookup.data;
+  const videos = lookup.data ?? [];
   const id = request.headers.get("x-nv-video");
-  const store = admin.storage.from(bucket);
+  const video = videos.find(row => row.id === id);
   const path = (key:string) => uid + "/" + key + ".mp4";
-  if (request.method === "GET" && !id) return reply({video});
+  if (request.method === "GET" && !id) return reply({videos});
+  const title = videoTitle(request.headers.get("x-nv-title"));
+  if ((request.method === "POST" || request.method === "PATCH") && !title)
+    return fail("Escribe un título de 1 a 100 caracteres.",400);
+  if (request.method === "PATCH") {
+    if (!video || video.status !== "private") return fail("El vídeo ha cambiado. Recarga el perfil.",409);
+    const changed = await admin.from("profile_videos").update({title})
+      .eq("profile_id",uid).eq("id",video.id).eq("status","private").eq("title",video.title)
+      .select(fields).single();
+    if (changed.error || !changed.data) return fail("No se pudo actualizar el título. Recarga el perfil.",409);
+    return reply({video:changed.data});
+  }
+  const store = admin.storage.from(bucket);
   if (request.method === "DELETE") {
     if (!video || id !== video.id) return fail("El vídeo ha cambiado. Actualiza la página.",409);
     if (video.status === "pending" && Date.now()-Date.parse(video.created_at)<600000)
@@ -66,7 +79,8 @@ async function handle(request:Request) {
   }
   if (request.method === "GET" && (!video || video.id !== id || video.status !== "private"))
     return fail("Vídeo no disponible.",404);
-  if (request.method === "POST" && video) return fail("Ya tienes un vídeo o una reserva. Recarga el perfil.",409);
+  const slot = nextSlot(videos);
+  if (request.method === "POST" && !slot) return fail("Tienes cuatro vídeos o reservas. Libera un hueco primero.",409);
   const {data:config,error:configError} = await admin.storage.getBucket(bucket);
   if (configError || !config || config.public !== false || Number(config.file_size_limit) !== previewBytes ||
       config.allowed_mime_types?.length !== 1 || config.allowed_mime_types[0] !== "video/mp4")
@@ -84,10 +98,6 @@ async function handle(request:Request) {
   if (request.method !== "POST") return fail("Método no admitido.",405);
   if (request.headers.get("content-type") !== "video/mp4") return fail("Elige un MP4.",415);
   if (Number(request.headers.get("content-length")) > previewBytes) return fail("Máximo 20 MiB.",413);
-  let title:string;
-  try { title = decodeURIComponent(request.headers.get("x-nv-title") ?? "").trim(); }
-  catch { return fail("Título incorrecto.",400); }
-  if (!title || [...title].length > 100 || /\p{Cc}/u.test(title)) return fail("Escribe un título de 1 a 100 caracteres.",400);
   if (processing) return fail("Hay otro vídeo en proceso. Inténtalo en un momento.",429);
   processing = true;
   try {
@@ -96,7 +106,7 @@ async function handle(request:Request) {
     const clip = await prepareVideo(bytes,previewBytes);
     if (!clip) return fail("Comprueba el MP4. Usa H.264, audio AAC opcional, hasta 720p y 30 segundos.",422);
     if (request.signal.aborted) return fail("Subida cancelada.",408);
-    const reserved = await admin.from("profile_videos").insert({profile_id:uid,title,...clip.metadata}).select("id").single();
+    const reserved = await admin.from("profile_videos").insert({profile_id:uid,slot,title,...clip.metadata}).select("id").single();
     if (reserved.error || !reserved.data) return fail("No se pudo reservar el vídeo. Actualiza tu perfil.",409);
     const key = reserved.data.id;
     const upload = await store.upload(path(key),clip.file,{contentType:"video/mp4",upsert:false,cacheControl:"0"});
@@ -112,4 +122,4 @@ async function route(request:Request) {
   try { return await handle(request); }
   catch { return fail("Error de vídeo. Recarga el perfil y revisa el servidor.",503); }
 }
-export { route as GET, route as POST, route as DELETE };
+export { route as GET, route as POST, route as PATCH, route as DELETE };

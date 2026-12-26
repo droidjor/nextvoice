@@ -316,7 +316,7 @@ export default function EditProfilePage() {
             <button type="button" className="nv-action" onClick={returnToProfile} disabled={saving}
               aria-label="Mis datos · Volver a mi perfil"><Icon name="person" />Mis datos</button>
             {profile.user_type === "professional" && <a className="nv-outline" href="#mi-demo"><Icon name="mic" />Mis demos</a>}
-            {profile.user_type === "professional" && <a className="nv-outline" href="#mi-video">Mi vídeo</a>}
+            {profile.user_type === "professional" && <a className="nv-outline" href="#mi-video">Mis vídeos</a>}
             <a className="nv-outline" href="#privacidad">Privacidad</a>
             <SignOutButton disabled={saving} />
           </div>
