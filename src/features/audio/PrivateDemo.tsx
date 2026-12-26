@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AudioStudio from "@/features/studios/AudioStudio";
 import Icon from "@/components/ui/Icon";
 import { categories, categoryName, publishedOrder } from "./presentation";
 import { demoLimit, pilot } from "./pilot";
@@ -48,6 +49,7 @@ export default function PrivateDemo({ profileId, visible }: { profileId: string;
   const [demos, setDemos] = useState<Demo[]>();
   const [selected, setSelected] = useState("");
   const demo = demos?.find(item => item.id === selected);
+  const [sourceKey,resetInput] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
@@ -201,15 +203,27 @@ export default function PrivateDemo({ profileId, visible }: { profileId: string;
         </div>
         {demos.length === demoLimit && <p>Biblioteca completa. Para liberar un hueco, elimina una toma privada.</p>}
       </>}
+      {demos && <AudioStudio profileId={profileId} busy={busy} full={demos.length>=demoLimit}
+        onClip={clip=>{
+          choose("");
+          resetInput(n=>n+1);
+          setFile(clip);
+          setNotice("Recorte preparado. Revisa el título y la categoría y guarda la demo privada.");
+          requestAnimationFrame(()=>document.querySelector<HTMLInputElement>("#nv-demo-title")?.focus());
+        }} />}
       {demos && demos.length < demoLimit && (
         <form hidden={Boolean(selected)} className="nv-try" onSubmit={event => { event.preventDefault(); const form = event.currentTarget; void save(false, form); }}>
           <div className="nv-fields">
-            <label>Título<input required maxLength={100} disabled={busy} placeholder="Ej. Narración · Bosque"
+            <label>Título<input id="nv-demo-title" required maxLength={100} disabled={busy} placeholder="Ej. Narración · Bosque"
               value={title} onChange={event => setTitle(event.target.value)} /></label>
             <Category value="other" busy={busy} />
-            <label>MP3 · 30 segundos · 3 MiB como máximo<input required type="file" disabled={busy}
-              accept=".mp3,audio/mpeg" onChange={event => setFile(event.target.files?.[0] ?? null)} /></label>
+            <label>{file ? "Cambiar MP3" : "MP3 · 30 segundos · 3 MiB como máximo"}<input key={sourceKey} type="file" disabled={busy}
+              accept=".mp3,audio/mpeg" onChange={event => {
+                const next=event.target.files?.[0];
+                if (next) {setFile(next);setNotice("");setProblem("");}
+              }} /></label>
           </div>
+          {file && <p className="mb-3">MP3 seleccionado · <strong>{file.name}</strong></p>}
           <button type="submit" className="nv-action disabled:opacity-50" disabled={busy || !title.trim() || !file}>
             {busy ? "Comprobando y guardando…" : "Guardar demo privada"}
           </button>
