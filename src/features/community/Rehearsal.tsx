@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useContext, type ReactNode, useEffect, useRef, useState } from "react";
+import Scene from "./Scene";
+import { villainLines } from "./challenge";
 import Icon from "@/components/ui/Icon";
 import { pauseOthers } from "@/features/audio/pilot";
 import { inspectTake, fits, clock, replaceTake } from "./rehearsal";
@@ -114,16 +116,16 @@ export default function Rehearsal({children}:{children?:ReactNode}) {
     </> :
     <section className="nv-cover nv-challenge">
       <div className="nv-copy">
-        <span className="nv-eyebrow"><Icon name="cup" /> Reto de doblaje · Ensayo local</span>
-        <h2>Fandub de villano</h2>
-        <p>Una frase, dos intenciones. ¿Da más miedo un susurro o una amenaza a gritos?</p>
+        <span className="nv-eyebrow"><Icon name="cup" /> Reto 01 · Doblaje · 14 s</span>
+        <h2>El Quinto Eco</h2>
+        <p>Un villano, cinco pitidos y dos formas de decir la última frase.</p>
         <button ref={trigger} type="button" className="nv-action mt-5" aria-expanded={open}
           aria-controls="nv-rehearsal" onClick={()=>open ? close() : toggle(true)}>
           <Icon name="mic" />{open ? "Cerrar ensayo" : "Ensayar el reto"}
         </button>
         <details>
           <summary>Ver el guion</summary>
-          <blockquote>«Adelante, abre la puerta. Llevo cien años esperando que alguien cometa ese error».</blockquote>
+          <blockquote>«{villainLines.map(cue=>cue.line).join(" ")}»</blockquote>
         </details>
       </div>
     </section>}
@@ -134,8 +136,9 @@ export default function Rehearsal({children}:{children?:ReactNode}) {
           pauseOthers(event.target,(studio ? document : event.currentTarget).querySelectorAll<HTMLMediaElement>("video,audio"));
       }}>
       {open && <>
+        {!studio && <Scene />}
         <h2><Icon name="sound" />Compara tus tomas</h2>
-        {studio ? <p>Ensayo local de Studios · Puedes cerrar el cortador y conservar aquí tus tomas mientras sigas en esta página.</p> : <blockquote>«Adelante, abre la puerta. Llevo cien años esperando que alguien cometa ese error».</blockquote>}
+        {studio && <p>Ensayo local de Studios · Puedes cerrar el cortador y conservar aquí tus tomas mientras sigas en esta página.</p>}
         <p>Elige grabaciones de hasta 30 segundos. Se reproducen en este dispositivo. Nada se publica ni se guarda al salir.</p>
         <div className="nv-takes">
           {slots.map(slot=>{
@@ -149,7 +152,7 @@ export default function Rehearsal({children}:{children?:ReactNode}) {
             };
             return <article key={slot} className={favorite===slot ? "nv-chosen" : ""}>
               <h3>{label} {favorite===slot && <span>★ Elegida</span>}</h3>
-              {!studio && <p>{slot===0 ? "Habla con calma. Ya sabes cómo termina." : "Deja que se te escape la rabia al final."}</p>}
+              {!studio && <p>{slot===0 ? "Dilo con calma, como si ya hubieras ganado." : "Baja la voz en «cuenta atrás». Haz que se acerquen para escucharte."}</p>}
               {clip && media && <>
                 <strong>{clip.name} · {clip.seconds ? clock(clip.seconds) : "Leyendo…"}</strong>
                 {clip.kind==="video" ? <video key={clip.url} playsInline {...media} /> : <audio key={clip.url} {...media} />}

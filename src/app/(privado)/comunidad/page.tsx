@@ -4,7 +4,7 @@ import Icon from "@/components/ui/Icon";
 
 const activities = [
   ["calendar", "Eventos", "Convocatorias para fandubs y sesiones de grabación."],
-  ["cup", "Retos", "Pruebas de interpretación y concursos de NextVoice."],
+  ["cup", "Próximos retos", "Nuevas escenas para practicar interpretación."],
   ["sound", "Actividades", "Proyectos y desafíos propuestos por la comunidad."],
   ["pin", "Encuentros", "Quedadas en salones del manga y festivales."],
 ] as const;
