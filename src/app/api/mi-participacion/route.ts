@@ -52,7 +52,7 @@ async function handle(request:Request) {
   const old:Draft|null=lookup.data;
   const alias:string|null=profile.data?.username ?? null;
   const entries=()=>admin.from("challenge_entries");
-  const entryFields="id,state,signature,alias_snapshot";
+  const entryFields="id,state,signature,alias_snapshot,review_reason";
   let entry:Entry|null=null;
   if(old) {
     const found=await entries().select(entryFields).eq("revision",old.revision).maybeSingle();
@@ -65,7 +65,7 @@ async function handle(request:Request) {
   const intent=request.headers.get("x-nv-intent");
   if(request.method==="PATCH" && intent==="withdraw") {
     if(!old || !entry || !canWithdraw(entry,request.headers.get("x-nv-entry"))) return fail(409);
-    const removed=await entries().delete().match({revision:old.revision,id:entry.id,state:"pending"})
+    const removed=await entries().delete().match({revision:old.revision,id:entry.id,state:entry.state})
       .select("id").maybeSingle();
     if(removed.error) return fail(503);
     if(!removed.data) return fail(409);

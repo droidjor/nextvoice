@@ -18,7 +18,7 @@ test("Nunca publicar sin elección y confirmación de derechos",()=>{
   for(const mode of [null,"","invalid"]) assert.equal(submission(mode,"yes","fan",null),null);
   for(const confirm of [null,"","no"]) assert.equal(submission("anonymous",confirm,"fan",null),null);
 });
-test("Retirar solo la solicitud pendiente exacta",()=>{
+test("Retirar solo la solicitud exacta en estados conocidos",()=>{
   const current={state:"pending",id:"segunda"};
   assert.ok(canWithdraw(current,"segunda"));
   assert.ok(!canWithdraw(current,"primera"));

@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { serverClient } from "@/lib/supabase/audioServer";
+import ReviewPanel from "@/features/community/ReviewPanel";
 import Rehearsal from "@/features/community/Rehearsal";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
@@ -13,9 +15,13 @@ const activities = [
 export default async function ComunidadPage() {
   const db=await createClient();
   const {data:{user}}=await db.auth.getUser();
+  const admin=serverClient();
+  const moderator=user && admin ? await admin.from("challenge_moderators").select("profile_id")
+    .eq("profile_id",user.id).maybeSingle() : null;
   return (
     <div className="nv-board">
       <h1 className="sr-only">Tablón de la comunidad</h1>
+      {user && moderator?.data?.profile_id===user.id && <ReviewPanel key={"review-"+user.id} viewer={user.id}/>}
       <Rehearsal key={user?.id} viewer={user?.id} />
       <div className="nv-section-title">
         <h2>En el tablón</h2>

@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from "react";
+import {states,reasons} from "./review";
 import {signatureLabel,type Entry,type Signature} from "./submission";
 import type {Draft} from "./draft";
 
@@ -99,12 +100,14 @@ export default function DraftPanel({viewer,takes}:Props) {
 
   return <section className="nv-studios" aria-label="Mi participación">
     <div className="nv-studio-head">
-      <div><small>El Quinto Eco · {entry ? "En revisión" : "Solo tú"}</small><h3>Mi participación</h3></div>
+      <div><small>El Quinto Eco · {entry ? states[entry.state] : "Solo tú"}</small><h3>Mi participación</h3></div>
       <button type="button" className="nv-outline" disabled={!!busy || (draft===undefined && !note)}
         onClick={()=>action("refresh")}>Actualizar</button>
     </div>
-    <p>{draft ? (entry ? "Envío pendiente · " : "Borrador privado · ")+(draft.kind==="audio"?"MP3":"MP4")+" · "+(draft.duration_ms/1000).toLocaleString("es-ES")+" s"
+    <p>{draft ? (entry ? "Envío · " : "Borrador privado · ")+(draft.kind==="audio"?"MP3":"MP4")+" · "+(draft.duration_ms/1000).toLocaleString("es-ES")+" s"
       : draft===null ? "Todavía no tienes un borrador de este reto." : note ? "" : "Consultando borrador…"}</p>
+    {entry?.review_reason && <p>Motivo · {reasons[entry.review_reason]}</p>}
+    {entry?.state==="approved" && <p>Aprobada para el reto. El muro aún no está abierto.</p>}
     {entry ? <p>Firma elegida · {signatureLabel(entry.signature,entry.alias_snapshot)}. Retira el envío para editarlo o cambiar la firma.</p> :
     <p>Al guardar, subes una sola toma a tu cuenta. Se conserva al cerrar el ensayo, sin publicar ni ocupar plazas del perfil.</p>}
     <div className="nv-actions">
