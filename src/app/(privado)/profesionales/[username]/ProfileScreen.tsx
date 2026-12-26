@@ -75,6 +75,8 @@ export default async function ProfileScreen({username}:{username?:string}) {
   const path = profilePath(person.username);
   const published = await supabase.from("voice_demos").select("id,title,duration_ms,category")
     .eq("profile_id", person.id).eq("status", "published").order("display_order").order("slot");
+  const videos = await supabase.from("nv_visible_videos").select("id,title,width,height,duration_ms")
+    .eq("profile_id",person.id).order("title").order("id");
   const primary = published.data?.[0];
   const name = person.full_name?.trim() || person.username || "Profesional";
   const details = [
@@ -119,6 +121,7 @@ export default async function ProfileScreen({username}:{username?:string}) {
         </div>
       </header>
       <ProfileTabs key={person.id} owner={false}
+        videos={videos.data ?? []} videoError={Boolean(videos.error)}
         demos={published.data ?? []} demoError={Boolean(published.error)}
         intro={person.bio?.trim() || ""}
         tags={[...person.voice_tones, ...person.voice_ages, ...person.sound_skills, person.languages]

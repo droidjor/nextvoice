@@ -1,3 +1,5 @@
+import { visibilityChange } from "@/features/video/visibility";
+import { profilePath } from "@/features/profiles/directory";
 import { serverClient } from "@/lib/supabase/audioServer";
 import { createClient } from "@/lib/supabase/server";
 import { nextSlot, videoTitle } from "@/features/video/library";
@@ -64,7 +66,7 @@ async function handle(request:Request) {
   const path = (key:string) => uid + "/" + key + ".mp4";
   if (request.method === "GET" && !id) return reply({videos});
   if (request.method === "POST" && request.headers.get("x-nv-poster") === "1") {
-    if (!video || video.status !== "private") return fail("Vídeo no disponible.",404);
+    if (!video || !["private","published"].includes(video.status)) return fail("Vídeo no disponible.",404);
     try {
       const key = video.id;
       const webp = await posterFor(key,async () => {
@@ -82,19 +84,36 @@ async function handle(request:Request) {
         return image;
       });
       const current = await session.from("profile_videos").select("id")
-        .eq("profile_id",uid).eq("id",key).eq("status","private").maybeSingle();
+        .eq("profile_id",uid).eq("id",key).eq("status",video.status).maybeSingle();
       if (current.error || !current.data) return fail("Vídeo no disponible.",404);
       return new Response(new Uint8Array(Buffer.from(webp,"base64")),
         {headers:{...headers,"Content-Type":"image/webp"}});
     } catch { return fail("Miniatura no disponible.",503); }
   }
+  const action = request.headers.get("x-nv-visibility");
+  if (request.method === "PATCH" && action !== null) {
+    if (!video) return fail("Vídeo no disponible.",404);
+    let visible = false;
+    if (action === "publish") {
+      const row = await session.from("nv_professional_directory").select("username").eq("id",uid).maybeSingle();
+      if (row.error) return fail("No se pudo consultar la visibilidad.",503);
+      visible = Boolean(profilePath(row.data?.username ?? null));
+      if (!visible) return fail("Guarda primero tu perfil como público y con un nombre de usuario.",409);
+    }
+    const status = visibilityChange(video.status,action,visible);
+    if (!status) return fail("El vídeo ha cambiado. Recarga el perfil.",409);
+    const result = await admin.from("profile_videos").update({status})
+      .eq("profile_id",uid).eq("id",video.id).eq("status",video.status).select(fields).single();
+    if (result.error || !result.data) return fail("No se confirmó el cambio. Recarga el perfil.",409);
+    return reply({video:result.data});
+  }
   const title = videoTitle(request.headers.get("x-nv-title"));
   if ((request.method === "POST" || request.method === "PATCH") && !title)
     return fail("Escribe un título de 1 a 100 caracteres.",400);
   if (request.method === "PATCH") {
-    if (!video || video.status !== "private") return fail("El vídeo ha cambiado. Recarga el perfil.",409);
+    if (!video || !["private","published"].includes(video.status)) return fail("El vídeo ha cambiado. Recarga el perfil.",409);
     const changed = await admin.from("profile_videos").update({title})
-      .eq("profile_id",uid).eq("id",video.id).eq("status","private").eq("title",video.title)
+      .eq("profile_id",uid).eq("id",video.id).eq("status",video.status).eq("title",video.title)
       .select(fields).single();
     if (changed.error || !changed.data) return fail("No se pudo actualizar el título. Recarga el perfil.",409);
     return reply({video:changed.data});
@@ -114,7 +133,7 @@ async function handle(request:Request) {
     if (cleared.error) return fail("Falta liberar la reserva. Recarga y reintenta.",502);
     return reply({video:null});
   }
-  if (request.method === "GET" && (!video || video.id !== id || video.status !== "private"))
+  if (request.method === "GET" && (!video || video.id !== id || !["private","published"].includes(video.status)))
     return fail("Vídeo no disponible.",404);
   const slot = nextSlot(videos);
   if (request.method === "POST" && !slot) return fail("Tienes cuatro vídeos o reservas. Libera un hueco primero.",409);
@@ -128,7 +147,7 @@ async function handle(request:Request) {
     const file = await store.download(path(video.id));
     if (file.error || !file.data || file.data.size !== video.size_bytes) return fail("Error al recuperar el vídeo.",502);
     const current = await session.from("profile_videos").select("id").eq("profile_id",uid)
-      .eq("id",video.id).eq("status","private").maybeSingle();
+      .eq("id",video.id).eq("status",video.status).maybeSingle();
     if (current.error || !current.data) return fail("Vídeo no disponible.",404);
     return new Response(file.data,{headers:{...headers,"Content-Type":"video/mp4"}});
   }

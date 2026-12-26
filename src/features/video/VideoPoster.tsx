@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export default function VideoPoster({id,profileId}:{id:string;profileId:string}) {
+export default function VideoPoster({id,profileId}:{id:string;profileId?:string}) {
   const [url,setUrl] = useState("");
   useEffect(() => {
     const controller = new AbortController();
@@ -8,9 +8,9 @@ export default function VideoPoster({id,profileId}:{id:string;profileId:string})
     let local = "";
     async function read() {
       try {
-        const response = await fetch("/api/mi-video",{
-          method:"POST",cache:"no-store",signal,
-          headers:{"x-nv-profile":profileId,"x-nv-video":id,"x-nv-poster":"1"},
+        const response = await fetch(profileId ? "/api/mi-video" : "/api/ver-video",{
+          method:profileId ? "POST" : "GET",cache:"no-store",signal,
+          headers:{...(profileId ? {"x-nv-profile":profileId} : {}),"x-nv-video":id,"x-nv-poster":"1"},
         });
         if (!response.ok || response.headers.get("content-type") !== "image/webp") return;
         const blob = await response.blob();

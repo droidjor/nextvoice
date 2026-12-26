@@ -538,7 +538,7 @@ export default function EditProfilePage() {
               </select>
 
               <p className="mt-2 text-xs text-[var(--muted)]">
-                Un perfil privado queda oculto. Si lo vuelves a hacer público, sus demos publicadas volverán a escucharse. Para evitarlo, retíralas desde Mis demos.
+                Un perfil privado queda oculto. Si lo vuelves a hacer público, las demos y los vídeos publicados volverán a estar disponibles. Para evitarlo, retíralos en Mis demos y Mis vídeos.
               </p>
             </div>
           ) : (

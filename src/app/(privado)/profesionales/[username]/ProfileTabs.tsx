@@ -4,11 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { audioHint, pauseOthers } from "@/features/audio/pilot";
 import PublishedPlayer from "@/features/audio/PublishedPlayer";
 import type { PublicDemo } from "@/features/audio/publication";
+import { clipTabs, type VisibleClip } from "@/features/video/visibility";
+import ProfileVideos from "@/features/video/ProfileVideos";
 import Icon from "@/components/ui/Icon";
 
 type Clip = { url: string; name: string; bytes: number };
 type Kind = "audio" | "video";
-type Props = { demos: PublicDemo[]; demoError: boolean; owner: boolean; intro: string; tags: string[]; children: ReactNode };
+type Props = { videos?:VisibleClip[]; videoError?:boolean; demos: PublicDemo[]; demoError: boolean; owner: boolean; intro: string; tags: string[]; children: ReactNode };
 
 function Player({ kind, clip }: { kind: Kind; clip: Clip }) {
   const [failed, setFailed] = useState(false);
@@ -41,7 +43,7 @@ export function Visit({ children }: { children: ReactNode }) {
   }}>{children}</article>;
 }
 
-export default function ProfileTabs({ demos, demoError, owner, intro, tags, children }: Props) {
+export default function ProfileTabs({ videos=[], videoError=false, demos, demoError, owner, intro, tags, children }: Props) {
   const [tab, select] = useState("Perfil");
   const [clips, setClips] = useState<Partial<Record<Kind, Clip>>>({});
   const [title, setTitle] = useState("");
@@ -64,7 +66,7 @@ export default function ProfileTabs({ demos, demoError, owner, intro, tags, chil
     setClips(current => ({ ...current, [kind]: clip }));
   }
 
-  const tabs = owner ? ["Perfil", "Demos", "Vídeos", "Trayectoria"] : demos.length ? ["Perfil", "Demos", "Ficha"] : ["Perfil", "Ficha"];
+  const tabs = owner ? ["Perfil", "Demos", "Vídeos", "Trayectoria"] : clipTabs(demos.length,videos.length);
   const kind = tab === "Demos" ? "audio" : "video";
   const media = clips[kind];
   const featured = title.trim();
@@ -85,6 +87,8 @@ export default function ProfileTabs({ demos, demoError, owner, intro, tags, chil
       </div>
 
       {tab === "Ficha" && children}
+      {!owner && videoError && <p role="status">No se pudieron consultar los vídeos.</p>}
+      {!owner && tab === "Vídeos" && <ProfileVideos videos={videos} />}
       {demoError && tab === "Perfil" && <p role="status">No se pudieron consultar las demos. Recarga el perfil.</p>}
       {(tab === "Perfil" || tab === "Demos") && demos.slice(1).map(demo => (
         <PublishedPlayer key={demo.id} demo={demo} />

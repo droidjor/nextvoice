@@ -4,7 +4,7 @@ import { capacity, nextSlot } from "./library";
 import { clipIssue, fileIssue } from "./preview";
 
 type Clip = {
-  id:string; slot:number; title:string; status:"private"|"pending"|"deleting";
+  id:string; slot:number; title:string; status:"private"|"published"|"pending"|"deleting";
   duration_ms:number; width:number; height:number; size_bytes:number;
 };
 const endpoint = "/api/mi-video";
@@ -84,21 +84,23 @@ export default function VideoPreview({profileId}:{profileId:string}) {
     setChosen(id);
   }
 
-  async function action(method:"GET"|"POST"|"PATCH"|"DELETE") {
+  async function action(method:"GET"|"POST"|"PATCH"|"DELETE", visibility?:"publish"|"withdraw") {
     if (lock.current || (method === "POST" ? !file || !details || clip !== null : !clip)) return;
     if (method === "DELETE" && !window.confirm("¿Eliminar «"+clip?.title+"» de NextVoice? El original de tu dispositivo se conserva.")) return;
+    if (visibility === "publish" && !window.confirm("¿Mostrar «"+clip?.title+"» en tu ficha a los usuarios con sesión? Confirma que tienes permiso para compartirlo.")) return;
     lock.current = true;
     const controller = new AbortController();
     pending.current = controller;
     const {signal} = controller;
     setError("");
     setMessage("");
-    setBusy(method === "PATCH" ? "Guardando título…" : method === "GET" ? "Recuperando tu vídeo…" : method === "POST" ? "Subiendo y procesando el vídeo…" : "Eliminando…");
+    setBusy(visibility ? "Actualizando visibilidad…" : method === "PATCH" ? "Guardando título…" : method === "GET" ? "Recuperando tu vídeo…" : method === "POST" ? "Subiendo y procesando el vídeo…" : "Eliminando…");
     local.current?.pause();
     try {
       const headers = new Headers({"x-nv-profile":profileId});
       if (clip) headers.set("x-nv-video",clip.id);
-      if (method === "POST" || method === "PATCH") headers.set("x-nv-title",encodeURIComponent(title.trim()));
+      if (visibility) headers.set("x-nv-visibility",visibility);
+      else if (method === "POST" || method === "PATCH") headers.set("x-nv-title",encodeURIComponent(title.trim()));
       if (method === "POST") headers.set("content-type","video/mp4");
       const response = await checked(await fetch(endpoint,{
         method,headers,cache:"no-store",signal,body:method === "POST" ? file : null,
@@ -117,7 +119,8 @@ export default function VideoPreview({profileId}:{profileId:string}) {
           setVideos(rows => (rows ?? []).map(row => row.id === data.video.id ? data.video : row));
           setEditing(false);
           setTitle("");
-          setMessage("Título actualizado.");
+          setMessage(visibility === "publish" ? "Publicado en tu ficha." :
+            visibility === "withdraw" ? "Retirado de la ficha. Conservas el vídeo." : "Título actualizado.");
         } else {
           const rest = (videos ?? []).filter(row => row.id !== clip?.id);
           const updated = method === "POST" ? [...rest,data.video as Clip].sort((a,b) => a.slot-b.slot) : rest;
@@ -136,11 +139,11 @@ export default function VideoPreview({profileId}:{profileId:string}) {
     }
   }
 
-  return <section className="nv-sheet my-6" aria-label="Mis vídeos privados">
+  return <section className="nv-sheet my-6" aria-label="Mis vídeos">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-xl font-bold">Mis vídeos</h2>
       <span className="rounded-full border border-purple-300/25 bg-purple-400/10 px-3 py-1 text-xs text-purple-200">
-        Solo tú{videos && " · " + videos.length + " de " + capacity}
+        {videos ? videos.length+" de "+capacity+" · "+videos.filter(v => v.status === "published").length+" en ficha" : "Biblioteca"}
       </span>
     </div>
     {videos && videos.length > 0 && <div role="group" aria-label="Elegir vídeo"
@@ -148,14 +151,14 @@ export default function VideoPreview({profileId}:{profileId:string}) {
       {videos.map(row => <button key={row.id} type="button" disabled={!!busy}
         className="nv-clip" aria-pressed={chosen === row.id} onClick={() => choose(row.id)}>
         <span className="nv-cover-frame">
-          {row.status === "private" && <VideoPoster id={row.id} profileId={profileId} />}
+          {["private","published"].includes(row.status) && <VideoPoster id={row.id} profileId={profileId} />}
           <span className="nv-clip-time">{Math.floor(row.duration_ms/60000)}:{String(Math.round(row.duration_ms/1000)%60).padStart(2,"0")}</span>
         </span>
         <span className="nv-clip-info">
           <small>VÍDEO 0{row.slot}</small>
           <strong>{row.title}</strong>
-          <span>{row.status === "private" ? (row.width === row.height ? "Cuadrado" :
-            row.width < row.height ? "Vertical" : "Horizontal") : row.status === "pending" ? "Pendiente" : "Borrando"}</span>
+          <span className={row.status === "published" ? "!text-emerald-200" : ""}>{row.status === "published" ?
+            "En ficha" : row.status === "private" ? "Solo tú" : row.status === "pending" ? "Pendiente" : "Borrando"}</span>
         </span>
         {chosen === row.id && <span className="nv-clip-check" aria-hidden="true">✓</span>}
       </button>)}
@@ -180,7 +183,7 @@ export default function VideoPreview({profileId}:{profileId:string}) {
     </>}
     {clip && <>
       <h3 className="mt-4 break-words text-lg font-semibold">{clip.title}</h3>
-      {clip.status === "private" ? <p className="text-sm text-[var(--muted)]">
+      {["private","published"].includes(clip.status) ? <p className="text-sm text-[var(--muted)]">
         {clip.width} × {clip.height} · {Math.round(clip.duration_ms/1000)} s · {(clip.size_bytes/1048576).toFixed(2)} MiB
       </p> : <p>{clip.status === "pending" ? "Subida pendiente. Recarga para comprobar si terminó. Si se interrumpió, puedes liberar la reserva a los diez minutos." : "Borrado pendiente."}</p>}
       {editing ? <form className="nv-fields mt-4 grid gap-3" onSubmit={event => {
@@ -198,12 +201,17 @@ export default function VideoPreview({profileId}:{profileId:string}) {
             onClick={() => {setEditing(false);setTitle("");setError("");}}>Cancelar</button>
         </div>
       </form> : <div className="mt-4 flex flex-wrap gap-3">
-        {clip.status === "private" && !url && <button type="button" className="nv-action" disabled={!!busy}
+        {["private","published"].includes(clip.status) && !url && <button type="button" className="nv-action" disabled={!!busy}
           onClick={() => action("GET")}>Abrir vídeo guardado</button>}
-        {clip.status === "private" && <button type="button" className="nv-outline" disabled={!!busy}
+        {["private","published"].includes(clip.status) && <button type="button" className="nv-outline" disabled={!!busy}
           onClick={() => {setTitle(clip.title);setEditing(true);setError("");setMessage("");}}>Editar título</button>}
+        {["private","published"].includes(clip.status) &&
+          <button type="button" className="nv-outline" disabled={!!busy}
+            onClick={() => action("PATCH",clip.status === "private" ? "publish" : "withdraw")}>
+            {clip.status === "private" ? "Publicar en mi ficha" : "Retirar de mi ficha"}
+          </button>}
         <button type="button" disabled={!!busy} className="nv-outline" onClick={() => action("DELETE")}>
-          {clip.status === "private" ? "Eliminar vídeo" : clip.status === "pending" ? "Liberar reserva" : "Reintentar borrado"}
+          {["private","published"].includes(clip.status) ? "Eliminar vídeo" : clip.status === "pending" ? "Liberar reserva" : "Reintentar borrado"}
         </button>
       </div>}
     </>}
