@@ -37,6 +37,17 @@ Para comparar dos intenciones, rey bondadoso y villano, grabar con voz propia es
 - Probar clips cortos antes de fijar duración, resolución y cupos por plan. Las cifras de PRODUCTO.md siguen en evaluación.
 - Antes de elegir proveedor, medir coste de guardar, procesar y reproducir un clip. Probar un archivo móvil, uno incompatible, una subida interrumpida y la retirada del acceso. Usar material propio o autorizado.
 
+### 13C3 · ¿Cómo se firma una participación?
+
+**Acuerdo provisional para debatir el 28 de diciembre.** Cada participante elige cómo aparecer en cada publicación. Los borradores de 13C2 siguen siendo privados. Para valorar la propuesta, enseñar dos vistas previas de la misma toma.
+
+- **Con mi usuario** — «El Quinto Eco · @nv06voz». Enlazar la ficha solo si el visitante puede verla.
+- **Sin mostrar mi usuario** — «El Quinto Eco · Participación anónima». Omitir alias, avatar y enlace. NextVoice conserva la autoría interna para gestionar la retirada y la moderación. La voz o la imagen pueden identificar a la persona.
+
+¿Mantenemos ambas opciones? ¿Cómo avisamos a quien tiene perfil privado si decide mostrar su alias? ¿Se podrá cambiar la firma después de publicar?
+
+**Conclusión de la reunión** — Pendiente.
+
 ## Si el tiempo se acorta
 
 Ensayar primero el recorrido que ya funciona. Si el vídeo aún falla en móvil o quedan dudas sobre permisos, mostrar una ficha con destacados de texto y demos existentes. Reservar tiempo para revisar el registro, el historial y la reproducción en dos sesiones. Aplazar enlaces públicos, reacciones, pagos y directos. El doblaje sincronizado en remoto queda fuera del plan.

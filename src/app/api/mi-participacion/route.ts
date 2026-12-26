@@ -1,3 +1,4 @@
+import { canWithdraw,submission,type Entry } from "@/features/community/submission";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { serverClient } from "@/lib/supabase/audioServer";
@@ -40,7 +41,7 @@ async function handle(request:Request) {
   const uid=auth.data.user?.id;
   if(auth.error || !uid) return fail(401);
   if(request.headers.get("x-nv-profile")!==uid) return fail(403);
-  const profile=await db.from("profiles").select("user_type").eq("id",uid).single();
+  const profile=await db.from("profiles").select("user_type,username").eq("id",uid).single();
   if(profile.error || !["professional","fan"].includes(profile.data?.user_type)) return fail(403);
   const admin=serverClient();
   if(!admin) return fail(503);
@@ -49,19 +50,49 @@ async function handle(request:Request) {
   const lookup=await table().select(fields).match(owner).maybeSingle();
   if(lookup.error) return fail(503);
   const old:Draft|null=lookup.data;
+  const alias:string|null=profile.data?.username ?? null;
+  const entries=()=>admin.from("challenge_entries");
+  const entryFields="id,state,signature,alias_snapshot";
+  let entry:Entry|null=null;
+  if(old) {
+    const found=await entries().select(entryFields).eq("revision",old.revision).maybeSingle();
+    if(found.error) return fail(503);
+    entry=found.data;
+  }
   if(request.method==="GET" && !request.headers.has("x-nv-revision"))
-    return Response.json({draft:old},{headers});
+    return Response.json({draft:old,entry,alias},{headers});
   if(!matchesDraft(request.headers.get("x-nv-revision"),old)) return fail(409);
+  const intent=request.headers.get("x-nv-intent");
+  if(request.method==="PATCH" && intent==="withdraw") {
+    if(!old || !entry || !canWithdraw(entry,request.headers.get("x-nv-entry"))) return fail(409);
+    const removed=await entries().delete().match({revision:old.revision,id:entry.id,state:"pending"})
+      .select("id").maybeSingle();
+    if(removed.error) return fail(503);
+    if(!removed.data) return fail(409);
+    return Response.json({draft:old,entry:null,alias},{headers});
+  }
+  if(entry && request.method!=="GET") return fail(409);
+  if(request.method==="PATCH" && (!old || intent!=="submit")) return fail(400);
   const config=await admin.storage.getBucket(draftBucket);
   if(config.error || config.data?.public!==false) return fail(503);
   const store=admin.storage.from(draftBucket);
+  if(request.method==="PATCH" && old) {
+    const choice=submission(request.headers.get("x-nv-signature"),request.headers.get("x-nv-rights"),
+      alias,request.headers.get("x-nv-alias"));
+    if(!choice) return fail(400);
+    const check=await store.download(draftPath(uid,old));
+    if(check.error || !check.data || check.data.size!==old.size_bytes) return fail(502);
+    const inserted=await entries().insert({revision:old.revision,...choice}).select(entryFields).single();
+    if(inserted.error) return fail(["23503","23505"].includes(inserted.error.code) ? 409 : 503);
+    return Response.json({draft:old,entry:inserted.data,alias},{headers});
+  }
   async function remove(draft:Draft) {
     try {return !(await store.remove([draftPath(owner.profile_id,draft)])).error;}
     catch {return false;}
   }
   async function finish(draft:Draft|null) {
     const cleanup=old ? await remove(old) : true;
-    return Response.json({draft,cleanup},{headers});
+    return Response.json({draft,cleanup,entry:null,alias},{headers});
   }
   if(request.method==="GET") {
     if(!old) return fail(404);
@@ -72,7 +103,7 @@ async function handle(request:Request) {
   if(request.method==="DELETE") {
     if(!old) return fail(409);
     const result=await table().delete().match({...owner,revision:old.revision}).select("revision").maybeSingle();
-    if(result.error) return fail(503);
+    if(result.error) return fail(result.error.code==="23503" ? 409 : 503);
     if(!result.data) return fail(409);
     return finish(null);
   }
@@ -105,7 +136,7 @@ async function handle(request:Request) {
       ? await table().update(next).match({...owner,revision:old.revision}).select("revision").maybeSingle()
       : await table().insert({...owner,...next}).select("revision").maybeSingle();
     // Ante respuesta incierta se conserva el objeto hasta reconciliarlo con la tabla.
-    if(saved.error && saved.error.code!=="23505") return fail(503);
+    if(saved.error && !["23505","23503"].includes(saved.error.code)) return fail(503);
     if(saved.error || !saved.data) {
       await remove(next);
       return fail(409);
@@ -117,4 +148,4 @@ async function handle(request:Request) {
 async function route(request:Request) {
   try {return await handle(request);} catch {return fail(503);}
 }
-export {route as GET,route as POST,route as DELETE};
+export {route as GET,route as POST,route as DELETE,route as PATCH};
