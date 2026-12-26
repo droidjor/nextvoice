@@ -82,10 +82,10 @@ Se aprueba incorporar las carpetas dentro de Mi selección después de la mensaj
 
 El diseño y la prueba de aceptación están en [Carpetas de casting](CARPETAS_CASTING.md). La maqueta de reunión es independiente de la aplicación.
 
-## Prioridad propuesta para la ficha profesional
+## Ficha profesional · Piloto 12C2
 
-Después de mensajería y carpetas, probar vídeo y trabajos destacados antes de abrir el tablón a participaciones. El directorio y el contacto permanecen disponibles dentro del recorrido actual. Consultar el [plan de Reyes](PLAN_REYES.md).
+Las cuatro demos y los cuatro vídeos tienen plazas independientes. El profesional publica cada archivo expresamente. Los tres destacados admiten texto solo o un vínculo a una demo o vídeo publicado. Al retirar un archivo, el crédito sigue visible sin reproductor. La ficha y sus imágenes requieren sesión. La fotografía y la portada tienen controles independientes.
 
-Un vídeo es un archivo de la biblioteca. Un destacado es un trabajo elegido por el profesional. Podría incluir título, personaje o función, año y una referencia opcional a una demo o vídeo. Así, un traductor puede presentar un trabajo sin subir un clip y un actor puede reutilizar una toma sin gastar otra plaza de vídeo. Confirmar esta propuesta en la reunión.
+## Próxima decisión · Comunidad
 
-El primer vídeo se prueba en privado. La publicación en la ficha con sesión y el enlace abierto para compartir con familiares serán pasos distintos. Más adelante, los retos podrán reutilizar la biblioteca manteniendo permisos propios para cada participación.
+Probar la comparación local de dos tomas antes de admitir participaciones. Decidir qué alias se mostrará, cómo retirar una toma y quién revisará las denuncias. La inscripción al reto, la aparición en una ficha profesional y compartir fuera de NextVoice requieren decisiones independientes. Conservar la privacidad del aficionado. El recorrido familiar sigue siendo un objetivo pendiente.

@@ -1,6 +1,6 @@
 # NextVoice · Documento maestro
 
-26 de diciembre de 2026 · Rama de trabajo `develop` · Piloto 10E · Última migración comprobada 015
+26 de diciembre de 2026 · Rama de trabajo `develop` · Piloto 12C2 · Última migración comprobada 026
 
 ## Cómo retomar el trabajo
 
@@ -31,7 +31,9 @@ Este documento describe la arquitectura. [Producto](PRODUCTO.md) recoge las deci
 | Privado | /comunidad/usuarios | Buscador de profesionales existente |
 | Privado | /comunidad/usuarios/aficionados | Página informativa sin datos personales |
 | Privado | /comunidad/organizaciones | Estudios, con subrutas /escuelas y /sindicatos en preparación |
-| Privado | /perfil | Perfil propio |
+| Privado | /perfil | Vista propia y cierre de sesión |
+| Privado | /perfil/editar | Datos, privacidad, identidad visual y biblioteca profesional |
+| API | /api/mi-video, /api/ver-video, /api/mi-imagen | Vídeos y portadas con sesión |
 | Privado | /profesionales/[username] | Ficha, demos publicadas, favoritos y contacto |
 | Privado | /seleccion | Demos y profesionales guardados |
 | Privado | /mensajes | Solicitudes y conversaciones privadas |
@@ -114,6 +116,9 @@ Próxima fase: perfiles profesionales visitables.
 ## Módulos operativos tras la fase 06
 
 - [Fichas profesionales](PERFILES_07.md) y [biblioteca de demos](BIBLIOTECA_08H.md). La prueba local de audio y la subida persistente son acciones distintas. Revisar la [presentación](PRESENTACION_08I.md) y la [escucha en el directorio](DIRECTORIO_08J.md).
-- [Mi selección](SELECCION_09C.md) y [profesionales guardados](PERFILES_GUARDADOS_09D.md). Los marcadores apuntan al recurso original. El plan de [carpetas](CARPETAS_CASTING.md) queda pendiente.
+- [Mi selección](SELECCION_09C.md) y [profesionales guardados](PERFILES_GUARDADOS_09D.md). Los marcadores apuntan al recurso original. Las [carpetas privadas](CASTING_11A.md) admiten [colores y guardado directo](CASTING_11B.md) y [escucha consecutiva](CASTING_11C.md).
 - Mensajes. [Preferencias](MENSAJERIA_10A.md), [modelo privado](MENSAJERIA_10B.md), [primer contacto](CONTACTO_10C.md), [bandeja](BANDEJA_10D.md) y [actualización automática](MENSAJES_10E.md). Las instrucciones de instalación de esas fases son históricas en el entorno actual.
+- Mensajería 016–018. Contadores, inicio de mensajes nuevos, envío con Enter en escritorio y [gestión de bloqueos](PRIVACIDAD_10G.md).
+- Vídeos 021–024. [Cuatro plazas](VIDEOS_12A4.md), [miniaturas](MINIATURAS_12A5.md) y [publicación voluntaria](PUBLICACION_12A6.md). Los objetos siguen en un bucket privado.
+- [Destacados](DESTACADOS_12B.md) e [identidad](IDENTIDAD_12C.md). Cada profesional puede ordenar tres créditos con multimedia opcional. El micrófono violeta es la portada por defecto si no hay imagen propia ni URL anterior.
 - Antes de abrir el servicio, revisar paginación, carga de las consultas periódicas, recuperación de cuentas y datos, moderación, permisos y comportamiento en móvil. El piloto aún no acredita preparación para producción.

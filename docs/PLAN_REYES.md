@@ -4,13 +4,20 @@ Revisión del 26 de diciembre de 2026. El objetivo del 6 de enero de 2027 es una
 
 ## El recorrido que queremos enseñar
 
-Un director filtra voces, escucha dos interpretaciones, abre la ficha de un profesional y guarda la toma que le interesa. Le escribe y recibe respuesta. Este recorrido funciona en el piloto. Cuando estén listas las carpetas, podrá preparar dos repartos con el mismo profesional. El siguiente paso propuesto es ver un fragmento destacado sin salir de la ficha.
+Un director filtra voces, escucha dos interpretaciones, abre la ficha de un profesional y guarda la toma que le interesa. Le escribe y recibe respuesta. Este recorrido funciona en el piloto. Ya puede preparar dos repartos con el mismo profesional y ver un trabajo destacado sin salir de la ficha.
 
 Para comparar dos intenciones, rey bondadoso y villano, grabar con voz propia esta frase original.
 
 > Esta noche, cuando todos duerman, voy a dejarte algo que recordarás toda tu vida.
 
-## Orden de trabajo propuesto
+## Reunión del 28 de diciembre · 12 minutos
+
+1. **Ficha, 3 min.** Preparar la portada del micrófono con antelación. Abrir la ficha desde la cuenta fan. Reproducir la demo principal, el vídeo de El Quinto Eco y enseñar un crédito sin archivo.
+2. **Casting, 4 min.** Buscar una voz, guardarla en dos carpetas y alternar entre tomas. Mostrar la diferencia entre guardar al profesional y guardar una interpretación.
+3. **Contacto, 2 min.** Usar las dos sesiones para enviar y responder un mensaje. Comprobar el aviso de lectura pendiente.
+4. **Reto, 3 min.** Si 13A está validada, comparar los dos MP4 locales del villano. Cerrar el ensayo y acordar quién podrá publicar y para qué audiencia.
+
+## Comprobaciones del piloto
 
 | Fase | Entrega | Cómo decidir si está lista |
 |---|---|---|
@@ -19,7 +26,9 @@ Para comparar dos intenciones, rey bondadoso y villano, grabar con voz propia es
 | 11 | Carpetas privadas de casting | Un profesional, dos carpetas, una demo distinta en cada una. Borrar una conserva los favoritos. |
 | 12A | Un vídeo privado de prueba | El autor sube, reproduce desde el móvil y borra un clip autorizado. Otra cuenta no puede verlo. |
 | 12B | Destacados en la ficha | Elegir y ordenar un trabajo. Vincular un clip existente sin duplicar el archivo. Al retirarlo deja de reproducirse desde el destacado. |
-| 13 | Tablón y participación | Reutilizar la subida para un primer reto de la comunidad y validar quién puede participar y ver el resultado. |
+| 12C | Foto y portada | Recargar ambas sesiones y comprobar la restauración independiente. |
+| 13A | Ensayo local | Comparar dos tomas, sin subidas ni persistencia. |
+| 13B en adelante | Tablón y participación | Reutilizar la subida para un primer reto de la comunidad y validar quién puede participar y ver el resultado. |
 
 ## Decisiones para la reunión
 
