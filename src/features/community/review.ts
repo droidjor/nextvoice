@@ -8,7 +8,7 @@ export const reasons={
 } as const;
 export type Reason=keyof typeof reasons;
 export type Decision=Exclude<State,"pending">;
-export type ReviewRow={id:string;state:"pending"|"approved";kind:"audio"|"video";duration_ms:number;submitted_at:string};
+export type ReviewRow={reports?:Reason[];id:string;state:"pending"|"approved";kind:"audio"|"video";duration_ms:number;submitted_at:string};
 
 export function allowedDecision(state:State,decision:string|null,reason:string|null) {
   if(decision==="approved") return state==="pending" && reason===null;

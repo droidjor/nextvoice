@@ -54,7 +54,7 @@ function Queue({viewer}:{viewer:string}) {
     finally {pending.current=null;if(!signal.aborted) setBusy(false);}
   }
   return <fieldset disabled={busy} className="min-w-0">
-    <p>El Quinto Eco · El muro sigue cerrado. Elige una lista y abre la toma antes de decidir.</p>
+    <p>El Quinto Eco · Las tomas aprobadas aparecen en el muro. Las denuncias requieren revisión manual. Elige una lista y abre la toma antes de decidir.</p>
     <div className="nv-actions">
       <button type="button" className="nv-outline" onClick={()=>run("pending")}>Ver pendientes</button>
       <button type="button" className="nv-outline" onClick={()=>run("approved")}>Ver aprobadas</button>
@@ -63,6 +63,9 @@ function Queue({viewer}:{viewer:string}) {
     {items.map(row=><article key={row.id} className="mt-4 rounded-xl border border-purple-300/25 p-4">
       <strong>{states[row.state]} · {row.kind==="audio"?"MP3":"MP4"} · {(row.duration_ms/1000).toLocaleString("es-ES")} s</strong>
       <p>{new Date(row.submitted_at).toLocaleString("es-ES")} · {row.id.slice(0,8)}</p>
+      {row.reports && row.reports.length>0 && <p className="mt-2 rounded-lg bg-amber-400/10 p-3">
+        Denuncias · {row.reports.length} · {Array.from(new Set(row.reports)).map(code=>reasons[code]).join(" · ")}
+      </p>}
       {clip?.id===row.id ? <>
         {row.kind==="audio" ? <audio controls className="mt-3 w-full" src={clip.url}/> :
           <video className="nv-cut-screen" controls playsInline src={clip.url}/>}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <defs>
+  <linearGradient id="bark" x2=".95" y2=".3"><stop stop-color="#bf6a39"/><stop offset=".45" stop-color="#ffc579"/><stop offset="1" stop-color="#dd8444"/></linearGradient>
+ </defs>
+ <path fill="#4dd6a0" d="M25 54Q3 51 1 29Q22 32 25 54M38 52Q41 32 63 29Q59 50 38 52"/>
+ <path fill="#bbff92" d="M1 29Q22 32 25 54Q16 40 1 29M38 52Q41 32 63 29Q47 38 38 52"/>
+ <path fill="url(#bark)" d="M13 18L26 27 41 25 51 15 47 31 43 40 41 51 51 60 36 57 31 63 26 57 13 61 22 51 20 38Z"/>
+ <path fill="#99512b" d="M13 18L23 34 27 53 13 61 22 51 20 38ZM46 35L41 51 51 60 37 54Z"/>
+ <path fill="#452533" d="M22 40Q25 30 29 40Q25 36 22 40ZM34 40Q37 30 41 39Q37 36 34 40ZM24 42Q32 47 40 41Q33 55 24 42"/>
+ <path fill="#71c34c" d="M11 23Q16 18 28 24L44 20 53 23 47 31 38 30 31 36 27 30 18 31Z"/>
+ <path fill="#c0f27c" d="M12 23L31 28 27 31ZM31 28L53 23 38 30Z"/>
+ <g transform="translate(2 -1) rotate(16 32 17)">
+  <path fill="#ffb6d2" d="M19 18Q22 9 32 0Q42 8 45 18Z"/>
+  <path fill="#fa639b" d="M32 29Q14 27 13 7Q32 9 37 23Z"/>
+  <path fill="#ff90b3" d="M23 26Q25 12 50 6Q48 31 30 29Z"/>
+  <path fill="#ffdaec" d="M26 21Q32 11 50 6Q37 14 26 21"/>
+ </g>
+ <path fill="#fff1a7" d="M7 6L9 12 15 14 9 16 7 22 5 16 0 14 5 12ZM57 1L58 5 63 7 58 8 57 13 55 8 51 7 55 5Z"/>
+</svg>

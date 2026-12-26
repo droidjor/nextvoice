@@ -1,12 +1,12 @@
 import {createClient} from "@/lib/supabase/server";
 import {serverClient} from "@/lib/supabase/audioServer";
 import {challenge,draftBucket,draftPath,type Draft} from "@/features/community/draft";
-import {allowedDecision,reviewable,type State} from "@/features/community/review";
+import {allowedDecision,reviewable,type Reason,type State} from "@/features/community/review";
 
 export const runtime="nodejs";
 const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin"};
 const fail=(status:number)=>new Response(null,{status,headers});
-type Row={id:string;state:State;submitted_at:string;challenge_drafts:Draft & {profile_id:string}};
+type Row={challenge_reports?:{reason:Reason}[];id:string;state:State;submitted_at:string;challenge_drafts:Draft & {profile_id:string}};
 
 async function handle(request:Request) {
   const origin=request.headers.get("origin");
@@ -28,7 +28,7 @@ async function handle(request:Request) {
   const id=request.headers.get("x-nv-entry");
   if(id!==null && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return fail(400);
   const rows=()=>admin.from("challenge_entries")
-    .select("id,state,submitted_at,challenge_drafts!inner(profile_id,revision,kind,duration_ms,size_bytes)")
+    .select("id,state,submitted_at,challenge_reports(reason),challenge_drafts!inner(profile_id,revision,kind,duration_ms,size_bytes)")
     .eq("challenge_drafts.challenge",challenge).neq("challenge_drafts.profile_id",uid)
     .in("state",["pending","approved"]);
   if(id===null) {
@@ -38,7 +38,10 @@ async function handle(request:Request) {
     const result=await rows().eq("state",state).order("submitted_at").order("id").limit(50);
     if(result.error) return fail(503);
     const items=(result.data as unknown as Row[]).filter(row=>reviewable(uid,row.challenge_drafts.profile_id,row.state))
-      .map(({id,state,submitted_at,challenge_drafts:d})=>({id,state,submitted_at,kind:d.kind,duration_ms:d.duration_ms}));
+      .map(({id,state,submitted_at,challenge_drafts:d,challenge_reports})=>({
+        id,state,submitted_at,kind:d.kind,duration_ms:d.duration_ms,
+        reports:(challenge_reports ?? []).map(report=>report.reason)
+      })).sort((a,b)=>b.reports.length-a.reports.length);
     return Response.json({items},{headers});
   }
   async function lookup(key:string) {

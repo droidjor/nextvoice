@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { serverClient } from "@/lib/supabase/audioServer";
+import Wall from "@/features/community/Wall";
 import ReviewPanel from "@/features/community/ReviewPanel";
 import Rehearsal from "@/features/community/Rehearsal";
 import Link from "next/link";
@@ -23,6 +24,7 @@ export default async function ComunidadPage() {
       <h1 className="sr-only">Tablón de la comunidad</h1>
       {user && moderator?.data?.profile_id===user.id && <ReviewPanel key={"review-"+user.id} viewer={user.id}/>}
       <Rehearsal key={user?.id} viewer={user?.id} />
+      {user && <Wall key={"wall-"+user.id} viewer={user.id}/>}
       <div className="nv-section-title">
         <h2>En el tablón</h2>
         <span>En preparación</span>

@@ -107,7 +107,7 @@ export default function DraftPanel({viewer,takes}:Props) {
     <p>{draft ? (entry ? "Envío · " : "Borrador privado · ")+(draft.kind==="audio"?"MP3":"MP4")+" · "+(draft.duration_ms/1000).toLocaleString("es-ES")+" s"
       : draft===null ? "Todavía no tienes un borrador de este reto." : note ? "" : "Consultando borrador…"}</p>
     {entry?.review_reason && <p>Motivo · {reasons[entry.review_reason]}</p>}
-    {entry?.state==="approved" && <p>Aprobada para el reto. El muro aún no está abierto.</p>}
+    {entry?.state==="approved" && <p>Aprobada para el muro del doblaje. Puedes retirar tu envío cuando quieras.</p>}
     {entry ? <p>Firma elegida · {signatureLabel(entry.signature,entry.alias_snapshot)}. Retira el envío para editarlo o cambiar la firma.</p> :
     <p>Al guardar, subes una sola toma a tu cuenta. Se conserva al cerrar el ensayo, sin publicar ni ocupar plazas del perfil.</p>}
     <div className="nv-actions">

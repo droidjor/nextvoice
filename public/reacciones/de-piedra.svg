@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <defs>
+  <linearGradient id="marble" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#fffdec"/><stop offset=".48" stop-color="#ccd8ee"/><stop offset="1" stop-color="#7485a7"/></linearGradient>
+  <linearGradient id="bronze" x1=".7" y1="0" x2=".3" y2="1"><stop stop-color="#fff4b1"/><stop offset=".56" stop-color="#ecaf54"/><stop offset="1" stop-color="#955b38"/></linearGradient>
+ </defs>
+ <path fill="url(#bronze)" d="M25 0Q7 7 3 26L6 25 4 35 24 28 17 20 24 12ZM39 0Q57 7 61 26L58 25 60 35 40 28 47 20 40 12Z"/>
+ <path fill="#fff3ac" d="M25 0L24 12 13 22 17 11ZM39 0L40 12 51 22 47 11Z"/>
+ <path fill="#bd7936" d="M19 6L10 22 5 24ZM45 6L54 22 59 24Z"/>
+ <path fill="#414c6e" d="M17 20L32 16 47 20 60 36 58 51 47 54 46 45 42 57 32 64 22 57 18 45 17 54 6 51 4 36Z"/>
+ <path fill="url(#marble)" d="M24 25L15 17 3 26 0 38 9 44 17 39 20 32ZM40 25L49 17 61 26 64 38 55 44 47 39 44 32Z"/>
+ <path fill="#fffbe4" d="M1 34L4 25 15 17 23 25 14 22ZM63 34L60 25 49 17 41 25 50 22Z"/>
+ <path fill="#8191b2" d="M0 38L11 29 20 28 12 36 9 44ZM64 38L53 29 44 28 52 36 55 44Z"/>
+ <path fill="url(#marble)" d="M12 30L23 22 32 26 41 22 52 30 43 46 32 51 21 46Z"/>
+ <path fill="#8496b7" d="M13 30L30 39 32 51 21 46ZM51 30L34 39 32 51 43 46Z"/>
+ <path fill="#e1e9fa" d="M20 45L32 51 44 45 40 55 32 60 24 55ZM2 42L11 47 16 42 15 51 7 54ZM62 42L53 47 48 42 49 51 57 54Z"/>
+ <path fill="#3f4866" d="M11 30L24 28 32 32 40 28 53 30 38 36 32 43 26 36Z"/>
+ <path fill="#ffce6d" d="M13 30L24 30 32 34 40 30 51 30 37 34 32 40 27 34Z"/>
+ <path fill="#35405d" d="M21 7L28 14 32 6 36 14 43 7 40 22 32 30 24 22Z"/>
+ <path fill="#ffda83" d="M21 6L27 15 23 19ZM43 6L37 15 41 19ZM32 3L36 14 32 20 28 14Z"/>
+ <path fill="#eff3ff" d="M25 18L32 21 39 18 36 25 32 27 28 25Z"/>
+ <path fill="#74efff" d="M24 14L30 17 27 18ZM40 14L34 17 37 18Z"/>
+</svg>
