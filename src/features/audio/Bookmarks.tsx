@@ -1,12 +1,14 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { removalWarning } from "@/features/casting/folders";
+import QuickSave from "@/features/casting/QuickSave";
+import { removalWarning, type Choice } from "@/features/casting/folders";
 import { createClient } from "@/lib/supabase/client";
 import { bookmarkNotice, changeBookmark } from "./bookmarkState";
 import { profileGroups } from "./directoryAudio";
 
 type State = {
+  choose: (item: Choice) => void;
   saved: Set<string> | null;
   busy: Set<string>;
   unavailable: boolean;
@@ -18,6 +20,7 @@ const PeopleContext = createContext<State | null>(null);
 export function Bookmarks({ viewer, ids, children, onRemoved, professional = false }: {
   viewer: string; ids: string[]; professional?: boolean; children: ReactNode; onRemoved?: (id: string) => void;
 }) {
+  const [choice, setChoice] = useState<Choice | null>(null);
   const [saved, setSaved] = useState<Set<string> | null>(null);
   const [busy, setBusy] = useState(new Set<string>());
   const [problem, setProblem] = useState(false);
@@ -112,22 +115,31 @@ export function Bookmarks({ viewer, ids, children, onRemoved, professional = fal
   }
 
   return (
-    <Provider value={{ saved: onRemoved ? new Set(ids) : saved, busy, unavailable: problem, toggle }}>
+    <Provider value={{ saved: onRemoved ? new Set(ids) : saved, busy, unavailable: problem, toggle, choose:setChoice }}>
       {children}
+      {choice && <QuickSave viewer={viewer} item={choice} saved={Boolean(onRemoved || saved?.has(choice.id))}
+        close={folder => {
+          if (folder) {
+            version.current++;
+            setSaved(old => old && changeBookmark(old, choice.id, true));
+            setNotice("Guardado en " + folder);
+          }
+          setChoice(null);
+        }} />}
       <div role="status" aria-live="polite" className="nv-saved-notice">{notice}</div>
       {problem && <p role="status">No se pudieron consultar tus {professional ? "perfiles" : "audios"} guardados. Recarga para reintentar.</p>}
     </Provider>
   );
 }
 
-export function BookmarkButton({ id, title, professional = false }: { id: string; title: string; professional?: boolean }) {
+export function BookmarkButton({ id, title, professional = false, missing = false }: { id: string; title: string; professional?: boolean; missing?: boolean }) {
   const state = useContext(professional ? PeopleContext : Context);
   if (!state) return null;
   const marked = state.saved?.has(id) ?? false;
   const waiting = state.busy.has(id) || !state.saved;
   const hint = state.unavailable ? "Guardados no disponibles" : waiting ? "Consultando guardados"
     : marked ? "Quitar de Mi selección" : "Guardar en Mi selección";
-  return (
+  return <>
     <button type="button" className={professional ? "nv-person-mark" : "nv-save-demo"} disabled={waiting || state.unavailable}
       title={hint} aria-label={(professional ? "Guardar perfil de " : "Guardar demo ") + title} aria-pressed={marked} aria-busy={waiting}
       onClick={() => state.toggle(id, !marked, title)}>
@@ -137,5 +149,14 @@ export function BookmarkButton({ id, title, professional = false }: { id: string
       </svg>
       {professional && <span>{marked ? "Perfil guardado" : "Guardar perfil"}</span>}
     </button>
-  );
+    {!missing && <button type="button" className="nv-folder-shortcut" disabled={waiting || state.unavailable}
+      title="Guardar en carpeta" aria-haspopup="dialog"
+      aria-label={"Guardar en carpeta · " + (professional ? "perfil " : "demo ") + title}
+      onClick={() => state.choose({id,title,professional})}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z M9 13h6m-3-3v6" />
+      </svg>
+    </button>}
+  </>;
 }

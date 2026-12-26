@@ -109,7 +109,7 @@ export default function SavedPeople({ viewer }: { viewer: string }) {
                   <p>{[person.languages, person.availability].filter(Boolean).join(" · ")}</p>
                 </> : <h2>Perfil no disponible</h2>}
                 <div className="nv-card-links">
-                  <BookmarkButton professional id={id} title={person ? name : "perfil no disponible"} />
+                  <BookmarkButton professional missing={!person} id={id} title={person ? name : "perfil no disponible"} />
                   {href && <Link className="nv-open-profile" prefetch={false} href={href}>Ver perfil →</Link>}
                 </div>
               </article>

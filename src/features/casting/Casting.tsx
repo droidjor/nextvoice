@@ -9,21 +9,15 @@ import { matchSelection, type Picked } from "@/features/audio/selection";
 import { listeningSession } from "@/features/audio/directoryAudio";
 import { categoryName } from "@/features/audio/presentation";
 import PublishedPlayer from "@/features/audio/PublishedPlayer";
-import { cleanName, contents, totals, type Folder, type Entry } from "./folders";
+import { ColorPicker, folderList } from "./QuickSave";
+import { tint, cleanName, contents, totals, type Folder, type Entry } from "./folders";
 
 type Data = { folders:Folder[]; entries:Entry[]; people:Awaited<ReturnType<typeof readPeople>> };
 
 async function readCasting(viewer:string, signal:AbortSignal):Promise<Data> {
   const db = createClient();
-  const folders:Folder[] = [];
+  const folders = await folderList(viewer,signal);
   const entries:Entry[] = [];
-  for (let offset=0; ; offset+=100) {
-    const rows = await db.from("casting_folders").select("id,name").eq("owner_id",viewer)
-      .order("created_at",{ascending:false}).order("id").range(offset,offset+99).abortSignal(signal);
-    if (rows.error) throw rows.error;
-    folders.push(...rows.data);
-    if (rows.data.length<100) break;
-  }
   for (let offset=0; ; offset+=100) {
     const rows = await db.from("casting_items").select("id,folder_id,professional_id,demo_id")
       .eq("owner_id",viewer).order("id").range(offset,offset+99).abortSignal(signal);
@@ -39,6 +33,7 @@ export default function Casting({viewer,demos}:{viewer:string; demos:Picked[]}) 
   const [active,setActive] = useState("");
   const [edit,setEdit] = useState(false);
   const [adding,setAdding] = useState(false);
+  const [color,setColor] = useState("violet");
   const [name,setName] = useState("");
   const [query,setQuery] = useState("");
   const [note,setNote] = useState("");
@@ -103,14 +98,14 @@ export default function Casting({viewer,demos}:{viewer:string; demos:Picked[]}) 
       let feedback="";
       if (action==="save") {
         const result = folder
-          ? await db.from("casting_folders").update({name:label}).eq("owner_id",viewer).eq("id",folder.id).select("id").single()
-          : await db.from("casting_folders").insert({name:label}).select("id").single();
+          ? await db.from("casting_folders").update({name:label,color}).eq("owner_id",viewer).eq("id",folder.id).select("id").single()
+          : await db.from("casting_folders").insert({name:label,color}).select("id").single();
         if (result.error) {
           if (result.error.code==="23505") { setNote("Ya tienes una carpeta con ese nombre."); return; }
           throw result.error;
         }
         next=result.data.id;
-        feedback=folder ? "Nombre actualizado." : "Carpeta creada.";
+        feedback=folder ? "Carpeta actualizada." : "Carpeta creada.";
       } else if (action==="delete" && folder) {
         const result=await db.from("casting_folders").delete().eq("owner_id",viewer).eq("id",folder.id).select("id").single();
         if (result.error) throw result.error;
@@ -155,16 +150,17 @@ export default function Casting({viewer,demos}:{viewer:string; demos:Picked[]}) 
       {folder && <button className="nv-more" disabled={busy} onClick={() => open("")}>← Carpetas</button>}
       <h2>{folder?.name ?? "Carpetas de casting"}</h2>
       {!edit && <button className={folder ? "nv-outline" : "nv-action"} disabled={busy}
-        onClick={() => {setName(folder?.name ?? "");setEdit(true);setNote("");}}>
-        {folder ? "Renombrar" : "+ Nueva carpeta"}</button>}
+        onClick={() => {setColor(folder?.color ?? "violet");setName(folder?.name ?? "");setEdit(true);setNote("");}}>
+        {folder ? "Editar carpeta" : "+ Nueva carpeta"}</button>}
     </div>
     {edit && <form className="nv-sheet nv-fields" onSubmit={event => {event.preventDefault();void change("save");}}>
       <label>Nombre de la carpeta · hasta 60 caracteres
         <input value={name} onChange={event => setName(event.target.value)} placeholder="Serie de animación" />
       </label>
+      <ColorPicker value={color} change={setColor} />
       <div className="nv-mail-bar">
         <button type="button" className="nv-outline" disabled={busy} onClick={() => setEdit(false)}>Cancelar</button>
-        <button className="nv-action" disabled={busy || !label}>{folder ? "Guardar nombre" : "Crear"}</button>
+        <button className="nv-action" disabled={busy || !label}>{folder ? "Guardar cambios" : "Crear"}</button>
       </div>
     </form>}
     <div role="status">{busy ? "Guardando…" : note}</div>
@@ -176,10 +172,10 @@ export default function Casting({viewer,demos}:{viewer:string; demos:Picked[]}) 
       <div className="nv-shelf-grid">
         {data.folders.map(f => {
           const list=contents(data.entries,f.id);
-          return <button key={f.id} className="nv-folder" disabled={busy} onClick={() => open(f.id)}>
+          return <button key={f.id} className="nv-folder" style={{borderTopColor:tint(f.color)}} disabled={busy} onClick={() => open(f.id)}>
             <svg width="44" height="38" viewBox="0 0 44 38" aria-hidden="true">
-              <path fill="#9562cf" d="M1 7Q1 3 6 3H17L22 8H38Q43 8 43 13V31H1Z"/>
-              <path fill="#cfadff" d="M1 14H43V30Q43 35 38 35H6Q1 35 1 30Z"/>
+              <path fill={tint(f.color)} opacity=".6" d="M1 7Q1 3 6 3H17L22 8H38Q43 8 43 13V31H1Z"/>
+              <path fill={tint(f.color)} d="M1 14H43V30Q43 35 38 35H6Q1 35 1 30Z"/>
             </svg>
             <strong>{f.name}</strong><span>{totals(list.people.size,list.demos.size)}</span>
           </button>;

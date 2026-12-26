@@ -164,7 +164,7 @@ export default function SelectionPage() {
               if (!available) return (
                 <article key={id} className="nv-shelf-missing">
                   <div><strong>Demo no disponible</strong><p>Puedes conservar el marcador o quitarlo.</p></div>
-                  <BookmarkButton id={id} title="no disponible" />
+                  <BookmarkButton missing id={id} title="no disponible" />
                 </article>
               );
               const { voice, demo } = available;
