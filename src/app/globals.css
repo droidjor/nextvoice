@@ -677,3 +677,14 @@ dialog.nv-contact {
 .nv-clip-info > span { font-size:13px; color:#c2b5ce; }
 .nv-clip-check { position:absolute; right:10px; top:10px; width:20px; height:20px; border-radius:100%;
   display:grid; place-items:center; font-size:13px; background:#ce9aff; color:#241437; font-weight:800; }
+
+/* 12B · Créditos profesionales */
+.nv-work {
+  min-width:0; margin-top:18px; padding:clamp(12px,3vw,22px);
+  border:1px solid #49345f; border-radius:18px; overflow-wrap:anywhere;
+  background:linear-gradient(115deg,#29193d,#140e21 78%);
+}
+.nv-work legend { padding:0 8px; color:#e0bbff; font-weight:700; }
+.nv-work-index { color:#cea2ff; font-size:14px; font-weight:700; letter-spacing:.12em; padding-top:5px; }
+.nv-work select { text-overflow:ellipsis; }
+#destacados button:disabled { opacity:.5; cursor:default; }

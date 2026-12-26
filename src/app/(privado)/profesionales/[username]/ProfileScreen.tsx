@@ -1,3 +1,4 @@
+import { fields } from "@/features/highlights/credits";
 import ContactButton from "@/features/messages/ContactButton";
 import Image from "next/image";
 import Link from "next/link";
@@ -77,6 +78,8 @@ export default async function ProfileScreen({username}:{username?:string}) {
     .eq("profile_id", person.id).eq("status", "published").order("display_order").order("slot");
   const videos = await supabase.from("nv_visible_videos").select("id,title,width,height,duration_ms")
     .eq("profile_id",person.id).order("title").order("id");
+  const works = await supabase.from("nv_visible_highlights").select(fields)
+    .eq("profile_id",person.id).order("slot");
   const primary = published.data?.[0];
   const name = person.full_name?.trim() || person.username || "Profesional";
   const details = [
@@ -121,6 +124,7 @@ export default async function ProfileScreen({username}:{username?:string}) {
         </div>
       </header>
       <ProfileTabs key={person.id} owner={false}
+        works={works.data ?? []} workError={Boolean(works.error)}
         videos={videos.data ?? []} videoError={Boolean(videos.error)}
         demos={published.data ?? []} demoError={Boolean(published.error)}
         intro={person.bio?.trim() || ""}

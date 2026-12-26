@@ -6,11 +6,13 @@ import PublishedPlayer from "@/features/audio/PublishedPlayer";
 import type { PublicDemo } from "@/features/audio/publication";
 import { clipTabs, type VisibleClip } from "@/features/video/visibility";
 import ProfileVideos from "@/features/video/ProfileVideos";
+import Highlights from "@/features/highlights/Highlights";
+import type { Credit } from "@/features/highlights/credits";
 import Icon from "@/components/ui/Icon";
 
 type Clip = { url: string; name: string; bytes: number };
 type Kind = "audio" | "video";
-type Props = { videos?:VisibleClip[]; videoError?:boolean; demos: PublicDemo[]; demoError: boolean; owner: boolean; intro: string; tags: string[]; children: ReactNode };
+type Props = { works?:Credit[]; workError?:boolean; videos?:VisibleClip[]; videoError?:boolean; demos: PublicDemo[]; demoError: boolean; owner: boolean; intro: string; tags: string[]; children: ReactNode };
 
 function Player({ kind, clip }: { kind: Kind; clip: Clip }) {
   const [failed, setFailed] = useState(false);
@@ -43,12 +45,9 @@ export function Visit({ children }: { children: ReactNode }) {
   }}>{children}</article>;
 }
 
-export default function ProfileTabs({ videos=[], videoError=false, demos, demoError, owner, intro, tags, children }: Props) {
+export default function ProfileTabs({ works=[], workError=false, videos=[], videoError=false, demos, demoError, owner, intro, tags, children }: Props) {
   const [tab, select] = useState("Perfil");
   const [clips, setClips] = useState<Partial<Record<Kind, Clip>>>({});
-  const [title, setTitle] = useState("");
-  const [role, setRole] = useState("");
-  const [year, setYear] = useState("");
   const urls = useRef(new Set<string>());
   useEffect(() => {
     const active = urls.current;
@@ -66,12 +65,10 @@ export default function ProfileTabs({ videos=[], videoError=false, demos, demoEr
     setClips(current => ({ ...current, [kind]: clip }));
   }
 
-  const tabs = owner ? ["Perfil", "Demos", "Vídeos", "Trayectoria"] : clipTabs(demos.length,videos.length);
+  const tabs = owner ? ["Perfil", "Demos", "Vídeos"] : clipTabs(demos.length,videos.length);
   const kind = tab === "Demos" ? "audio" : "video";
   const media = clips[kind];
-  const featured = title.trim();
-  const subtitle = [role.trim(), year.trim()].filter(Boolean).join(" · ");
-  const hasPreview = owner && (clips.audio || clips.video || featured);
+  const hasPreview = owner && (clips.audio || clips.video);
 
   return (
     <section className="nv-sections" aria-label="Contenido del perfil">
@@ -89,8 +86,12 @@ export default function ProfileTabs({ videos=[], videoError=false, demos, demoEr
       {tab === "Ficha" && children}
       {!owner && videoError && <p role="status">No se pudieron consultar los vídeos.</p>}
       {!owner && tab === "Vídeos" && <ProfileVideos videos={videos} />}
+      {!owner && tab === "Perfil" && (workError
+        ? <p role="status">No se pudieron consultar los trabajos destacados.</p>
+        : <Highlights rows={works} demos={demos} videos={videos} />)}
       {demoError && tab === "Perfil" && <p role="status">No se pudieron consultar las demos. Recarga el perfil.</p>}
-      {(tab === "Perfil" || tab === "Demos") && demos.slice(1).map(demo => (
+      {(tab === "Perfil" || tab === "Demos") && demos.slice(1)
+        .filter(demo=>tab==="Demos" || !works.some(w=>w.demo_id===demo.id)).map(demo => (
         <PublishedPlayer key={demo.id} demo={demo} />
       ))}
       {owner && tab !== "Ficha" && (
@@ -109,10 +110,9 @@ export default function ProfileTabs({ videos=[], videoError=false, demos, demoEr
                 <h2><Icon name="sound" />Ensayo de audio</h2>
                 <Player kind="audio" clip={clips.audio} />
               </section>}
-              {(clips.video || featured) && <section className="nv-sheet">
-                <h2><Icon name="cup" />Destacados</h2>
-                {featured && <div className="nv-credit"><strong>{featured}</strong>{subtitle && <span>{subtitle}</span>}</div>}
-                {clips.video && <Player kind="video" clip={clips.video} />}
+              {clips.video && <section className="nv-sheet">
+                <h2><Icon name="cup" />Ensayo de vídeo</h2>
+                <Player kind="video" clip={clips.video} />
               </section>}
             </div>
           )}
@@ -132,7 +132,7 @@ export default function ProfileTabs({ videos=[], videoError=false, demos, demoEr
       {owner && (tab === "Demos" || tab === "Vídeos") && (
         <section key={kind} className="nv-sheet nv-try">
           <h2><Icon name={kind === "audio" ? "sound" : "studio"} />
-            {kind === "audio" ? "Ensayo de audio" : "Vídeo destacado"}</h2>
+            {kind === "audio" ? "Ensayo de audio" : "Ensayo de vídeo"}</h2>
           {kind === "audio" && <p>Piloto · MP3 de hasta 30 s y 3 MiB. Puedes ensayar otros formatos sin subirlos.</p>}
           {media && <Player key={media.url} kind={kind} clip={media} />}
           <div className="nv-actions">
@@ -152,23 +152,6 @@ export default function ProfileTabs({ videos=[], videoError=false, demos, demoEr
         </section>
       )}
 
-      {owner && tab === "Trayectoria" && (
-        <section className="nv-sheet nv-try">
-          <h2><Icon name="cup" />Trabajo destacado</h2>
-          <div className="nv-fields">
-            <label>Obra<input maxLength={100} value={title} onChange={e => setTitle(e.target.value)} /></label>
-            <label>Personaje o función<input maxLength={90} value={role} onChange={e => setRole(e.target.value)} /></label>
-            <label>Año<input inputMode="numeric" maxLength={4} value={year}
-              onChange={e => setYear(e.target.value.replace(/\D/g, "").slice(0, 4))} /></label>
-          </div>
-          <div className="nv-actions">
-            {featured && <button type="button" className="nv-action" onClick={() => select("Perfil")}>Ver en portada</button>}
-            {(title || role || year) && <button type="button" onClick={() => {
-              setTitle(""); setRole(""); setYear("");
-            }}>Quitar trabajo</button>}
-          </div>
-        </section>
-      )}
     </section>
   );
 }

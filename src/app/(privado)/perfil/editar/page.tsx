@@ -7,6 +7,7 @@ import { preferences, previewContact, type ContactPreference } from "@/features/
 import ProfileTabs from "../../profesionales/[username]/ProfileTabs";
 import PrivateDemo from "@/features/audio/PrivateDemo";
 import { SignOutButton } from "@/features/session/SessionControls";
+import Editor from "@/features/highlights/Editor";
 import VideoPreview from "@/features/video/VideoPreview";
 import Image from "next/image";
 import Icon from "@/components/ui/Icon";
@@ -316,6 +317,7 @@ export default function EditProfilePage() {
             <button type="button" className="nv-action" onClick={returnToProfile} disabled={saving}
               aria-label="Mis datos · Volver a mi perfil"><Icon name="person" />Mis datos</button>
             {profile.user_type === "professional" && <a className="nv-outline" href="#mi-demo"><Icon name="mic" />Mis demos</a>}
+            {profile.user_type === "professional" && <a className="nv-outline" href="#destacados">Destacados</a>}
             {profile.user_type === "professional" && <a className="nv-outline" href="#mi-video">Mis vídeos</a>}
             <a className="nv-outline" href="#privacidad">Privacidad</a>
             <SignOutButton disabled={saving} />
@@ -328,8 +330,9 @@ export default function EditProfilePage() {
         <VideoPreview profileId={profile.id} key={"video-" + profile.id} />
       </div>}
 
+      {profile.user_type === "professional" && <Editor key={profile.id+"-works"} profileId={profile.id} />}
       {profile.user_type === "professional" && <details className="nv-sheet">
-        <summary className="cursor-pointer">Ensayos locales de audio, vídeo y trayectoria</summary>
+        <summary className="cursor-pointer">Ensayos locales de audio y vídeo</summary>
         <ProfileTabs owner demos={[]} demoError={false} intro={profile.bio?.trim() || ""} tags={[]}>
           <p>{profile.bio?.trim() || "Sin presentación."}</p>
         </ProfileTabs>
