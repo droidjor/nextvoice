@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import VideoStudio from "@/features/studios/VideoStudio";
 import VideoPoster from "./VideoPoster";
 import { capacity, nextSlot } from "./library";
 import { clipIssue, fileIssue } from "./preview";
@@ -17,6 +18,7 @@ async function checked(response:Response) {
 }
 
 export default function VideoPreview({profileId}:{profileId:string}) {
+  const titleField=useRef<HTMLInputElement>(null);
   const active = useRef("");
   const input = useRef<HTMLInputElement>(null);
   const local = useRef<HTMLVideoElement>(null);
@@ -146,6 +148,14 @@ export default function VideoPreview({profileId}:{profileId:string}) {
         {videos ? videos.length+" de "+capacity+" · "+videos.filter(v => v.status === "published").length+" en ficha" : "Biblioteca"}
       </span>
     </div>
+    <VideoStudio key={profileId} profileId={profileId} busy={!!busy} free={!!free} onClip={result=>{
+      if(!free || lock.current) return false;
+      if((file || (editing && title!==clip?.title)) &&
+        !window.confirm("¿Reemplazar la edición pendiente por el recorte?")) return false;
+      setChosen("");setEditing(false);setTitle("");select(result);
+      requestAnimationFrame(()=>titleField.current?.focus());
+      return true;
+    }}/>
     {videos && videos.length > 0 && <div role="group" aria-label="Elegir vídeo"
       className="nv-clips">
       {videos.map(row => <button key={row.id} type="button" disabled={!!busy}
@@ -234,7 +244,7 @@ export default function VideoPreview({profileId}:{profileId:string}) {
     {file && <div className="nv-fields mt-4 grid gap-3">
       <p className="text-center text-sm">{details || "Leyendo vídeo…"}</p>
       <label>Título del vídeo
-        <input placeholder="El Quinto Eco" value={title} disabled={!!busy} maxLength={100}
+        <input ref={titleField} placeholder="El Quinto Eco" value={title} disabled={!!busy} maxLength={100}
           onChange={event => setTitle(event.target.value)} />
       </label>
       <button type="button" className="nv-action justify-self-start" disabled={!!busy || !title.trim() || !details}

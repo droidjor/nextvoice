@@ -28,3 +28,18 @@ test("Rechaza códec ajeno al piloto, MP4 truncado y contenido renombrado",async
   assert.equal(await prepareVideo(clip("160x90",1).subarray(0,40),previewBytes),null);
   assert.equal(await prepareVideo(Buffer.from("archivo de texto"),previewBytes),null);
 });
+
+test("Studios · recortar el final de un original largo sin ampliar el límite de biblioteca",async()=>{
+  const original=clip("90x160",38);
+  const out=await prepareVideo(original,previewBytes,{start:8000,end:38000});
+  assert.equal(out?.metadata.duration_ms,30000);
+  assert.equal(out.metadata.height,160);
+  assert.ok(await prepareVideo(out.file,previewBytes));
+  assert.equal(await prepareVideo(original,previewBytes),null);
+});
+test("Studios · excluir intervalos inválidos y originales de más de tres minutos",async()=>{
+  const original=clip("160x90",32);
+  for(const [start,end] of [[-1,500],[0,30001],[800,500],[0,99],[31000,32001],[1.5,700]])
+    assert.equal(await prepareVideo(original,previewBytes,{start,end}),null);
+  assert.equal(await prepareVideo(clip("160x90",181),previewBytes,{start:0,end:6000}),null);
+});

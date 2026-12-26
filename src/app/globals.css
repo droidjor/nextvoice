@@ -785,3 +785,7 @@ dialog.nv-contact {
   content:""; position:absolute; top:-4px; left:50%; transform:translateX(-50%);
   width:10px; height:10px; border-radius:50%; background:#78ffe0; box-shadow:0 0 5px #090212;
 }
+
+.nv-cut-screen { display:block; margin:16px auto; width:100%; max-height:46svh; object-fit:contain; background:#08050d; border-radius:14px; }
+.nv-cut-wave.nv-cut-film { height:48px; background:repeating-linear-gradient(90deg,#403153 0 2px,#21172e 2px 14px); }
+.nv-cut-window { position:absolute; inset-block:0; background:#9e50ec70; border:solid #e3c4ff; border-width:1px 3px; border-radius:6px; }
