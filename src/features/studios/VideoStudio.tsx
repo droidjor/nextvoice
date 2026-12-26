@@ -1,3 +1,4 @@
+import { TakeButtons } from "@/features/community/Rehearsal";
 import { useEffect, useRef, useState } from "react";
 import { fileIssue } from "@/features/video/preview";
 import { maxMs, parseSeconds, seconds, validRange } from "./trim";
@@ -92,10 +93,19 @@ function Editor({profileId,busy,free,onClip,close}:Props & {close:()=>void}) {
     try {
       const response=await fetch("/api/recortar-video",{method:"POST",body:source.file,
         signal:controller.signal,headers:{"Content-Type":"video/mp4","x-nv-profile":profileId,
-          "x-nv-start":String(start),"x-nv-end":String(end),"x-nv-bytes":String(source.file.size)}});
+          "x-nv-at-end":end===total ? "1" : "0","x-nv-start":String(start),"x-nv-end":String(end),"x-nv-bytes":String(source.file.size)}});
       if(response.status===401 || response.status===403) return setNote("Comprueba tu sesión profesional.");
       if(response.status===429) return setNote("Hay otra conversión en curso. Inténtalo en unos segundos.");
-      if(response.status===422) return setNote("Revisa el intervalo y el formato. Usa MP4 H.264 con audio AAC opcional.");
+      if(response.status===422) {
+        switch(response.headers.get("x-nv-issue")) {
+          case "interval": return setNote("El intervalo queda fuera del vídeo leído por el servidor. Adelanta el final o el inicio.");
+          case "source": return setNote("No se pudo validar el original. Usa MP4 H.264, hasta 720p y 3 minutos, con audio AAC opcional mono o estéreo.");
+          case "encode": return setNote("El original pasó la revisión, pero FFmpeg no pudo convertir ese tramo. Prueba otro inicio.");
+          case "output": return setNote("El MP4 generado no pasó la revisión final. Prueba un tramo más corto.");
+          case "timing": return setNote("La duración generada no coincide con la selección. Ajusta los extremos del corte.");
+          default: return setNote("No se pudo procesar el vídeo. Recarga la página y vuelve a intentarlo.");
+        }
+      }
       if(!response.ok || response.headers.get("content-type")!=="video/mp4") throw new Error();
       const file=new File([await response.blob()],"NextVoice-recorte.mp4",{type:"video/mp4"});
       if(!controller.signal.aborted) {
@@ -160,6 +170,7 @@ function Editor({profileId,busy,free,onClip,close}:Props & {close:()=>void}) {
         onPlay={e=>pauseOthers(e.currentTarget)}/>
       <div className="nv-actions">
         <a className="nv-outline" download={output.file.name} href={output.url}>Descargar MP4</a>
+          <TakeButtons file={output.file}/>
         {free && <button type="button" className="nv-action" disabled={busy}
           onClick={()=>{if(onClip(output.file)) close();}}>Usar como nuevo vídeo</button>}
       </div>

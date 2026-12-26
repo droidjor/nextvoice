@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 
 import { preferences, previewContact, type ContactPreference } from "@/features/messages/contact";
 import ProfileTabs from "../../profesionales/[username]/ProfileTabs";
+import Rehearsal from "@/features/community/Rehearsal";
 import PrivateDemo from "@/features/audio/PrivateDemo";
 import { SignOutButton } from "@/features/session/SessionControls";
 import Editor from "@/features/highlights/Editor";
@@ -320,10 +321,12 @@ export default function EditProfilePage() {
       </header>
 
       <PictureEditor key={"pictures"+profile.id} id={profile.id} onSaved={()=>refreshPictures(v=>v+1)} />
-      {profile.user_type === "professional" && <PrivateDemo key={profile.id} visible={savedPublic} profileId={profile.id} />}
-      {profile.user_type === "professional" && <div id="mi-video" className="scroll-mt-24">
-        <VideoPreview profileId={profile.id} key={"video-" + profile.id} />
-      </div>}
+      {profile.user_type === "professional" && <Rehearsal key={"studio-"+profile.id}>
+        <PrivateDemo visible={savedPublic} profileId={profile.id} />
+        <div id="mi-video" className="scroll-mt-24">
+          <VideoPreview profileId={profile.id} />
+        </div>
+      </Rehearsal>}
 
       {profile.user_type === "professional" && <Editor key={profile.id+"-works"} profileId={profile.id} />}
       {profile.user_type === "professional" && <details className="nv-sheet">

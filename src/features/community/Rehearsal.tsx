@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, type ReactNode, useEffect, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { pauseOthers } from "@/features/audio/pilot";
 import { inspectTake, fits, clock, replaceTake } from "./rehearsal";
@@ -25,7 +25,19 @@ function useReleaseTake(url:string|undefined) {
   },[url]);
 }
 
-export default function Rehearsal() {
+const Assignment=createContext<((slot:Slot,file:File,button:HTMLButtonElement)=>void)|null>(null);
+
+export function TakeButtons({file}:{file:File}) {
+  const assign=useContext(Assignment);
+  if(!assign) return null;
+  return <>{slots.map(slot=><button type="button" className="nv-outline" key={slot}
+    onClick={event=>assign(slot,file,event.currentTarget)}>Usar como toma {letters[slot]}</button>)}</>;
+}
+
+export default function Rehearsal({children}:{children?:ReactNode}) {
+  const studio=children!=null;
+  const back=useRef<HTMLButtonElement|null>(null);
+  const panel=useRef<HTMLElement>(null);
   const [open,toggle] = useState(false);
   const [{takes,feedback,favorite},setSession] = useState<Session>(empty);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -67,13 +79,39 @@ export default function Rehearsal() {
     });
   }
 
+  function assign(slot:Slot,file:File,button:HTMLButtonElement) {
+    if(takes[slot] && !window.confirm("¿Sustituir la toma "+letters[slot]+" del ensayo?")) return;
+    back.current=button;
+    document.querySelectorAll<HTMLMediaElement>("audio,video").forEach(player=>player.pause());
+    update(slot,file);
+    toggle(true);
+    requestAnimationFrame(()=>{
+      panel.current?.focus({preventScroll:true});
+      panel.current?.scrollIntoView({block:"start"});
+    });
+  }
+
+  function returnToCut() {
+    const target=back.current;
+    if(target?.isConnected) target.focus();
+    else trigger.current?.focus();
+  }
+
   function close() {
     setSession(empty);
     toggle(false);
-    trigger.current?.focus();
+    returnToCut();
+    back.current=null;
   }
 
   return <>
+    {studio ? <>
+      <Assignment.Provider value={assign}>{children}</Assignment.Provider>
+      <button ref={trigger} type="button" className="nv-outline mt-4" aria-expanded={open}
+        aria-controls="nv-rehearsal" onClick={()=>open ? panel.current?.focus() : toggle(true)}>
+        <Icon name="sound" />{open ? "Ir a mis tomas" : "Comparar tomas A y B"}
+      </button>
+    </> :
     <section className="nv-cover nv-challenge">
       <div className="nv-copy">
         <span className="nv-eyebrow"><Icon name="cup" /> Reto de doblaje · Ensayo local</span>
@@ -88,15 +126,16 @@ export default function Rehearsal() {
           <blockquote>«Adelante, abre la puerta. Llevo cien años esperando que alguien cometa ese error».</blockquote>
         </details>
       </div>
-    </section>
-    <section id="nv-rehearsal" hidden={!open} className="nv-sheet mt-5" aria-label="Ensayo del villano"
+    </section>}
+    <section id="nv-rehearsal" ref={panel} tabIndex={-1} hidden={!open} className="nv-sheet mt-5 scroll-mt-24"
+      aria-label={studio ? "Comparar tomas en Studios" : "Ensayo del villano"}
       onPlayCapture={event=>{
         if (event.target instanceof HTMLMediaElement)
-          pauseOthers(event.target,event.currentTarget.querySelectorAll<HTMLMediaElement>("video,audio"));
+          pauseOthers(event.target,(studio ? document : event.currentTarget).querySelectorAll<HTMLMediaElement>("video,audio"));
       }}>
       {open && <>
         <h2><Icon name="sound" />Compara tus tomas</h2>
-        <blockquote>«Adelante, abre la puerta. Llevo cien años esperando que alguien cometa ese error».</blockquote>
+        {studio ? <p>Ensayo local de Studios · Puedes cerrar el cortador y conservar aquí tus tomas mientras sigas en esta página.</p> : <blockquote>«Adelante, abre la puerta. Llevo cien años esperando que alguien cometa ese error».</blockquote>}
         <p>Elige grabaciones de hasta 30 segundos. Se reproducen en este dispositivo. Nada se publica ni se guarda al salir.</p>
         <div className="nv-takes">
           {slots.map(slot=>{
@@ -110,7 +149,7 @@ export default function Rehearsal() {
             };
             return <article key={slot} className={favorite===slot ? "nv-chosen" : ""}>
               <h3>{label} {favorite===slot && <span>★ Elegida</span>}</h3>
-              <p>{slot===0 ? "Habla con calma. Ya sabes cómo termina." : "Deja que se te escape la rabia al final."}</p>
+              {!studio && <p>{slot===0 ? "Habla con calma. Ya sabes cómo termina." : "Deja que se te escape la rabia al final."}</p>}
               {clip && media && <>
                 <strong>{clip.name} · {clip.seconds ? clock(clip.seconds) : "Leyendo…"}</strong>
                 {clip.kind==="video" ? <video key={clip.url} playsInline {...media} /> : <audio key={clip.url} {...media} />}
@@ -124,6 +163,7 @@ export default function Rehearsal() {
               </label>
               <div role="status">{feedback[slot]}</div>
               {clip && <div className="nv-actions">
+                {studio && clip.seconds>0 && <a className="nv-outline" href={clip.url} download={"NextVoice-toma-"+letters[slot]+(clip.kind==="video" ? ".mp4" : ".mp3")}>Descargar {letters[slot]}</a>}
                 {clip.seconds>0 && <button className="nv-outline" type="button" aria-pressed={favorite===slot}
                   onClick={()=>choose(favorite===slot ? null : slot)}>Me quedo con {letters[slot]}</button>}
                 <button className="nv-outline" type="button" onClick={()=>update(slot)}>Quitar {letters[slot]}</button>
@@ -132,6 +172,7 @@ export default function Rehearsal() {
           })}
         </div>
         <p role="status">{favorite===null ? "MP3 hasta 3 MiB · MP4 hasta 20 MiB" : "Has elegido la toma "+letters[favorite]+". Solo tú ves esta elección."}</p>
+        {studio && <button type="button" className="nv-outline mt-4 mr-3" onClick={returnToCut}>Volver sin vaciar</button>}
         <button type="button" className="nv-outline mt-4" onClick={close}>Cerrar y vaciar ensayo</button>
       </>}
     </section>

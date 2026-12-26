@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { prepareVideo } from "@/features/video/inspect";
+import { prepareVideo, type CutIssue } from "@/features/video/inspect";
 import { previewBytes } from "@/features/video/preview";
 import { validRange } from "@/features/studios/trim";
 
@@ -43,8 +43,12 @@ export async function POST(request:Request) {
       }
       clearTimeout(timer);
       if (offset!==size || request.signal.aborted) return fail(400);
-      const result=await prepareVideo(bytes,previewBytes,{start,end});
-      if(!result) return fail(422);
+      let issue:CutIssue="source";
+      const result=await prepareVideo(bytes,previewBytes,{
+        start,end,atEnd:request.headers.get("x-nv-at-end")==="1",
+        onIssue:code=>{issue=code;}
+      });
+      if(!result) return new Response(null,{status:422,headers:{...headers,"x-nv-issue":issue}});
       return new Response(new Uint8Array(result.file),{headers:{...headers,"Content-Type":"video/mp4"}});
     } finally { clearTimeout(timer); jobs--; }
   } catch { return fail(503); }

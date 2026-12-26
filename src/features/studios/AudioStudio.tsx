@@ -1,3 +1,4 @@
+import { TakeButtons } from "@/features/community/Rehearsal";
 import { useEffect,useRef,useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { wavePath } from "@/features/audio/publication";
@@ -81,6 +82,15 @@ export default function AudioStudio({profileId,full,busy,onClip}:Props) {
     if(node) {node.onended=null;node.stop();node.disconnect();}
     play(null);
   }
+  useEffect(()=>{
+    if(!playing) return;
+    function interrupt() {
+      if(active.current) stop();
+    }
+    document.addEventListener("play",interrupt,true);
+    return ()=>document.removeEventListener("play",interrupt,true);
+  },[playing]);
+
   function change(a:string,b:string) {
     stop();
     setFrom(a);setTo(b);
@@ -201,6 +211,7 @@ export default function AudioStudio({profileId,full,busy,onClip}:Props) {
         <audio className="w-full mt-3" controls src={output.url} onPlay={stop} aria-label="MP3 recortado" />
         <div className="nv-actions">
           <a className="nv-outline" download={output.file.name} href={output.url}>Descargar MP3</a>
+          <TakeButtons file={output.file}/>
           {!full && <button type="button" className="nv-action" onClick={()=>{onClip(output.file);close();}}>Usar como nueva demo</button>}
         </div>
         {full && <p>Las cuatro plazas están ocupadas. Puedes descargar el MP3 sin cambiar tus demos.</p>}

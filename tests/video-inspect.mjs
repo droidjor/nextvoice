@@ -43,3 +43,20 @@ test("Studios · excluir intervalos inválidos y originales de más de tres minu
     assert.equal(await prepareVideo(original,previewBytes,{start,end}),null);
   assert.equal(await prepareVideo(clip("160x90",181),previewBytes,{start:0,end:6000}),null);
 });
+
+test("Studios · ajustar solo el extremo final con desfase de hasta 40 ms",async()=>{
+  const original=clip("160x90",14);
+  const out=await prepareVideo(original,previewBytes,{start:2000,end:14016,atEnd:true});
+  assert.equal(out?.metadata.duration_ms,12000);
+  for(const [start,end,atEnd] of [[2000,14016,false],[2000,14041,true],[13910,14016,true]]){
+    let issue;
+    assert.equal(await prepareVideo(original,previewBytes,{start,end,atEnd,onIssue:v=>{issue=v}}),null);
+    assert.equal(issue,"interval");
+  }
+});
+test("Studios · distinguir un original inválido de un problema de intervalo",async()=>{
+  let issue;
+  assert.equal(await prepareVideo(new Uint8Array(32),previewBytes,
+    {start:0,end:2000,onIssue:v=>{issue=v}}),null);
+  assert.equal(issue,"source");
+});

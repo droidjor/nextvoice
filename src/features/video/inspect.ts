@@ -36,32 +36,51 @@ async function probe(path:string, maxDuration=30000) {
   return { width, height, duration_ms };
 }
 
+export type CutIssue="source"|"interval"|"encode"|"output"|"timing";
+type Cut={start:number;end:number;atEnd?:boolean;onIssue?:(code:CutIssue)=>void};
+
 // Rehacer el contenedor evita guardar pistas ocultas, ubicación y metadatos de origen.
-export async function prepareVideo(bytes: Uint8Array, limit:number, range?:{start:number;end:number}) {
-  if (bytes.length < 12 || bytes.length > limit || Buffer.from(bytes.subarray(4,8)).toString() !== "ftyp") return null;
+export async function prepareVideo(bytes: Uint8Array, limit:number, range?:Cut) {
+  let phase:CutIssue="source";
+  function reject(code:CutIssue) {
+    range?.onIssue?.(code);
+    return null;
+  }
+  if (bytes.length < 12 || bytes.length > limit || Buffer.from(bytes.subarray(4,8)).toString() !== "ftyp") return reject("source");
   const dir = await mkdtemp(join(tmpdir(),"nv-video-"));
   try {
     const source = join(dir,"input.mp4"), target = join(dir,"clip.mp4");
     await writeFile(source,bytes,{mode:0o600});
     const original=await probe(source,range ? 180000 : 30000);
-    if (!original) return null;
-    const duration=range ? range.end-range.start : 30000;
-    if (range && (!Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end) ||
-      range.start<0 || range.end>original.duration_ms || duration<100 || duration>30000)) return null;
+    if (!original) return reject("source");
+    let duration=30000;
+    if (range) {
+      const {start,end}=range;
+      // El navegador puede incluir una fracción adicional al llegar al final del MP4.
+      const excess=end-original.duration_ms;
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start<0 ||
+          end-start>30000 || end>180000 || (excess>0 && (!range.atEnd || excess>40)))
+        return reject("interval");
+      duration=Math.min(end,original.duration_ms)-start;
+      if(duration<100) return reject("interval");
+    }
+    phase="encode";
     const seek=range ? ["-ss",String(range.start/1000)] : [];
     await execute("ffmpeg", ["-nostdin","-xerror",...input,"-threads","2","-max_pixels","1048576",
       ...seek,"-i",source,"-map","0:v:0","-map","0:a:0?","-map_metadata","-1","-map_chapters","-1",
       "-t",String(duration/1000),...(range ? ["-r","30"] : ["-fpsmax","30"]),"-pix_fmt","yuv420p","-c:v","libx264","-preset","veryfast",
       "-threads","2","-crf","20","-maxrate","4M","-bufsize","4M","-c:a","aac","-b:a","160k",
       "-movflags","+faststart",target],options);
+    phase="output";
     const size = (await stat(target)).size;
-    if (!size || size > limit) return null;
+    if (!size || size > limit) return reject("output");
     const metadata = await probe(target);
-    if (!metadata || (range && Math.abs(metadata.duration_ms-duration)>90)) return null;
+    if (!metadata) return reject("output");
+    if (range && Math.abs(metadata.duration_ms-duration)>90) return reject("timing");
     return { metadata: {...metadata,size_bytes:size}, file:await readFile(target) };
   } catch (e) {
     const error = e as NodeJS.ErrnoException;
     if (typeof error.code === "string" || error.message.includes("Unknown encoder")) throw e;
-    return null;
+    return reject(phase);
   } finally { await rm(dir,{recursive:true,force:true}); }
 }
