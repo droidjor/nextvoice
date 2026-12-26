@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Picture from "@/features/identity/Picture";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkButton, Bookmarks } from "@/features/audio/Bookmarks";
@@ -100,9 +100,7 @@ export default function SavedPeople({ viewer }: { viewer: string }) {
               <article key={id} className="nv-shelf-card nv-person-card">
                 {person ? <>
                   <div className="nv-shelf-voice">
-                    {person.avatar_url && /^https?:\/\//i.test(person.avatar_url)
-                      ? <Image alt="" width={52} height={52} unoptimized src={person.avatar_url} referrerPolicy="no-referrer" />
-                      : <span aria-hidden="true">{name.slice(0, 2).toUpperCase()}</span>}
+                    <Picture id={person.id} legacy={person.avatar_url} initials={name.slice(0,2).toUpperCase()} />
                     <h2>{name}</h2>
                   </div>
                   <p>{person.categories.map(categoryLabel).join(" · ")}</p>

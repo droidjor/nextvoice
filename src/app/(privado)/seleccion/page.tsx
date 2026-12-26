@@ -1,7 +1,7 @@
 "use client";
 
 import Casting, { type CastingNavigation } from "@/features/casting/Casting";
-import Image from "next/image";
+import Picture from "@/features/identity/Picture";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
@@ -177,9 +177,7 @@ export default function SelectionPage() {
               return (
                 <article key={id} className="nv-shelf-card">
                   <div className="nv-shelf-voice">
-                    {voice.avatar_url && /^https?:\/\//i.test(voice.avatar_url)
-                      ? <Image alt="" width={52} height={52} unoptimized src={voice.avatar_url} referrerPolicy="no-referrer" />
-                      : <span aria-hidden="true">{name.slice(0, 2).toUpperCase()}</span>}
+                    <Picture id={voice.id} legacy={voice.avatar_url} initials={name.slice(0,2).toUpperCase()} />
                     <h2>{name}</h2>
                     {href && <Link href={href} prefetch={false} aria-label={"Ver perfil de " + name}>Ver perfil <Icon name="arrow" /></Link>}
                   </div>

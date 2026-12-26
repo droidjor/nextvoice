@@ -9,7 +9,8 @@ import PrivateDemo from "@/features/audio/PrivateDemo";
 import { SignOutButton } from "@/features/session/SessionControls";
 import Editor from "@/features/highlights/Editor";
 import VideoPreview from "@/features/video/VideoPreview";
-import Image from "next/image";
+import Picture from "@/features/identity/Picture";
+import PictureEditor from "@/features/identity/PictureEditor";
 import Icon from "@/components/ui/Icon";
 import { professionalCategories as availableCategories, categoryLabel, type Category } from "@/features/profiles/categories";
 
@@ -31,6 +32,7 @@ type Profile = Career & {
 };
 
 export default function EditProfilePage() {
+  const [pictureVersion,refreshPictures] = useState(0);
   const [savedPublic, setSavedPublic] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -295,18 +297,9 @@ export default function EditProfilePage() {
         {profile.user_type === "professional" && (
           <ExperienceBadge level={experience(profile.start_year, year)} />
         )}
-        {profile.avatar_url?.trim() && (
-          <Image
-            className="nv-portrait"
-            src={profile.avatar_url.trim()}
-            alt=""
-            width={760}
-            height={520}
-            unoptimized
-            referrerPolicy="no-referrer"
-          />
-        )}
+        <Picture key={"cover"+pictureVersion} id={profile.id} kind="cover" legacy={profile.avatar_url} />
         <div className="nv-copy">
+          <Picture key={"face"+pictureVersion} id={profile.id} large />
           <span className="nv-eyebrow">Editar perfil</span>
           <h1>{profile.full_name?.trim() || profile.username || "Mi perfil"}</h1>
           <p>{profile.user_type === "fan" ? "Aficionado" : categories.map(categoryLabel).join(" · ") || "Profesional"}</p>
@@ -316,6 +309,7 @@ export default function EditProfilePage() {
           <div className="nv-actions">
             <button type="button" className="nv-action" onClick={returnToProfile} disabled={saving}
               aria-label="Mis datos · Volver a mi perfil"><Icon name="person" />Mis datos</button>
+            <a className="nv-outline" href="#imagenes">Foto y portada</a>
             {profile.user_type === "professional" && <a className="nv-outline" href="#mi-demo"><Icon name="mic" />Mis demos</a>}
             {profile.user_type === "professional" && <a className="nv-outline" href="#destacados">Destacados</a>}
             {profile.user_type === "professional" && <a className="nv-outline" href="#mi-video">Mis vídeos</a>}
@@ -325,6 +319,7 @@ export default function EditProfilePage() {
         </div>
       </header>
 
+      <PictureEditor key={"pictures"+profile.id} id={profile.id} onSaved={()=>refreshPictures(v=>v+1)} />
       {profile.user_type === "professional" && <PrivateDemo key={profile.id} visible={savedPublic} profileId={profile.id} />}
       {profile.user_type === "professional" && <div id="mi-video" className="scroll-mt-24">
         <VideoPreview profileId={profile.id} key={"video-" + profile.id} />
@@ -412,7 +407,7 @@ export default function EditProfilePage() {
 
           <div>
             <label className="mb-2 block text-sm font-medium">
-              URL de imagen de perfil
+              URL de imagen anterior (opcional)
             </label>
 
             <input
@@ -423,7 +418,7 @@ export default function EditProfilePage() {
             />
 
             <p className="mt-1 text-xs text-[var(--muted)]">
-              Más adelante incorporaremos la subida directa de fotografías.
+              Se usa como alternativa cuando no hay imagen personalizada. Para quitarla, vacía este campo y guarda el perfil.
             </p>
           </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Picture from "@/features/identity/Picture";
 import MessageControls from "./MessageControls";
 import { replyKey } from "./enterKey";
 import { firstPending, readingStart } from "./reading";
@@ -154,7 +155,7 @@ export default function Inbox({ viewer, initial }: Props) {
     <div className="nv-mail-bar">
       <button type="button" disabled={busy} className="nv-outline" hidden={!current}
         onClick={() => run("list")}>← Volver</button>
-      <h1>{current ? current.alias : "Mensajes"}</h1>
+      <h1>{current && <Picture alias={current.alias} />}{current ? current.alias : "Mensajes"}</h1>
       <div className="nv-mail-tools">
         {!current && <MessageControls viewer={viewer} disabled={busy} onReturn={() => void run("list")} />}
         <button type="button" disabled={busy} className="nv-outline"
@@ -168,7 +169,7 @@ export default function Inbox({ viewer, initial }: Props) {
         <h2>{group.title} · {group.rows.length}</h2>
         {group.rows.map(row => <button key={row.id} type="button" disabled={busy}
           className="nv-mail-row" onClick={() => run("open", row)}>
-          <strong>{row.alias} <MailBadge thread={row.id} /></strong><time>{stamp.format(new Date(row.at))}</time>
+          <strong><Picture alias={row.alias} />{row.alias} <MailBadge thread={row.id} /></strong><time>{stamp.format(new Date(row.at))}</time>
           <span>{row.last}</span>
         </button>)}
       </section>)}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { createClient } from "@/lib/supabase/client";
-import { fields, linkOf, prepare, reorder, validate, type Credit, type MediaChoice } from "./credits";
+import { libraryProblem, fields, linkOf, prepare, reorder, validate, type Credit, type MediaChoice } from "./credits";
 
 export default function Editor({profileId}:{profileId:string}) {
   const [before,snapshot] = useState<Credit[]|null>(null);
@@ -26,18 +26,25 @@ export default function Editor({profileId}:{profileId:string}) {
     tell("Consultando tu biblioteca…");
     try {
       const db = createClient();
+      const {data:{user},error} = await db.auth.getUser();
+      if (error || !user || user.id!==profileId) {
+        tell("No se pudo confirmar la sesión de este perfil. Recarga la página y comprueba tu cuenta.");
+        return;
+      }
       const [list,demos,clips] = await Promise.all([
         db.from("profile_highlights").select(fields).eq("profile_id",profileId).order("slot"),
         db.from("voice_demos").select("id,title").eq("profile_id",profileId).eq("status","published"),
         db.from("profile_videos").select("id,title").eq("profile_id",profileId).eq("status","published")
       ]);
-      if (list.error || demos.error || clips.error) throw new Error();
+      if (list.error) return tell(libraryProblem("los destacados",list.status,list.error.code));
+      if (demos.error) return tell(libraryProblem("las demos",demos.status,demos.error.code));
+      if (clips.error) return tell(libraryProblem("los vídeos",clips.status,clips.error.code));
       snapshot(list.data);
       setRows(list.data);
       setAudio(demos.data);
       setVideos(clips.data);
       tell("");
-    } catch { tell("No se pudo consultar la biblioteca. Vuelve a intentarlo."); }
+    } catch { tell("La consulta de la biblioteca se interrumpió. Comprueba la conexión y vuelve a intentarlo."); }
     finally { wait(false); }
   }
 

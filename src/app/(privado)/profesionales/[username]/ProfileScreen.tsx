@@ -1,6 +1,6 @@
 import { fields } from "@/features/highlights/credits";
 import ContactButton from "@/features/messages/ContactButton";
-import Image from "next/image";
+import Picture from "@/features/identity/Picture";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -54,9 +54,9 @@ export default async function ProfileScreen({username}:{username?:string}) {
     const hidden = fan || account?.profile_visibility === "private";
     return <article className="nv-visit">
       <header className="nv-cover nv-profile">
-        {avatar && /^https?:\/\//i.test(avatar) && <Image className="nv-portrait" src={avatar} alt=""
-          width={760} height={520} referrerPolicy="no-referrer" unoptimized />}
+        <Picture id={user.id} kind="cover" legacy={avatar} />
         <div className="nv-copy">
+          <Picture id={user.id} large />
           <span className="nv-username">{account?.username ? "@"+account.username : "Mi perfil"}</span>
           <h1>{account?.full_name?.trim() || account?.username || "Mi perfil"}</h1>
           <p>{!account ? "No se pudo cargar tu cuenta." : hidden
@@ -98,11 +98,9 @@ export default async function ProfileScreen({username}:{username?:string}) {
       {!mine && <Link href="/comunidad/usuarios" className="nv-back"><Icon name="arrow" /> Usuarios</Link>}
       <header className="nv-cover nv-profile">
         <ExperienceBadge level={person.experience} />
-        {portrait && /^https?:\/\//i.test(portrait) && (
-          <Image className="nv-portrait" src={portrait} width={760} height={520}
-            alt="" referrerPolicy="no-referrer" unoptimized />
-        )}
+        <Picture id={person.id} kind="cover" legacy={portrait} />
         <div className="nv-copy">
+          <Picture id={person.id} large />
           <span className="nv-username">{person.username ? "@"+person.username : "Mi perfil"}</span>
           <h1>{name}</h1>
           <p>{person.categories.map(categoryLabel).join(" · ") || "Profesional"}</p>

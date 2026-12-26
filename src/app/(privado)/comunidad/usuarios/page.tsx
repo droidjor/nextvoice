@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { directoryColumns, profilePath, type Professional } from "@/features/profiles/directory";
-import Image from "next/image";
+import Picture from "@/features/identity/Picture";
 import { Bookmarks, BookmarkButton } from "@/features/audio/Bookmarks";
 import PublishedPlayer from "@/features/audio/PublishedPlayer";
 import type { PublicDemo } from "@/features/audio/publication";
@@ -295,18 +295,7 @@ export default function ProfesionalesPage() {
                   <ExperienceBadge level={professional.experience} />
                   <div className="nv-card-body flex flex-col items-center p-6 text-center">
 
-                    {professional.avatar_url ? (
-                      <Image width={96} height={96} unoptimized referrerPolicy="no-referrer"
-                        src={professional.avatar_url}
-                        alt={`Fotografía de ${professional.full_name || professional.username}`}
-                        className="h-24 w-24 rounded-full border-2 border-[var(--border)] object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[var(--border)] bg-[var(--background)] text-2xl font-bold text-[var(--secondary)]">
-                        {initials}
-                      </div>
-                    )}
+                    <Picture id={professional.id} legacy={professional.avatar_url} large initials={initials} />
 
                     <h3 className="mt-4 text-lg font-bold">
                       {professional.full_name || professional.username}

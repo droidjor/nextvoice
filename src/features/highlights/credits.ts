@@ -40,3 +40,12 @@ export function validate(rows:Credit[], audio:MediaChoice[], videos:MediaChoice[
 export function prepare(rows:Credit[]) {
   return rows.map((row,i)=>({...row,slot:i+1,title:row.title.trim(),credit:row.credit.trim()}));
 }
+
+export function libraryProblem(section:string, status:number, code:string) {
+  const ref = /^(?:PGRST[0-9]{3}|[0-9A-Z]{5})$/.test(code) ? " · "+code : "";
+  const prefix = "No se pudieron cargar "+section+" ("+(status || "sin conexión")+ref+"). ";
+  if (status===401) return prefix+"Vuelve a iniciar sesión.";
+  if (status===403 || code==="42501") return prefix+"Acceso denegado.";
+  if (code==="PGRST205" || code==="42P01") return prefix+"La tabla no está disponible en la API.";
+  return prefix+"Vuelve a intentarlo.";
+}
