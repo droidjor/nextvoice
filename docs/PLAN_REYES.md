@@ -1,34 +1,33 @@
-# NextVoice · Una voz por Reyes
+# NextVoice · Demostración privada de Reyes
 
-Del 25 al 30 de diciembre de 2026 · Demostración privada el 6 de enero de 2027
+Revisión del 26 de diciembre de 2026. El objetivo del 6 de enero de 2027 es una demostración estable con cuentas de prueba. El alcance se ajustará a las guardias, la reunión y las pruebas en móvil.
 
-## La escena que queremos enseñar
+## El recorrido que queremos enseñar
 
-En el móvil, un director busca una voz grave y adulta. Abre el perfil de prueba, escucha una demo real y compara dos interpretaciones de la misma frase. Al recargar sigue disponible. El titular decide retirarla. Tras recargar, la otra cuenta ya no puede iniciar una reproducción nueva. Comprobar también la caducidad de los enlaces emitidos antes de retirar la demo.
+Un director filtra voces, escucha dos interpretaciones, abre la ficha de un profesional y guarda la toma que le interesa. Le escribe y recibe respuesta. Este recorrido funciona en el piloto. Cuando estén listas las carpetas, podrá preparar dos repartos con el mismo profesional. El siguiente paso propuesto es ver un fragmento destacado sin salir de la ficha.
 
-Frase original para probar dos intenciones, rey bondadoso y villano de cuento
+Para comparar dos intenciones, rey bondadoso y villano, grabar con voz propia esta frase original.
 
 > Esta noche, cuando todos duerman, voy a dejarte algo que recordarás toda tu vida.
 
-## Plan de seis días
+## Orden de trabajo propuesto
 
-Estimación con 4–6 horas de trabajo efectivo por día. Revisar al final de cada jornada. Si hay guardia, reducir alcance antes de sacrificar pruebas.
+| Fase | Entrega | Cómo decidir si está lista |
+|---|---|---|
+| 10F | Contador de mensajes sin leer | Dos cuentas ven solo su contador. Una pestaña oculta no marca mensajes como leídos. |
+| 10G | Bloqueos, desbloqueos y gestión de rechazos | Probar ambas cuentas y decidir si se admite otra solicitud. Desbloquear no envía mensajes. |
+| 11 | Carpetas privadas de casting | Un profesional, dos carpetas, una demo distinta en cada una. Borrar una conserva los favoritos. |
+| 12A | Un vídeo privado de prueba | El autor sube, reproduce desde el móvil y borra un clip autorizado. Otra cuenta no puede verlo. |
+| 12B | Destacados en la ficha | Elegir y ordenar un trabajo. Vincular un clip existente sin duplicar el archivo. Al retirarlo deja de reproducirse desde el destacado. |
+| 13 | Tablón y participación | Reutilizar la subida para un primer reto de la comunidad y validar quién puede participar y ver el resultado. |
 
-| Día | Objetivo | Cómo comprobarlo |
-| --- | --- | --- |
-| 25 dic | Cerrar 07 y 07B. Probar en móvil, comprobar Git, guardar el trabajo y preparar dos MP3 propios o autorizados de 15–30 segundos. | El ensayo local desaparece al recargar. La ficha y la privacidad se mantienen. |
-| 26 dic | Diseñar la primera demo persistente. Elegir almacenamiento gestionado, definir coste máximo, permisos y borrado. Preparar migración de prueba independiente. | Revisar en entorno de pruebas quién puede subir, escuchar y retirar. Aún sin publicar. |
-| 27 dic | Subir un MP3 privado desde la cuenta profesional. Validar formato, tamaño y duración. | El titular puede escucharlo después de recargar. Probar archivo inválido y fallo de subida. |
-| 28 dic | Incorporar publicación voluntaria y reproducción desde la ficha con sesión. | La segunda cuenta escucha solo la demo publicada de un profesional visible. Sin sesión o en privado no recibe enlaces nuevos. |
-| 29 dic | Retirar y borrar, comprobar permisos entre cuentas y probar reproducción táctil en dispositivos disponibles. | No hay edición ajena. Verificar caducidad de enlaces, ficheros huérfanos y gestión de errores. |
-| 30 dic | Corregir fallos, ejecutar pruebas, lint y build, guardar en develop y ensayar la presentación. | Demostración reproducible con dos sesiones. Documentar incidencias y límites. |
+## Decisiones para la reunión
 
-## Decisión el día 28
+- Mostrar dos variantes de la ficha. Una con demo principal y trabajos destacados, otra con un clip destacado reproducible. Mantener la escucha a un toque. Evitar reproducción automática.
+- Decidir si se puede destacar un trabajo sin material audiovisual. Ejemplo de ficha breve con obra, personaje, función y año, con demo o vídeo opcional.
+- Probar clips cortos antes de fijar duración, resolución y cupos por plan. Las cifras de PRODUCTO.md siguen en evaluación.
+- Antes de elegir proveedor, medir coste de guardar, procesar y reproducir un clip. Probar un archivo móvil, uno incompatible, una subida interrumpida y la retirada del acceso. Usar material propio o autorizado.
 
-- Si la primera demo funciona y se cumplen los controles de acceso, intentar una segunda toma y un selector sencillo. Una sola reproducción simultánea.
-- Si queda alguna duda de privacidad, mantener la demo privada o usar el probador 07B. Identificar claramente qué parte es local.
-- Del 2 al 5 de enero, si hay tiempo, reservarlo para corregir y ensayar. El día 6 se muestra la versión estable sin abrir registros al público.
+## Si el tiempo se acorta
 
-## Acuerdos de alcance
-
-Preferir almacenamiento gestionado y apoyo especializado en seguridad. El equipo conserva la responsabilidad sobre configuración, permisos y pruebas. Dejar los directos para una fase futura con proveedor externo. Descartar el doblaje sincronizado en remoto. Aplazar vídeo persistente, mensajería, pagos, cartas y retos completos. La prueba navideña es una demostración privada con material autorizado.
+Ensayar primero el recorrido que ya funciona. Si el vídeo aún falla en móvil o quedan dudas sobre permisos, mostrar una ficha con destacados de texto y demos existentes. Reservar tiempo para revisar el registro, el historial y la reproducción en dos sesiones. Aplazar enlaces públicos, reacciones, pagos y directos. El doblaje sincronizado en remoto queda fuera del plan.

@@ -1,11 +1,11 @@
 # NextVoice · The Voice Network
-## Acuerdos de producto del 21 de diciembre de 2026
+## Acuerdos de producto · Revisión del 26 de diciembre de 2026
 
 
 ### Qué conservar y qué cambiar
 
 - Conservar el logotipo aportado, la N con ondas y la estética violeta sobre fondo oscuro. Referencia visual del perfil con foto, demo principal, contacto, guardados y trabajos destacados. Mantener el contraste y los textos legibles en móvil.
-- Tres pestañas principales. Comunidad sustituye a Explorar. Archivo es el buscador público. Mi perfil reúne presentación, multimedia, trayectoria e insignias. Retirar Ofertas. Mensajes, guardados y avisos quedan como accesos secundarios.
+- Cuatro destinos en el piloto. Comunidad sustituye a Explorar. Archivo es el buscador público. Mi perfil reúne presentación, multimedia, trayectoria e insignias. Retirar Ofertas. Mensajes tiene acceso en la navegación principal. Mi selección se abre desde el marcador. Los avisos siguen pendientes.
 - Lanzamiento en España. Preparar los textos de interfaz en español, portugués e inglés desde el inicio. Separar idioma de interfaz, país e idiomas de trabajo. Expansión posterior a Sudamérica y otros mercados.
 
 ### Comunidad
@@ -78,6 +78,14 @@ Propuesta pendiente de validación. Integrar los directos en los eventos del tab
 
 ## 26 de diciembre de 2026 · Carpetas privadas de casting
 
-Se aprueba incorporar las carpetas dentro de Mi selección después de la mensajería. El primer caso de uso es el de dirección de doblaje. Se mantiene la navegación principal de tres pestañas. El acceso exclusivo para directores, la monetización y las notas privadas quedan sin decidir.
+Se aprueba incorporar las carpetas dentro de Mi selección después de la mensajería. El primer caso de uso es el de dirección de doblaje. Carpetas se integra en Mi selección. El acceso exclusivo para directores, la monetización y las notas privadas quedan sin decidir.
 
 El diseño y la prueba de aceptación están en [Carpetas de casting](CARPETAS_CASTING.md). La maqueta de reunión es independiente de la aplicación.
+
+## Prioridad propuesta para la ficha profesional
+
+Después de mensajería y carpetas, probar vídeo y trabajos destacados antes de abrir el tablón a participaciones. El directorio y el contacto permanecen disponibles dentro del recorrido actual. Consultar el [plan de Reyes](PLAN_REYES.md).
+
+Un vídeo es un archivo de la biblioteca. Un destacado es un trabajo elegido por el profesional. Podría incluir título, personaje o función, año y una referencia opcional a una demo o vídeo. Así, un traductor puede presentar un trabajo sin subir un clip y un actor puede reutilizar una toma sin gastar otra plaza de vídeo. Confirmar esta propuesta en la reunión.
+
+El primer vídeo se prueba en privado. La publicación en la ficha con sesión y el enlace abierto para compartir con familiares serán pasos distintos. Más adelante, los retos podrán reutilizar la biblioteca manteniendo permisos propios para cada participación.

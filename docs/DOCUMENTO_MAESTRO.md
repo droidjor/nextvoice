@@ -1,19 +1,21 @@
 # NextVoice · Documento maestro
 
-24 de diciembre de 2026 · Rama de trabajo `develop` · Base revisada `9e0159b`
+26 de diciembre de 2026 · Rama de trabajo `develop` · Piloto 10E · Última migración comprobada 015
 
 ## Cómo retomar el trabajo
 
+Para continuar, empezar por [Recuperación técnica](RECUPERACION.md) y el [plan de Reyes](PLAN_REYES.md).
+
 Este documento describe la arquitectura. [Producto](PRODUCTO.md) recoge las decisiones sobre Comunidad, Archivo, Mi perfil, planes y experiencia móvil. Los documentos de [histórico](historico/) describen fases anteriores. El código y las migraciones versionadas deben contrastarse con el entorno en uso.
 
-**Navegación.** La navegación principal contiene Comunidad, Archivo y Mi perfil. El menú superior de escritorio pasa a la parte inferior en móvil. PlatformShell solo organiza la presentación. El layout privado sigue validando la sesión. Ofertas se ha retirado junto con sus datos de ejemplo.
+**Navegación.** La navegación principal contiene Comunidad, Archivo, Mensajes y Mi perfil. Mi selección tiene un acceso independiente. El menú superior de escritorio pasa a la parte inferior en móvil. PlatformShell solo organiza la presentación. El layout privado sigue validando la sesión. Ofertas se ha retirado junto con sus datos de ejemplo.
 
 **Identidad visual y especialidades.** Tema violeta oscuro y logo original. La cabecera del perfil presenta los datos propios. El guion del reto es una vista previa sin subidas. Registro, edición y búsqueda usan src/features/profiles/categories.ts. La 003 confirma los identificadores tecnico, traductor y ajustador.
 
 ## Registro y privacidad · Paquete 04
 
-- La base comprobada tiene profiles y profile_categories. No repetir 002. Aplicar 004 y comprobar el ensayo temporal antes de ejecutar 005. Registrar por separado qué migraciones se han ejecutado realmente en Supabase.
-- La 005 y este cambio de interfaz deben desplegarse juntos. El directorio con sesión solo consulta nv_professional_directory. La vista usa los privilegios de su propietario, limita los resultados a profesionales publicados y devuelve una ubicación nula cuando show_location es falso. No añadir columnas privadas a esa vista.
+- La base comprobada tiene profiles y profile_categories. No repetir 002. Las fases de alta y directorio ya se han probado. Registrar por separado qué migraciones se han ejecutado realmente en Supabase.
+- El directorio con sesión solo consulta nv_professional_directory. La vista usa los privilegios de su propietario, limita los resultados a profesionales publicados y devuelve una ubicación nula cuando show_location es falso. No añadir columnas privadas a esa vista.
 - El acceso directo de las cuentas con sesión se limita a sus propias filas. El alta se reserva al trigger. Los aficionados solo pueden guardar un perfil privado. Las cuentas nuevas tienen la ubicación oculta por defecto. Los valores existentes se conservan.
 - El tipo de usuario se sigue eligiendo al registrarse. No acredita profesión ni otorga privilegios de administración. Revisar otras funciones y vistas accesibles antes de abrir el directorio a visitantes.
 - Comprobar con dos cuentas ficticias que un profesional público se encuentra por especialidad y que su ubicación oculta no llega en la respuesta. Verificar que pasar el perfil a privado lo retira del directorio y que el propietario mantiene el acceso a su ficha. Verificar también el registro real de un aficionado. No probar con el único perfil real.
@@ -30,6 +32,10 @@ Este documento describe la arquitectura. [Producto](PRODUCTO.md) recoge las deci
 | Privado | /comunidad/usuarios/aficionados | Página informativa sin datos personales |
 | Privado | /comunidad/organizaciones | Estudios, con subrutas /escuelas y /sindicatos en preparación |
 | Privado | /perfil | Perfil propio |
+| Privado | /profesionales/[username] | Ficha, demos publicadas, favoritos y contacto |
+| Privado | /seleccion | Demos y profesionales guardados |
+| Privado | /mensajes | Solicitudes y conversaciones privadas |
+| API | /api/mi-demo, /api/escuchar, /api/guardados | Gestión de audio, escucha y favoritos con sesión |
 | Privado | /inicio | Redirección a /comunidad |
 
 Las URL anteriores de Explorar redirigen temporalmente a las nuevas secciones. Las páginas de Ofertas han dejado de existir.
@@ -45,7 +51,7 @@ El proxy mantiene la sesión. Los clientes de Supabase están en `src/lib/supaba
 | Archivo | /archivo y fichas de profesionales, obras y personajes por slug | Consulta pública independiente de la cuenta |
 | Compartir | /u/[username], /v/[id] | Solo perfiles y vídeos autorizados. Comprobar visibilidad también al servir el archivo |
 | Mi perfil | /perfil, /perfil/editar, /perfil/multimedia, /perfil/trayectoria, /perfil/insignias | Propietario |
-| Herramientas | /mensajes, /mensajes/[id], /guardados, /notificaciones, /configuracion, /premium | Cuenta autenticada y permisos por recurso |
+| Herramientas | /mensajes/[id], /notificaciones, /configuracion, /premium | Cuenta autenticada y permisos por recurso |
 
 Evitar duplicar una URL entre grupos.
 
@@ -56,7 +62,7 @@ Evitar duplicar una URL entre grupos.
 - Centralizar límites por plan y aplicarlos también en el servidor. Mantener las reglas independientes de la interfaz para reutilizarlas en una futura aplicación móvil.
 - Conservar TypeScript estricto y el alias `@/*` hacia `src/*`. Antes de escribir código, leer AGENTS.md y las guías de la versión instalada de Next.js.
 - Preparar traducciones empezando por español de España. Separar idioma de interfaz, ubicación e idiomas profesionales. Considerar es-419, pt-PT, pt-BR y en. Decidir la estrategia de URL antes de publicar fichas.
-- Diseñar primero para teléfonos, con barra inferior y tres destinos. Validar también en iPad y ordenador. Evaluar PWA y después React Native según uso real.
+- Diseñar primero para teléfonos, con barra inferior y cuatro destinos. Validar también en iPad y ordenador. Evaluar PWA y después React Native según uso real.
 
 ## Historial del diagnóstico previo a la 004
 
@@ -74,11 +80,11 @@ La migración 002 usa is_public y tablas especializadas. La interfaz utiliza pro
 
 ## Experiencia y filtros · Paquete 05
 
-Base de referencia a02cef7. Comprobados los permisos básicos de 005 y la edición propia. La migración 006 está preparada, pendiente de verificar en Supabase. No repetir 002–005. Ejecutar node --test tests/experience.mjs con Node 24, lint y build antes de probar 006 en un entorno de pruebas con 005 aplicada.
+La 006 se verificó en Supabase. Las comprobaciones posteriores de acceso y escritura entre cuentas están en [Privacidad](PRIVACIDAD_06.md).
 
 El nivel se calcula por año natural de inicio declarado, sin verificación profesional ni relación con Premium. Emergente cubre 0–4 años, Profesional 5–19 y Consolidado desde 20. Si falta el año, se omite la insignia. La vista del directorio devuelve solo el nivel, junto a los filtros aplicables. Al guardar tras retirar una especialidad se vacían sus campos exclusivos.
 
-Pruebas pendientes con cuentas ficticias independientes y sesiones separadas
+Pruebas de regresión con cuentas ficticias independientes y sesiones separadas
 
 1. Registrar un profesional y un aficionado. Verificar que el perfil privado no figura en el directorio y que el aficionado carece de campos profesionales.
 2. Publicar el profesional de prueba con ubicación oculta y dos especialidades. Desde la otra cuenta, comprobar filtros, nivel y ausencia del año y la ubicación en la respuesta del directorio. Confirmar que no se puede leer o modificar la fila ajena en profiles.
@@ -104,3 +110,10 @@ Usuarios ficticios de prueba:
 - fv06voz (aficionado).
 
 Próxima fase: perfiles profesionales visitables.
+
+## Módulos operativos tras la fase 06
+
+- [Fichas profesionales](PERFILES_07.md) y [biblioteca de demos](BIBLIOTECA_08H.md). La prueba local de audio y la subida persistente son acciones distintas. Revisar la [presentación](PRESENTACION_08I.md) y la [escucha en el directorio](DIRECTORIO_08J.md).
+- [Mi selección](SELECCION_09C.md) y [profesionales guardados](PERFILES_GUARDADOS_09D.md). Los marcadores apuntan al recurso original. El plan de [carpetas](CARPETAS_CASTING.md) queda pendiente.
+- Mensajes. [Preferencias](MENSAJERIA_10A.md), [modelo privado](MENSAJERIA_10B.md), [primer contacto](CONTACTO_10C.md), [bandeja](BANDEJA_10D.md) y [actualización automática](MENSAJES_10E.md). Las instrucciones de instalación de esas fases son históricas en el entorno actual.
+- Antes de abrir el servicio, revisar paginación, carga de las consultas periódicas, recuperación de cuentas y datos, moderación, permisos y comportamiento en móvil. El piloto aún no acredita preparación para producción.
