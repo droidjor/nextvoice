@@ -647,3 +647,33 @@ dialog.nv-contact {
 .nv-cast-queue audio { width:100%; min-width:0; color-scheme:dark; }
 .nv-cast-queue > div:last-child { display:flex; flex-wrap:wrap; gap:.5rem; }
 .nv-cast-queue button { min-height:44px; }
+
+/* Biblioteca de vídeos privados */
+.nv-clips {
+  margin-top:18px; display:grid; gap:12px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));
+}
+.nv-clip {
+  width:100%; min-width:0; display:grid; grid-template-columns:clamp(84px,24vw,116px) minmax(0,1fr);
+  align-items:center; gap:14px; padding:8px; position:relative; border:1px solid #463456;
+  border-radius:17px; color:inherit; background:#0f091a; text-align:left; cursor:pointer;
+}
+.nv-clip:hover { border-color:#a780bd; }
+.nv-clip[aria-pressed=true] {
+  background:linear-gradient(115deg,#291443,#211132); border-color:#c08cfa;
+  box-shadow:inset 0 0 0 1px #b068f84d;
+}
+.nv-clip:focus-visible { outline:3px solid #e8cfff; outline-offset:3px; }
+.nv-clip:disabled { cursor:wait; }
+.nv-cover-frame { position:relative; height:108px; border-radius:11px; overflow:hidden; background:#28183b; }
+.nv-cover-image { display:grid; place-items:center; position:absolute; inset:0; color:#d5b6fe;
+  background-size:cover; background-position:50% 37%; }
+.nv-clip-time { position:absolute; bottom:6px; right:6px; font-size:12px; font-variant-numeric:tabular-nums;
+  color:white; border-radius:6px; background:#090412d9; padding:2px 6px; }
+.nv-clip-info { display:grid; min-width:0; gap:6px; padding-right:6px; }
+.nv-clip-info small { color:#d6b3f6; font-size:11px; font-weight:700; letter-spacing:.09em; padding-right:24px; }
+.nv-clip-info strong { overflow-wrap:anywhere; font-size:16px; line-height:1.28; display:-webkit-box;
+  -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.nv-clip-info > span { font-size:13px; color:#c2b5ce; }
+.nv-clip-check { position:absolute; right:10px; top:10px; width:20px; height:20px; border-radius:100%;
+  display:grid; place-items:center; font-size:13px; background:#ce9aff; color:#241437; font-weight:800; }

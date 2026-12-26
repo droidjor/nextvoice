@@ -1,6 +1,7 @@
 import { serverClient } from "@/lib/supabase/audioServer";
 import { createClient } from "@/lib/supabase/server";
 import { nextSlot, videoTitle } from "@/features/video/library";
+import { videoPoster } from "@/features/video/poster";
 import { prepareVideo } from "@/features/video/inspect";
 import { previewBytes } from "@/features/video/preview";
 
@@ -12,6 +13,17 @@ const headers = { "Cache-Control":"private, no-store", "X-Content-Type-Options":
 const reply = (value:unknown,status=200) => Response.json(value,{status,headers});
 const fail = (error:string,status:number) => reply({error},status);
 let processing = false;
+const generating = new Map<string,Promise<string>>();
+
+async function posterFor(id:string, make:()=>Promise<string>) {
+  const running = generating.get(id);
+  if (running) return running;
+  if (generating.size >= 4) throw new Error("Miniaturas ocupadas");
+  const task = make();
+  generating.set(id,task);
+  try { return await task; }
+  finally { generating.delete(id); }
+}
 
 async function readClip(request:Request) {
   const reader = request.body?.getReader();
@@ -51,6 +63,31 @@ async function handle(request:Request) {
   const video = videos.find(row => row.id === id);
   const path = (key:string) => uid + "/" + key + ".mp4";
   if (request.method === "GET" && !id) return reply({videos});
+  if (request.method === "POST" && request.headers.get("x-nv-poster") === "1") {
+    if (!video || video.status !== "private") return fail("Vídeo no disponible.",404);
+    try {
+      const key = video.id;
+      const webp = await posterFor(key,async () => {
+        const cache = await admin.from("video_posters").select("webp").eq("video_id",key).maybeSingle();
+        if (cache.error) throw cache.error;
+        if (cache.data) return cache.data.webp as string;
+        const config = await admin.storage.getBucket(bucket);
+        if (config.error || config.data?.public !== false) throw new Error("Contenedor no privado");
+        const source = await admin.storage.from(bucket).download(path(key));
+        if (source.error || !source.data || source.data.size !== video.size_bytes ||
+            source.data.size > previewBytes) throw new Error("Clip no disponible");
+        const image = await videoPoster(new Uint8Array(await source.data.arrayBuffer()),video.duration_ms);
+        const result = await admin.from("video_posters").insert({video_id:key,webp:image});
+        if (result.error && result.error.code !== "23505") throw result.error;
+        return image;
+      });
+      const current = await session.from("profile_videos").select("id")
+        .eq("profile_id",uid).eq("id",key).eq("status","private").maybeSingle();
+      if (current.error || !current.data) return fail("Vídeo no disponible.",404);
+      return new Response(new Uint8Array(Buffer.from(webp,"base64")),
+        {headers:{...headers,"Content-Type":"image/webp"}});
+    } catch { return fail("Miniatura no disponible.",503); }
+  }
   const title = videoTitle(request.headers.get("x-nv-title"));
   if ((request.method === "POST" || request.method === "PATCH") && !title)
     return fail("Escribe un título de 1 a 100 caracteres.",400);

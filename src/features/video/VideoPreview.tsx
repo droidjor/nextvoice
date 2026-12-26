@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import VideoPoster from "./VideoPoster";
 import { capacity, nextSlot } from "./library";
 import { clipIssue, fileIssue } from "./preview";
 
@@ -143,13 +144,20 @@ export default function VideoPreview({profileId}:{profileId:string}) {
       </span>
     </div>
     {videos && videos.length > 0 && <div role="group" aria-label="Elegir vídeo"
-      className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      className="nv-clips">
       {videos.map(row => <button key={row.id} type="button" disabled={!!busy}
-        className="min-w-0 rounded-xl border border-purple-300/20 p-3 text-left hover:border-purple-300/60 aria-pressed:border-purple-300 aria-pressed:bg-purple-500/15"
-        aria-pressed={chosen === row.id} onClick={() => choose(row.id)}>
-        <span className="block text-xs text-purple-200">{row.slot} · {row.status === "private" ?
-          Math.round(row.duration_ms/1000) + " s" : row.status === "pending" ? "Pendiente" : "Borrando"}</span>
-        <strong className="block truncate">{row.title}</strong>
+        className="nv-clip" aria-pressed={chosen === row.id} onClick={() => choose(row.id)}>
+        <span className="nv-cover-frame">
+          {row.status === "private" && <VideoPoster id={row.id} profileId={profileId} />}
+          <span className="nv-clip-time">{Math.floor(row.duration_ms/60000)}:{String(Math.round(row.duration_ms/1000)%60).padStart(2,"0")}</span>
+        </span>
+        <span className="nv-clip-info">
+          <small>VÍDEO 0{row.slot}</small>
+          <strong>{row.title}</strong>
+          <span>{row.status === "private" ? (row.width === row.height ? "Cuadrado" :
+            row.width < row.height ? "Vertical" : "Horizontal") : row.status === "pending" ? "Pendiente" : "Borrando"}</span>
+        </span>
+        {chosen === row.id && <span className="nv-clip-check" aria-hidden="true">✓</span>}
       </button>)}
       {free && <button type="button" className="nv-outline" disabled={!!busy}
         aria-pressed={!chosen} onClick={() => choose("")}>+ Añadir vídeo</button>}
