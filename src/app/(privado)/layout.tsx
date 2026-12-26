@@ -1,3 +1,4 @@
+import { SessionGuard } from "@/features/session/SessionControls";
 import { UnreadProvider } from "@/features/messages/Unread";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
@@ -21,6 +22,7 @@ export default async function PlataformaLayout({
   }
 
   return <UnreadProvider key={user.id} viewer={user.id}>
+    <SessionGuard viewer={user.id} />
     <PlatformShell>{children}</PlatformShell>
   </UnreadProvider>;
 }

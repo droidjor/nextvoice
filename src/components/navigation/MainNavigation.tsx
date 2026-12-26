@@ -13,6 +13,15 @@ export default function MainNavigation() {
     <nav className="nv-nav" aria-label="Navegación principal">
       {navigationItems.map(({ label, href, icon }) => (
         <Link key={href} href={href}
+          onClick={event => {
+            if (href !== "/perfil" || pathname !== "/perfil/editar" || event.defaultPrevented ||
+                event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const back = document.getElementById("nv-back-to-profile");
+            if (back) {
+              event.preventDefault();
+              back.click();
+            }
+          }}
           aria-current={isNavigationItemActive(pathname, href) ? "page" : undefined}>
           {icon === "mail" ? <span className="nv-mail-icon"><Icon name={icon} /><MailBadge /></span>
             : <Icon name={icon} />}{label}

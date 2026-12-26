@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-export default function CopyProfile() {
+export default function CopyProfile({path}:{path:string}) {
   const [result, setResult] = useState("");
   async function copy() {
-    const url = window.location.origin + window.location.pathname;
+    const url = window.location.origin + path;
     try {
       await navigator.clipboard.writeText(url);
       setResult("ok");

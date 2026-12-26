@@ -92,8 +92,8 @@ export default function ProfileTabs({ demos, demoError, owner, intro, tags, chil
       {owner && tab !== "Ficha" && (
         <p className="nv-local-note">
           {hasPreview || tab !== "Perfil"
-            ? "Ensayo local · Lo que elijas aquí se pierde al recargar. Gestiona tus demos desde Mi perfil."
-            : "Solo tú ves tus ensayos locales. Para guardar o publicar, entra en Mi perfil → Mis demos."}
+            ? "Ensayo local · Lo que elijas aquí se pierde al recargar. Guarda las demos y el vídeo en sus apartados de edición."
+            : "Solo tú ves tus ensayos locales. Cambia de pestaña para probar contenido sin guardarlo."}
         </p>
       )}
 
