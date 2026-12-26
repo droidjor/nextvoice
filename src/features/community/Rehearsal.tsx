@@ -1,13 +1,14 @@
 "use client";
 
 import { createContext, useContext, type ReactNode, useEffect, useRef, useState } from "react";
+import DraftPanel from "./DraftPanel";
 import Scene from "./Scene";
 import { villainLines } from "./challenge";
 import Icon from "@/components/ui/Icon";
 import { pauseOthers } from "@/features/audio/pilot";
 import { inspectTake, fits, clock, replaceTake } from "./rehearsal";
 
-type Clip = {url:string;name:string;kind:"audio"|"video";seconds:number};
+type Clip = {file:File;url:string;name:string;kind:"audio"|"video";seconds:number};
 type Slot = 0|1;
 const slots = [0,1] as const;
 const letters = ["A","B"] as const;
@@ -36,7 +37,7 @@ export function TakeButtons({file}:{file:File}) {
     onClick={event=>assign(slot,file,event.currentTarget)}>Usar como toma {letters[slot]}</button>)}</>;
 }
 
-export default function Rehearsal({children}:{children?:ReactNode}) {
+export default function Rehearsal({children,viewer}:{children?:ReactNode;viewer?:string}) {
   const studio=children!=null;
   const back=useRef<HTMLButtonElement|null>(null);
   const panel=useRef<HTMLElement>(null);
@@ -58,7 +59,7 @@ export default function Rehearsal({children}:{children?:ReactNode}) {
       return;
     }
     const clip:Clip|null = file && kind
-      ? {kind,url:URL.createObjectURL(file),name:file.name,seconds:0} : null;
+      ? {file,kind,url:URL.createObjectURL(file),name:file.name,seconds:0} : null;
     setSession(old=>({
       takes:replaceTake(old.takes,slot,clip),
       feedback:replaceTake(old.feedback,slot,""),
@@ -139,7 +140,7 @@ export default function Rehearsal({children}:{children?:ReactNode}) {
         {!studio && <Scene />}
         <h2><Icon name="sound" />Compara tus tomas</h2>
         {studio && <p>Ensayo local de Studios · Puedes cerrar el cortador y conservar aquí tus tomas mientras sigas en esta página.</p>}
-        <p>Elige grabaciones de hasta 30 segundos. Se reproducen en este dispositivo. Nada se publica ni se guarda al salir.</p>
+        <p>Elige grabaciones de hasta 30 segundos. Se reproducen en este dispositivo. Solo se conserva lo que guardes expresamente.</p>
         <div className="nv-takes">
           {slots.map(slot=>{
             const clip = takes[slot];
@@ -175,8 +176,9 @@ export default function Rehearsal({children}:{children?:ReactNode}) {
           })}
         </div>
         <p role="status">{favorite===null ? "MP3 hasta 3 MiB · MP4 hasta 20 MiB" : "Has elegido la toma "+letters[favorite]+". Solo tú ves esta elección."}</p>
+        {!studio && viewer && <DraftPanel viewer={viewer} takes={takes}/>}
         {studio && <button type="button" className="nv-outline mt-4 mr-3" onClick={returnToCut}>Volver sin vaciar</button>}
-        <button type="button" className="nv-outline mt-4" onClick={close}>Cerrar y vaciar ensayo</button>
+        <button type="button" className="nv-outline mt-4" onClick={close}>Cerrar y vaciar tomas locales</button>
       </>}
     </section>
   </>;
