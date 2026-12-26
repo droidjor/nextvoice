@@ -1,3 +1,4 @@
+import { UnreadProvider } from "@/features/messages/Unread";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import PlatformShell from "@/components/layout/PlatformShell";
@@ -19,5 +20,7 @@ export default async function PlataformaLayout({
     redirect("/login");
   }
 
-  return <PlatformShell>{children}</PlatformShell>;
+  return <UnreadProvider key={user.id} viewer={user.id}>
+    <PlatformShell>{children}</PlatformShell>
+  </UnreadProvider>;
 }

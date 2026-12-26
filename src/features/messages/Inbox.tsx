@@ -1,7 +1,11 @@
 "use client";
 
+import MessageControls from "./MessageControls";
+import { replyKey } from "./enterKey";
+import { firstPending, readingStart } from "./reading";
+import { MailBadge, useReading } from "./Unread";
 import { followLatest, watchThread } from "./autoRefresh";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { draftInfo } from "./firstContact";
 import { canAct, sections, stages, type Item, type Line } from "./inboxState";
@@ -16,6 +20,8 @@ export default function Inbox({ viewer, initial }: Props) {
   const [items, setItems] = useState(initial ?? []);
   const [current, setCurrent] = useState<Item | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
+  const [boundary, setBoundary] = useState<string | null>(null);
+  const marker = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState(initial ? "" : "No se pudo cargar la bandeja. Pulsa Actualizar.");
   const [busy, setBusy] = useState(false);
@@ -26,6 +32,7 @@ export default function Inbox({ viewer, initial }: Props) {
   const thread = current?.id;
   const revision = useRef(0);
   const log = useRef<HTMLDivElement>(null);
+  const refreshCounts = useReading(log, current?.state === "active" ? thread : undefined);
   const [delayed, setDelayed] = useState(false);
 
   useEffect(() => {
@@ -54,11 +61,18 @@ export default function Inbox({ viewer, initial }: Props) {
       const follow = box && followLatest(box);
       setCurrent(old => old?.id === thread && old.state !== data.state
         ? { ...old, state: data.state } : old);
-      setLines(old => old.length === next.length && old.every((line, i) => line.id === next[i].id)
+      setBoundary(old => readingStart(next, old));
+      const first = firstPending(next);
+      setLines(old => old.length === next.length && old.every((line, i) =>
+        line.id === next[i].id && line.unread === next[i].unread)
         ? old : next);
       if (follow) requestAnimationFrame(() => {
         if (box && box === log.current && version === revision.current && !document.hidden) {
-          box.scrollTop = box.scrollHeight;
+          if (first && marker.current?.dataset.start === first) {
+            box.scrollTop += marker.current.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+          } else {
+            box.scrollTop = box.scrollHeight;
+          }
         }
       });
     }, () => {
@@ -70,8 +84,8 @@ export default function Inbox({ viewer, initial }: Props) {
     if (lock.current || (action !== "list" && !row)) return;
     if (action !== "list" && action !== "open" && (!row || !canAct(row.state, action))) return;
     if (action === "reply" && !info.valid) return;
-    if (action === "decline" && !window.confirm("¿Rechazar la solicitud? En este piloto no se puede volver a solicitar contacto.")) return;
-    if (action === "block" && !window.confirm("¿Bloquear este contacto? El hilo se ocultará para ambos. Por ahora no hay botón de desbloqueo.")) return;
+    if (action === "decline" && !window.confirm("¿Rechazar la solicitud? Podrás recuperarla desde Mensajes → Privacidad.")) return;
+    if (action === "block" && !window.confirm("¿Bloquear este contacto? El hilo se ocultará para ambos. Podrás desbloquearlo desde Mensajes → Privacidad.")) return;
     revision.current += 1;
     lock.current = true;
     setDelayed(false);
@@ -91,6 +105,7 @@ export default function Inbox({ viewer, initial }: Props) {
       if (action !== "open" && action !== "list") {
         await call(action);
         saved = true;
+        if (action === "accept" || action === "reply") void refreshCounts();
         setDraft("");
       }
       if (action === "list" || action === "decline" || action === "block") {
@@ -99,13 +114,24 @@ export default function Inbox({ viewer, initial }: Props) {
         setDraft("");
         const data = await call("list");
         setItems(data.items);
+        void refreshCounts();
         if (saved) setNotice(action === "block" ? "Contacto bloqueado." : "Solicitud rechazada.");
       } else if (row) {
         const data = await call("open");
         if (row.id !== current?.id) setDraft("");
         setCurrent({ ...row, state: data.state });
-        setLines(data.messages);
-        requestAnimationFrame(() => end.current?.scrollIntoView({ block: "nearest" }));
+        const messages: Line[] = data.messages;
+        setLines(messages);
+        const first = firstPending(messages);
+        const entering = row.id !== current?.id || action === "accept";
+        setBoundary(old => entering ? first : readingStart(messages, old));
+        if (entering || action === "reply") requestAnimationFrame(() => {
+          if (entering && first && marker.current) {
+            marker.current.scrollIntoView({ block: "center" });
+          } else {
+            end.current?.scrollIntoView({ block: "nearest" });
+          }
+        });
       }
     } catch (error) {
       if (error instanceof Error && error.message === "limited") {
@@ -129,8 +155,11 @@ export default function Inbox({ viewer, initial }: Props) {
       <button type="button" disabled={busy} className="nv-outline" hidden={!current}
         onClick={() => run("list")}>← Volver</button>
       <h1>{current ? current.alias : "Mensajes"}</h1>
-      <button type="button" disabled={busy} className="nv-outline"
-        onClick={() => run(current ? "open" : "list")}>Actualizar</button>
+      <div className="nv-mail-tools">
+        {!current && <MessageControls viewer={viewer} disabled={busy} onReturn={() => void run("list")} />}
+        <button type="button" disabled={busy} className="nv-outline"
+          onClick={() => run(current ? "open" : "list")}>Actualizar</button>
+      </div>
     </div>
     <div role="status">{busy ? "Un momento…" : delayed ? "Conexión interrumpida. Reintentando…" : notice}</div>
     {!current ? <>
@@ -139,7 +168,7 @@ export default function Inbox({ viewer, initial }: Props) {
         <h2>{group.title} · {group.rows.length}</h2>
         {group.rows.map(row => <button key={row.id} type="button" disabled={busy}
           className="nv-mail-row" onClick={() => run("open", row)}>
-          <strong>{row.alias}</strong><time>{stamp.format(new Date(row.at))}</time>
+          <strong>{row.alias} <MailBadge thread={row.id} /></strong><time>{stamp.format(new Date(row.at))}</time>
           <span>{row.last}</span>
         </button>)}
       </section>)}
@@ -147,10 +176,15 @@ export default function Inbox({ viewer, initial }: Props) {
       <div className="nv-mail-bar"><strong>{stages[current.state]}</strong>
         <button type="button" disabled={busy} onClick={() => run("block")}>Bloquear</button></div>
       <div ref={log} className="nv-mail-log" role="log" aria-label="Historial">
-        {lines.map(line => <article key={line.id} data-mine={line.mine}>
+        {lines.map(line => <Fragment key={line.id}>
+          {line.id === boundary && <div ref={marker} className="nv-reading-start" data-start={line.id}>
+            Mensajes nuevos
+          </div>}
+          <article data-line={line.id} data-mine={line.mine}>
           <small>{line.mine ? "Tú" : current.alias} · {stamp.format(new Date(line.at))}</small>
           <div>{line.text}</div>
-        </article>)}
+          </article>
+        </Fragment>)}
         <div ref={end} />
       </div>
       {current.state === "incoming" && <div className="nv-mail-bar">
@@ -159,9 +193,18 @@ export default function Inbox({ viewer, initial }: Props) {
       </div>}
       {current.state === "outgoing" && <p>Solicitud enviada. Pendiente de aceptación.</p>}
       {current.state === "active" && <>
-        <textarea disabled={busy} value={draft} rows={3} aria-label="Respuesta"
+        <textarea readOnly={busy} value={draft} rows={3} aria-label="Respuesta"
+          aria-describedby="nv-enter-tip"
+          onKeyDown={event => {
+            const desktop = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+            const action = replyKey(event.nativeEvent, desktop, !busy && info.valid);
+            if (action === "native") return;
+            event.preventDefault();
+            if (action === "send") void run("reply");
+          }}
           onChange={event => setDraft(event.target.value)} placeholder="Escribe una respuesta…" />
         <div className="nv-mail-bar"><span>{info.length} / {info.limit}</span>
+          <small id="nv-enter-tip">Enter para enviar · Mayús + Enter para otra línea</small>
           <button type="button" className="nv-action" disabled={busy || !info.valid}
             onClick={() => run("reply")}>Enviar</button>
         </div>

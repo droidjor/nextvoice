@@ -524,10 +524,46 @@ dialog.nv-contact {
   background:linear-gradient(112deg,#27163b,#171025); margin-bottom:10px;
 }
 .nv-mail-row:hover,.nv-mail-row:focus-visible { border-color:#c995ff; }
-.nv-mail-row span { grid-column:1/-1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#ded4ed; }
+.nv-mail-row > span { grid-column:1/-1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#ded4ed; }
 .nv-mail-row time,.nv-mail-log small { color:#ddc8f2; font-size:.8rem; }
 .nv-mail-log { max-height:47dvh; overflow-y:auto; padding:12px 0; margin-bottom:12px; }
 .nv-mail-log article { width:fit-content; max-width:88%; padding:11px 16px; background:#302242; border-radius:17px 17px 17px 4px; margin:8px 0; }
 .nv-mail-log article[data-mine=true] { margin-left:auto; background:#562786; border-radius:17px 17px 4px; }
 .nv-mail-log article div { white-space:pre-wrap; }
 .nv-inbox textarea { width:100%; border:1px solid #76578c; border-radius:14px; background:#10091d; font-size:16px; padding:12px; resize:vertical; }
+
+/* Contadores de lectura */
+.nv-mail-icon { position:relative; display:inline-flex; }
+.nv-unread {
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:999px; min-width:19px; height:19px; padding:0 5px;
+  background:#ce9bff; color:#200d33; font-size:11px; font-weight:800;
+  line-height:1; vertical-align:middle; box-shadow:0 0 0 2px #150c21;
+  font-variant-numeric:tabular-nums;
+}
+.nv-unread-nav { position:absolute; top:-7px; left:14px; pointer-events:none; }
+@media (min-width:760px) {
+  .nv-unread-nav { left:auto; right:12px; top:-10px; }
+}
+
+.nv-reading-start {
+  display:flex; align-items:center; gap:12px; margin:14px 0; color:#e4baff;
+  font-size:.8rem; font-weight:650; letter-spacing:.02em; scroll-margin-block:86px;
+}
+.nv-reading-start::before,.nv-reading-start::after {
+  content:""; height:1px; flex:1; background:linear-gradient(90deg,transparent,#bc75ffb8);
+}
+.nv-reading-start::after { transform:scaleX(-1); }
+
+#nv-enter-tip { display:none; }
+@media (hover:hover) and (pointer:fine) and (min-width:760px) {
+  #nv-enter-tip { display:inline; color:#d5c1e9; font-size:.78rem; }
+}
+
+.nv-mail-tools { display:flex; flex-wrap:wrap; gap:8px; }
+.nv-message-controls h3 { margin:18px 0 8px; color:#e7c7ff; font-weight:700; font-size:1rem; }
+.nv-message-controls section + section { margin-top:20px; border-top:1px solid #513767; }
+.nv-message-controls .nv-mail-bar { padding:7px 0; }
+.nv-message-controls .nv-mail-bar strong { flex:1 1 8rem; min-width:0; }
+.nv-message-controls [role=status]:empty { margin:0; }
+.nv-message-controls [role=status]:not(:empty) { padding:10px; background:#b180ee19; border-radius:10px; }

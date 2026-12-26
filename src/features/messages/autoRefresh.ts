@@ -5,11 +5,13 @@ export function watchThread(
   page: Visibility,
   read: (signal: AbortSignal) => Promise<void>,
   onFailure: () => void,
+  interval = 4000,
+  immediate = false,
 ) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let active: AbortController | undefined;
   let stopped = false;
-  let delay = 4000;
+  let delay = interval;
 
   function pause() {
     clearTimeout(timer);
@@ -29,7 +31,7 @@ export function watchThread(
     try {
       await read(controller.signal);
       if (controller.signal.aborted) throw new Error();
-      delay = 4000;
+      delay = interval;
     } catch {
       if (active !== controller) return;
       delay = Math.min(delay * 2, 30000);
@@ -49,7 +51,8 @@ export function watchThread(
   }
 
   page.addEventListener("visibilitychange", visibility);
-  schedule();
+  if (immediate) void tick();
+  else schedule();
   return () => {
     stopped = true;
     pause();

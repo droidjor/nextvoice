@@ -1,6 +1,6 @@
 export type Stage = "incoming" | "active" | "outgoing";
 export type Item = { id: string; alias: string; last: string; at: string; state: Stage };
-export type Line = { id: string; mine: boolean; text: string; at: string };
+export type Line = { id: string; mine: boolean; unread?: boolean; text: string; at: string };
 export const stages = { incoming: "Recibida", active: "Conversación", outgoing: "Enviada" };
 
 export function sections(items: Item[]) {

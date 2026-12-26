@@ -1,5 +1,6 @@
 "use client";
 
+import { MailBadge } from "@/features/messages/Unread";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/ui/Icon";
@@ -13,7 +14,8 @@ export default function MainNavigation() {
       {navigationItems.map(({ label, href, icon }) => (
         <Link key={href} href={href}
           aria-current={isNavigationItemActive(pathname, href) ? "page" : undefined}>
-          <Icon name={icon} />{label}
+          {icon === "mail" ? <span className="nv-mail-icon"><Icon name={icon} /><MailBadge /></span>
+            : <Icon name={icon} />}{label}
         </Link>
       ))}
     </nav>
